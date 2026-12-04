@@ -7,3 +7,5 @@
 .DS_Store
 node_modules/
 __pycache__/
+
+/.catcord-tmp/

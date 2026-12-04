@@ -572,8 +572,6 @@ fn main() -> eframe::Result {
 	#[cfg(target_os = "windows")]
 	let primary_icon = include_bytes!("../../../packaging/windows/serein.png").as_slice();
 	#[cfg(target_os = "linux")]
-	let icon =
-		include_bytes!("../../../packaging/linux/hicolor/256x256/apps/serein.png").as_slice();
 	let primary_icon =
 		include_bytes!("../../../packaging/linux/hicolor/256x256/apps/serein.png").as_slice();
 	#[cfg(any(target_os = "windows", target_os = "linux"))]
