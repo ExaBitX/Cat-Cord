@@ -583,7 +583,8 @@ fn main() -> eframe::Result {
 	let icon = if std::time::SystemTime::now()
 		.duration_since(std::time::UNIX_EPOCH)
 		.map_or(0, |elapsed| elapsed.as_nanos())
-		% 2 == 0
+		% 2
+		== 0
 	{
 		primary_icon
 	} else {

@@ -245,7 +245,8 @@ impl DiscordApi {
 		}
 		if serde_json::to_vec(&body)
 			.map_err(|_| Failure::Protocol)?
-			.len() > 256 * 1024
+			.len()
+			> 256 * 1024
 		{
 			return Err(Failure::ProtocolAt("Autocomplete request is too large"));
 		}
