@@ -20,10 +20,12 @@ def update_metadata(version, release_tag):
         raise ValueError("Expected a semantic application version")
     if release_tag and release_tag != f"v{version}":
         raise ValueError("AppImage release tag must match the application version")
-    name = f"serein-{release_tag or version}-Linux-X64.AppImage"
+    name = f"cat-cord-{release_tag or version}-Linux-X64.AppImage"
     channel = "latest-pre" if "-" in version.split("+", 1)[0] else "latest"
-    information = f"gh-releases-zsync|ViceVerse-cz|Serein|{channel}|serein-*-Linux-X64.AppImage.zsync"
-    url = f"https://github.com/ViceVerse-cz/Serein/releases/download/v{version}/serein-v{version}-Linux-X64.AppImage"
+    # Never point this local rename at the official Serein releases: the updater would
+    # replace Cat-Cord with the upstream build.
+    information = f"gh-releases-zsync|ViceVerse-cz|Cat-Cord|{channel}|cat-cord-*-Linux-X64.AppImage.zsync"
+    url = f"https://github.com/ViceVerse-cz/Cat-Cord/releases/download/v{version}/cat-cord-v{version}-Linux-X64.AppImage"
     return name, information, url
 
 
@@ -50,13 +52,13 @@ def build(root, version):
         stage_payload(root, appdir)
         shutil.copyfile("packaging/appimage/AppRun", appdir / "AppRun")
         (appdir / "AppRun").chmod(0o755)
-        shutil.copyfile("packaging/linux/serein.desktop", appdir / "cz.viceverse.serein.desktop")
-        shutil.copyfile("packaging/linux/hicolor/256x256/apps/serein.png", appdir / "serein.png")
+        shutil.copyfile("packaging/linux/serein.desktop", appdir / "cat-cord.desktop")
+        shutil.copyfile("packaging/linux/hicolor/256x256/apps/cat-cord.png", appdir / "cat-cord.png")
         doc = appdir / "usr/share/doc/serein"
         shutil.copyfile("packaging/appimage/README.md", doc / "AppImage-README.md")
         shutil.copyfile("packaging/appimage/RUNTIME-LICENSE", doc / "licenses/AppImage-runtime.txt")
         (doc / "AppImage-host-libraries.txt").write_text(libraries, encoding="utf-8")
-        subprocess.run(["desktop-file-validate", str(appdir / "cz.viceverse.serein.desktop")], check=True)
+        subprocess.run(["desktop-file-validate", str(appdir / "cat-cord.desktop")], check=True)
         candidate = temporary / name
         subprocess.run([str(appimagetool), "--runtime-file", str(runtime),
                         "--updateinformation", information, "--file-url", url,

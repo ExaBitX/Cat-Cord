@@ -3,14 +3,13 @@
 language-system = 系統
 language-group = 語言
 language-label = 顯示語言
-language-description = 選擇 Serein 的語言。Discord 內容不會翻譯。
+language-description = 選擇 Cat-Cord 的語言。Discord 內容不會翻譯。
 section-user = 使用者設定
 section-app = 應用程式設定
 section-customization = 個人化
 page-account = 我的帳號
 page-profile = 個人檔案
 page-general = 一般
-page-network = 網路
 page-appearance = 外觀
 page-chat = 聊天
 page-messaging-permissions = 訊息權限
@@ -25,16 +24,15 @@ page-themes = 主題
 description-account = 這台裝置上登入的 Discord 帳號。
 description-profile = 設定你在 Discord 各處的呈現方式。
 description-general = 這台裝置的開機啟動、視窗與圖形行為。
-description-network = 這台裝置上 Serein 自身連線所用的代理伺服器與 DPI 繞過。
 description-appearance = 主題、色彩、視窗效果與版面配置。
 description-chat = 訊息、媒體、連結與捲動的行為。
 description-messaging-permissions = 控制誰能聯絡你、訊息如何過濾。
 description-notifications = 選擇要接收哪些通知，以及如何顯示。
-description-registered-games = 分享你在玩的遊戲，修正或新增 Serein 偵測到的遊戲。
+description-registered-games = 分享你在玩的遊戲，修正或新增 Cat-Cord 偵測到的遊戲。
 description-voice = 麥克風、喇叭、攝影機與語音處理。
-description-keybinds = Serein 的鍵盤快捷鍵。
-description-storage = Serein 在這台裝置上保留的資料。
-description-updates = 讓這台裝置的 Serein 保持最新。
+description-keybinds = Cat-Cord 的鍵盤快捷鍵。
+description-storage = Cat-Cord 在這台裝置上保留的資料。
+description-updates = 讓這台裝置的 Cat-Cord 保持最新。
 description-extensions = 管理社群擴充功能。
 description-themes = 選擇社群主題。
 theme-maker = 主題製作
@@ -47,43 +45,39 @@ log-out = 登出
 unofficial = 非官方 · 未獲 Discord 認可
 offline-preview = 離線預覽 · 變更只留在這次工作階段，不會送出。
 general-startup = 開機啟動
-general-open-at-startup = 電腦啟動時開啟 Serein
-general-open-at-startup-description = Serein 會在背景登入並連線。
+general-open-at-startup = 電腦啟動時開啟 Cat-Cord
+general-open-at-startup-description = Cat-Cord 會在背景登入並連線。
 general-start-minimized = 最小化啟動
 general-start-minimized-description = 在背景啟動，不佔用你的畫面。
 general-startup-unavailable = 自動啟動僅支援 Windows 和 macOS。
 general-window = 視窗
 general-hide-decorations = 無標題列
-general-hide-decorations-description = 適用於平鋪式視窗管理員：移除所有標題列與邊框，包括 Serein 自己的標題列。請用視窗管理員移動、調整大小或關閉 Serein。
+general-hide-decorations-description = 適用於平鋪式視窗管理員：移除所有標題列與邊框，包括 Cat-Cord 自己的標題列。請用視窗管理員移動、調整大小或關閉 Cat-Cord。
 general-custom-title-bar = 自訂標題列
-general-custom-title-bar-description = 以 Serein 自己的 GTK 4 風格標題列取代系統標題列。
-general-hide-title-bar = 隱藏 Serein 標題列
+general-custom-title-bar-description = 以 Cat-Cord 自己的 GTK 4 風格標題列取代系統標題列。
+general-hide-title-bar = 隱藏 Cat-Cord 標題列
 general-hide-title-bar-description = 改用系統標題列與視窗按鈕。
-general-hide-title-bar-driver-required = 在使用 Intel OpenGL 的 Windows 上必須開啟，視窗內容才能與邊框對齊。
-general-keep-menu-bar = 讓 Serein 留在選單列
-general-keep-system-tray = 讓 Serein 留在系統匣
-general-menu-bar-description = 關閉視窗後 Serein 留在選單列。要結束請從選單中選離開。
-general-linux-tray-description = 關閉後 Serein 繼續執行。可用系統匣顯示、最小化或結束。
-general-windows-tray-description = 關閉視窗後 Serein 留在通知區域。要結束請從選單中選離開。
+general-keep-menu-bar = 讓 Cat-Cord 留在選單列
+general-keep-system-tray = 讓 Cat-Cord 留在系統匣
+general-menu-bar-description = 關閉視窗後 Cat-Cord 留在選單列。要結束請從選單中選離開。
+general-linux-tray-description = 關閉後 Cat-Cord 繼續執行。可用系統匣顯示、最小化或結束。
+general-windows-tray-description = 關閉視窗後 Cat-Cord 留在通知區域。要結束請從選單中選離開。
 general-tray-unavailable = 此平台沒有系統匣可用。
 general-graphics = 圖形
 general-render-with = 渲染方式
-general-graphics-api = 圖形 API
-general-graphics-api-description = 重新啟動 Serein 後生效。若所選 API 無法繪製這個視窗，會改用「自動」。
-general-graphics-api-env-override = 本次啟動由 WGPU_BACKEND 決定 API。移除該環境變數後才會使用這項設定。
-general-gpu-restart = 下次啟動 Serein 時生效。
+general-gpu-restart = 下次啟動 Cat-Cord 時生效。
 general-gpu-current-prefix = 目前繪製使用
 general-steady-refresh-rate = 固定刷新率
-general-steady-refresh-rate-description = 當 Serein 是作用中視窗時，會以螢幕的刷新率繪製，讓可變刷新率（VRR、G-SYNC、FreeSync）螢幕可以維持同一刷新率而不會閃爍。會更耗電。
+general-steady-refresh-rate-description = 當 Cat-Cord 是作用中視窗時，會以螢幕的刷新率繪製，讓可變刷新率（VRR、G-SYNC、FreeSync）螢幕可以維持同一刷新率而不會閃爍。會更耗電。
 steady-refresh-prompt-title = 偵測到 G-SYNC 螢幕
-steady-refresh-prompt-body = Serein 只在內容變動時重新繪製，因此當 Serein 是作用中視窗時，G-SYNC 螢幕可能會閃爍。固定刷新率會以螢幕的刷新率繪製來避免閃爍，但會更耗電。要開啟嗎？
+steady-refresh-prompt-body = Cat-Cord 只在內容變動時重新繪製，因此當 Cat-Cord 是作用中視窗時，G-SYNC 螢幕可能會閃爍。固定刷新率會以螢幕的刷新率繪製來避免閃爍，但會更耗電。要開啟嗎？
 steady-refresh-prompt-turn-on = 開啟
 steady-refresh-prompt-keep-off = 不用了
 steady-refresh-prompt-settings = 之後可以在設定的 { $page } > { $group } 中變更。
 gpu-automatic = 自動
 gpu-high-performance = 高效能
 gpu-power-saving = 省電
-gpu-automatic-description = 讓 Serein 自行選取能繪製此視窗的 GPU。
+gpu-automatic-description = 讓 Cat-Cord 自行選取能繪製此視窗的 GPU。
 gpu-high-performance-description = 有獨立顯示卡時就使用它。
 gpu-power-saving-description = 使用內顯以節省電力。
 direct-messages = 私訊
@@ -98,12 +92,6 @@ your-account = 你的帳號
 reconnecting = 重新連線中…
 hide-chat = 隱藏聊天
 show-chat = 顯示聊天
-guild-folders-mentions-above = 跳至上方的未讀提及
-guild-folders-mentions-below = 跳至下方的未讀提及
-settings-text-sizes = 文字大小
-settings-text-size-chat = 聊天訊息
-settings-text-size-channels = 頻道清單
-settings-text-size-members = 成員清單
 search-conversation = 搜尋這個對話
 show-member-list = 顯示成員清單
 pinned-messages = 釘選的訊息
@@ -233,7 +221,7 @@ account-menu-custom-status-editor-clear-after = 多久後清除
 # Context: custom_status_editor
 account-menu-custom-status-editor-no-custom-status = 無自訂狀態
 # Context: custom_status_editor
-account-menu-custom-status-editor-serein-clears-it = Serein 會自動清除
+account-menu-custom-status-editor-serein-clears-it = Cat-Cord 會自動清除
 # Context: custom_status_editor
 account-menu-custom-status-editor-status-text = 狀態文字
 # Context: custom_status_editor
@@ -346,13 +334,6 @@ attachments-viewer-cancel = 取消
 attachments-viewer-downloads-are-disabled-for-synthetic-attachments = 合成附件不開放下載
 # Context: viewer
 attachments-viewer-open-in-browser = 在瀏覽器開啟
-attachments-viewer-zoom-in = 放大
-attachments-viewer-more = 更多
-attachments-viewer-copy-media-link = 複製媒體連結
-attachments-viewer-view-details = 檢視詳細資料
-attachments-viewer-filename = 檔案名稱
-attachments-viewer-size = 大小
-attachments-viewer-copy-attachment-id = 複製附件 ID
 # Context: viewer
 attachments-viewer-scroll-to-zoom-drag-to-pan-double-click-to-reset = 滾輪縮放 · 拖曳平移 · 雙擊重設
 
@@ -931,8 +912,6 @@ emoji-picker-popup-this-server-s-emoji-list-is-not-loaded-yet = 這個伺服器�
 emoji-picker-search-emoji = 尋找最合適的表情符號
 # Context: popup
 emoji-picker-search-emoji-label = 以名稱搜尋表情符號
-emoji-picker-search-favorites = 搜尋收藏
-emoji-picker-search-favorites-label = 搜尋收藏的 GIF
 # Context: popup
 emoji-picker-search-gifs-label = 在 KLIPY 搜尋 GIF
 # Context: popup
@@ -963,19 +942,12 @@ extensions-ui-card-body-apply-this-installed-theme-to-the-app = 將這個已安�
 extensions-ui-card-body-by = 作者
 # Context: card_body
 extensions-ui-card-body-cleanup-pending = 待清理
-extensions-ui-card-body-details = 詳細資料
 # Context: card_body
 extensions-ui-card-body-enabled = 已啟用
 # Context: card_body
 extensions-ui-card-body-finish-removing-this-extension-and-its-local-data = 完成移除這個擴充功能及其本機資料。
 # Context: card_body
 extensions-ui-card-body-open-tool = 開啟工具
-# Context: card_body
-extensions-ui-card-body-ungrouped = 不分組顯示項目
-# Context: card_body
-extensions-ui-card-body-ungrouped-hint = 將此擴充功能的項目直接放在選單、訊息工具列和輸入列中，而不是放在 Extensions 或 Tools 中它的名稱下。
-# Context: settings
-extensions-ui-plugin-bar-left = 擴充功能按鈕放在輸入列左側
 # Context: card_body
 extensions-ui-card-body-plugin = 擴充功能
 # Context: card_body
@@ -992,6 +964,8 @@ extensions-ui-card-body-update = 更新
 extensions-ui-composer-menu-tools = 工具
 # Context: consent_modal
 extensions-ui-consent-modal-allow-every-listed-permission-to-continue = 要全部允許下列權限才能繼續。
+# Context: consent_modal
+extensions-ui-consent-modal-allow-this-extension-to = 允許這個擴充功能
 # Context: consent_modal
 extensions-ui-consent-modal-by = 作者
 # Context: consent_modal
@@ -1016,48 +990,19 @@ extensions-ui-consent-modal-unreviewed = 未審閱
 extensions-ui-consent-modal-unreviewed-package-its-source-has-not-been-reviewed-for-the = 未審閱的套件 — 目錄尚未審閱其原始碼。
 # Context: consent_modal
 extensions-ui-consent-modal-view-source = 檢視原始碼
-extensions-ui-details-modal-author = 作者
-extensions-ui-details-modal-capabilities = 權限
-extensions-ui-details-modal-disable = 停用擴充功能
-extensions-ui-details-modal-license = 授權條款
-extensions-ui-details-modal-no-capabilities = 未要求任何權限。
-extensions-ui-details-modal-no-description = 未提供說明。
-extensions-ui-details-modal-no-panel-actions = 這個擴充功能沒有宣告任何面板設定或工具。
-extensions-ui-details-modal-package-information-and-native-tools = 套件詳細資料與原生設定。
-extensions-ui-details-modal-plugin-id = 外掛 ID
-extensions-ui-details-modal-review-enable = 審閱並啟用
-extensions-ui-details-modal-retry-cleanup = 重試清理
-extensions-ui-details-modal-version = 版本
-extensions-ui-section-available = 可安裝
-emoji-copy-markup = 複製表情符號語法
-attachments-search-image-with = 以圖搜尋
-extensions-ui-settings-title = { $name } 設定
-extensions-ui-settings-open = 設定
-extensions-ui-settings-loading = 正在載入設定…
-extensions-ui-settings-failed = 無法載入這些設定。
-extensions-ui-settings-retry = 再試一次
-extensions-ui-settings-placement = 位置
-extensions-ui-consent-modal-allowed-count = 已允許 { $granted } / { $total } 項
-extensions-ui-status-disabled = 未啟用
-extensions-ui-details-modal-information = 資訊
-extensions-ui-details-modal-size = 下載大小
-extensions-ui-details-modal-checksum = SHA-256
-extensions-ui-details-modal-source = 原始碼
-extensions-ui-tag-appearance = 外觀
-extensions-ui-tag-voice = 語音
-extensions-ui-tag-messages = 訊息
-extensions-ui-tag-composer = 輸入框
-extensions-ui-tag-servers = 伺服器
-extensions-ui-tag-friends = 朋友
-extensions-ui-tag-notifications = 通知
-extensions-ui-tag-activity = 活動
-extensions-ui-tag-network = 網路
-extensions-ui-tag-menus = 選單
-extensions-ui-tag-utility = 實用工具
 # Context: preview_image
 extensions-ui-preview-image-preview = 預覽
 # Context: preview_image
 extensions-ui-preview-image-view-preview = 檢視預覽
+# Context: preview_modal
+extensions-ui-preview-modal-close-preview = 關閉預覽
+# Context: preview_modal
+extensions-ui-preview-modal-creator-preview = 作者預覽
+# Context: preview_modal
+extensions-ui-preview-modal-example-deleted-message-appearance = 訊息被刪除的範例外觀
+# Context: preview_modal
+extensions-ui-preview-modal-selecting-artwork-sends-it-as-an-image-attachment = 選圖後會以圖片附件送出。
+extensions-ui-preview-modal-unavailable-artwork-falls-back-to-images = 無法使用的表情符號與貼圖會改用圖片附件。
 # Context: settings
 extensions-ui-settings-no-extensions-yet = 還沒有擴充功能
 # Context: settings
@@ -1099,6 +1044,8 @@ extensions-ui-toolbar-checking-for-packages-and-updates = 正在檢查套件與�
 # Context: toolbar
 extensions-ui-toolbar-clear-search = 清除搜尋
 # Context: toolbar
+extensions-ui-toolbar-dismiss = 忽略
+# Context: toolbar
 extensions-ui-toolbar-import-theme = 匯入主題…
 # Context: toolbar
 extensions-ui-toolbar-look-for-new-packages-and-updates-nothing-installs-on-its = 尋找新套件與更新。不會自動安裝任何東西。
@@ -1128,7 +1075,7 @@ fonts-show-none-installed = 這台系統上找不到已安裝的字型。
 # Context: show
 fonts-show-the-quick-brown-fox-jumps-over-the-lazy-dog-0123456789 = 靈巧的棕色狐狸躍過懶惰的狗。0123456789
 # Context: show
-fonts-show-ttf-or-otf-up-to-32-mib-saved-on-this = 這台裝置已安裝的字型，單一上限 32 MiB。會另存一份給 Serein 使用。程式碼仍用等寬字型。
+fonts-show-ttf-or-otf-up-to-32-mib-saved-on-this = 這台裝置已安裝的字型，單一上限 32 MiB。會另存一份給 Cat-Cord 使用。程式碼仍用等寬字型。
 # Context: show
 fonts-show-typography = 文字排版
 
@@ -1537,11 +1484,6 @@ invites-show-invite-expired-or-invalid = 邀請連結已過期或無效
 invites-show-invite-unavailable = 邀請連結無法使用
 # Context: show
 invites-show-join = 加入
-invites-show-join-voice = 加入語音
-invites-show-no-one-in-voice = 目前沒有人在語音中
-invites-show-in-voice = { $count } 人在語音中
-invites-show-members-see-voice = 只有伺服器成員能看到誰在語音中
-invites-show-established = 建立於 { $date }
 # Context: show
 invites-show-joining = 加入中…
 # Context: show
@@ -1644,7 +1586,6 @@ keybinds-custom-section-add-extra-shortcuts-for-any-action-each-key-or-mouse-but
 keybinds-custom-section-custom-bindings = 自訂綁定
 # Context: row
 keybinds-row-global = 全域
-keybinds-side-modifier-needs-global = 請開啟「啟用全域快捷鍵」才能使用這個按鍵。
 # Context: row
 keybinds-row-reset = 重設
 # Context: show_voice
@@ -1652,7 +1593,7 @@ keybinds-show-voice-enable-global-keybinds = 啟用全域快捷鍵
 # Context: show_voice
 keybinds-show-voice-global-availability = 全域可用性
 # Context: show_voice
-keybinds-show-voice-use-voice-shortcuts-while-another-app-is-focused-when-off = 焦點在其他應用程式時也能使用語音快捷鍵。關閉時，快捷鍵僅在 Serein 有焦點時有效。
+keybinds-show-voice-use-voice-shortcuts-while-another-app-is-focused-when-off = 焦點在其他應用程式時也能使用語音快捷鍵。關閉時，快捷鍵僅在 Cat-Cord 有焦點時有效。
 
 ## crates/ui/src/lib.rs
 # Context: account_card
@@ -1730,7 +1671,7 @@ main-restoring-checking-your-saved-login = 正在檢查已儲存的登入
 # Context: restoring
 main-restoring-connecting-to-discord = 正在連線至 Discord
 # Context: restoring_screen
-main-restoring-screen-serein = Serein
+main-restoring-screen-serein = Cat-Cord
 # Context: restoring_screen
 main-restoring-screen-use-a-different-account = 使用其他帳戶
 # Context: restoring_screen
@@ -1738,7 +1679,7 @@ main-restoring-screen-welcome-back = 歡迎回來
 # Context: sign_in_accounts
 main-sign-in-accounts-saved-accounts = 已儲存的帳戶
 # Context: sign_in_disclosures
-main-sign-in-disclosures-about-serein = 關於 Serein
+main-sign-in-disclosures-about-serein = 關於 Cat-Cord
 # Context: sign_in_disclosures
 main-sign-in-disclosures-connect-with-this-token = 用這個令牌連線
 # Context: sign_in_disclosures
@@ -1752,7 +1693,7 @@ main-sign-in-header-sign-in-with-your-discord-account-to-get-started = 登入你
 # Context: sign_in_header
 main-sign-in-header-welcome-back = 歡迎回來
 # Context: sign_in_header
-main-sign-in-header-welcome-to-serein = 歡迎使用 Serein
+main-sign-in-header-welcome-to-serein = 歡迎使用 Cat-Cord
 # Context: sign_in_preview
 main-sign-in-status-copy-failure-details = 複製失敗詳細資料
 main-sign-in-preview-explore-the-offline-preview = 探索離線預覽
@@ -1761,7 +1702,7 @@ main-sign-in-preview-sample-conversations-no-discord-connection = 範例對話�
 # Context: sign_in_screen
 main-sign-in-screen-independent-and-open-source-not-affiliated-with-discord = 獨立且開源。與 Discord 無關聯。
 # Context: sign_in_screen
-main-sign-in-screen-serein = Serein
+main-sign-in-screen-serein = Cat-Cord
 # Context: ui
 main-ui-cancel = 取消
 # Context: ui
@@ -2153,35 +2094,14 @@ profile-edit-show-saved-in-preview = 已儲存於預覽
 profile-edit-show-saving-profile = 正在儲存個人檔案…
 # Context: show
 profile-edit-show-you-have-unsaved-changes = 你有尚未儲存的變更。
-profile-edit-scope-main = 主要個人檔案
-profile-edit-scope-server = 各伺服器個人檔案
-profile-edit-server-choose-server = 選擇伺服器
-profile-edit-server-no-servers = 還沒有伺服器
-profile-edit-server-no-servers-detail = 加入伺服器後即可自訂該伺服器的個人檔案。
-profile-edit-server-nickname = 伺服器暱稱
-profile-edit-server-nickname-hint = 留空則使用你的顯示名稱。
-profile-edit-server-nickname-no-permission = 你沒有權限在這個伺服器變更暱稱。
-profile-edit-server-picture = 伺服器頭像
-profile-edit-server-picture-remove-hint = 儲存後，你的伺服器頭像會改回主要頭像。
-profile-edit-server-pronouns-hint = 留空則使用主要個人檔案的代名詞。
-profile-edit-server-about-me-hint = 留空則使用主要的「關於我」。
-profile-edit-server-nitro-hint = 在 Discord 上，伺服器頭像、代名詞與「關於我」可能需要 Nitro。
-profile-edit-server-loading = 正在載入你的伺服器個人檔案…
-profile-edit-server-reload = 重新載入伺服器個人檔案
-profile-edit-server-saving = 正在儲存伺服器個人檔案…
-profile-edit-server-saved = 伺服器個人檔案已儲存
-profile-edit-server-reconnect = 請重新連線後儲存伺服器個人檔案。
-profile-edit-server-invalid = 請檢查字元上限並移除控制字元。暱稱不能只含空白。
-profile-edit-server-discard-title = 要捨棄未儲存的伺服器個人檔案變更嗎？
-profile-edit-server-discard-detail = 切換伺服器會捨棄你在目前伺服器尚未儲存的編輯。
-profile-edit-server-discard-confirm = 捨棄並切換
-profile-edit-server-discard-cancel = 繼續編輯
 
 ## crates/ui/src/profiles.rs
 # Context: activity_card
 profiles-activity-card-activity-options = 活動選項
 # Context: activity_card
 profiles-activity-card-copy-activity = 複製活動
+# Context: activity_card
+profiles-activity-card-listening-to-spotify = 正在聆聽 Spotify
 # Context: activity_row
 profiles-activity-row-show = 顯示
 # Context: activity_verb
@@ -2234,7 +2154,6 @@ profiles-show-note-only-you = 僅你自己可見
 profiles-more-menu-copy-webhook-id = 複製 Webhook ID
 # Context: more_menu
 profiles-more-menu-edit-friend-nickname = 編輯朋友暱稱
-profiles-more-menu-edit-main-profile = 編輯主要個人檔案
 # Context: more_menu
 profiles-more-menu-mute = 靜音
 # Context: more_menu
@@ -2262,7 +2181,6 @@ profiles-show-about-me = 關於我
 profiles-show-copy-webhook-id = 複製 Webhook ID
 # Context: show
 profiles-show-edit-profile = 編輯個人檔案
-profiles-show-edit-server-profile = 編輯伺服器個人檔案
 # Context: show
 profiles-show-loading-profile = 正在載入個人檔案…
 # Context: show
@@ -2336,10 +2254,6 @@ reading-chat-reading-settings-confirm-before-opening-links = 開啟連結前先�
 reading-chat-reading-settings-hide-image-and-gif-links = 隱藏圖片與 GIF 連結
 # Context: chat_reading_settings
 reading-chat-reading-settings-hide-standalone-links-when-their-image-or-gif-preview-is = 已顯示圖片或 GIF 預覽時，隱藏獨立連結。
-reading-chat-reading-settings-hide-blocked-messages = 隱藏已封鎖使用者的訊息
-reading-chat-reading-settings-hide-blocked-messages-description = 已封鎖使用者的訊息預設會收合成一列「已封鎖的訊息」。開啟後，這台裝置會完全移除這些列。訊息仍保留在 Discord 上，已讀／未讀狀態也不會改變。
-reading-chat-reading-settings-hide-ignored-messages = 也隱藏已忽略使用者的訊息
-reading-chat-reading-settings-hide-ignored-messages-description = 已忽略使用者的訊息也會完全移除，而不是收合成一列「已忽略的訊息」。關係狀態不明時，一律不會隱藏或收合訊息。
 # Context: chat_reading_settings
 reading-chat-reading-settings-links = 連結
 # Context: chat_reading_settings
@@ -2352,9 +2266,6 @@ reading-chat-reading-settings-reset-chat = 重設聊天設定
 reading-chat-reading-settings-scrolling = 捲動
 # Context: chat_reading_settings
 reading-chat-reading-settings-scrolling-speed = 捲動速度
-reading-chat-reading-settings-show-server-tags = 在聊天中顯示伺服器標籤
-reading-chat-reading-settings-show-server-tags-description = 在訊息中，於名字旁顯示對方配戴的伺服器標籤。
-reading-chat-reading-settings-show-server-tags-hidden-everywhere = 已關閉，因為「外觀 › 伺服器標籤」已關閉。
 # Context: chat_reading_settings
 reading-chat-reading-settings-smooth-scrolling = 平順捲動
 # Context: chat_reading_settings
@@ -2406,13 +2317,13 @@ screen-body-refresh = 重新整理
 # Context: body
 screen-body-screen-or-window = 螢幕或視窗
 # Context: body
-screen-body-send-what-your-mac-plays-along-with-the-screen-serein = 連同畫面一起送出你的 Mac 播放的聲音。不含 Serein 本身的通話音訊。
+screen-body-send-what-your-mac-plays-along-with-the-screen-serein = 連同畫面一起送出你的 Mac 播放的聲音。不含 Cat-Cord 本身的通話音訊。
 # Context: body
-screen-body-share-sound-from-other-apps-even-when-sharing-one-window = 即使只分享一個視窗，也能送出其他應用程式的聲音。不含 Serein 本身的音訊。
+screen-body-share-sound-from-other-apps-even-when-sharing-one-window = 即使只分享一個視窗，也能送出其他應用程式的聲音。不含 Cat-Cord 本身的音訊。
 # Context: body
 screen-body-share-system-audio = 分享系統音訊
 # Context: body
-screen-body-share-the-shared-apps-sound-or-other-apps-for-a-screen = 分享所分享應用程式的聲音；分享螢幕時則分享其他所有應用程式的聲音。Serein 本身的音訊不會包含在內。
+screen-body-share-the-shared-apps-sound-or-other-apps-for-a-screen = 分享所分享應用程式的聲音；分享螢幕時則分享其他所有應用程式的聲音。Cat-Cord 本身的音訊不會包含在內。
 # Context: body
 screen-body-show-cursor = 顯示游標
 # Context: body
@@ -2433,41 +2344,6 @@ screen-source-list-no-screens-or-windows-are-available-yet = 還沒有可用的�
 search-filters-choices-any = 全部
 # Context: show
 search-filters-show-add-date = +  新增日期
-search-date-heading = 日期
-search-date-help = 訊息傳送的時間
-search-date-before = 之前
-search-date-after = 之後
-search-date-during = 當天
-search-date-remove = 移除日期
-search-date-previous-month = 上個月
-search-date-next-month = 下個月
-search-date-invalid = 請選擇 2015 年 1 月 1 日之後的日期。
-search-date-invalid-range = 「之後」必須早於「之前」。
-search-date-month-year =
-    { $count ->
-        [1] { $year } 年 1 月
-        [2] { $year } 年 2 月
-        [3] { $year } 年 3 月
-        [4] { $year } 年 4 月
-        [5] { $year } 年 5 月
-        [6] { $year } 年 6 月
-        [7] { $year } 年 7 月
-        [8] { $year } 年 8 月
-        [9] { $year } 年 9 月
-        [10] { $year } 年 10 月
-        [11] { $year } 年 11 月
-        *[12] { $year } 年 12 月
-    }
-search-date-weekday =
-    { $count ->
-        [0] 日
-        [1] 一
-        [2] 二
-        [3] 三
-        [4] 四
-        [5] 五
-        *[6] 六
-    }
 # Context: show
 search-filters-show-any = 全部
 # Context: show
@@ -3184,7 +3060,6 @@ server-menu-header-reconnect-to-manage-this-server = 請重新連線以管理這
 server-menu-header-server-menu = 伺服器選單
 # Context: leave_item
 server-menu-leave-item-leave-server = 離開伺服器
-server-menu-copy-id-item-copy-server-id = 複製伺服器 ID
 # Context: read_item
 server-menu-read-item-mark-as-read = 標為已讀
 # Context: all_read_item
@@ -3264,7 +3139,6 @@ server-roles-list-default-permissions-everyone-applies-to-all-server-members = �
     @everyone · 套用於所有伺服器成員
 # Context: list
 server-roles-list-delete-role = 刪除身分組
-server-roles-list-copy-role-id = 複製身分組 ID
 # Context: list
 server-roles-list-edit-role = 編輯身分組
 # Context: list
@@ -3606,7 +3480,7 @@ settings-activity-added-games = 已新增的遊戲
 # Context: activity_settings
 settings-activity-no-games-added = 尚未新增遊戲
 # Context: activity_settings
-settings-activity-hidden = 已隱藏。Serein 不會偵測這個遊戲。
+settings-activity-hidden = 已隱藏。Cat-Cord 不會偵測這個遊戲。
 # Context: activity_settings
 settings-activity-detected = 自動偵測到
 # Context: activity_settings
@@ -3628,7 +3502,7 @@ settings-activity-click-to-rename = 點一下重新命名
 # Context: activity_settings
 settings-activity-add-a-game = 新增遊戲
 # Context: activity_settings
-settings-activity-choose-program = 選擇一個執行中的程式。只要它在跑，Serein 就會把你的遊戲顯示成它。
+settings-activity-choose-program = 選擇一個執行中的程式。只要它在跑，Cat-Cord 就會把你的遊戲顯示成它。
 # Context: activity_settings
 settings-activity-search-programs = 搜尋執行中的程式
 # Context: activity_settings
@@ -3650,7 +3524,7 @@ settings-appearance-settings-primary-color = 主色
 # Context: appearance_settings
 settings-appearance-settings-reset = 重設
 # Context: appearance_settings
-settings-appearance-settings-restart-serein-after-changing-this-themes-can-customize-effects-while = 改完要重新啟動 Serein。主題啟用時可自行設定效果。
+settings-appearance-settings-restart-serein-after-changing-this-themes-can-customize-effects-while = 改完要重新啟動 Cat-Cord。主題啟用時可自行設定效果。
 # Context: appearance_settings
 settings-appearance-settings-the-active-theme-brings-its-own-accent-it-takes-over = 作用中的主題有自己的強調色；使用該主題期間會由它接手。
 # Context: appearance_settings
@@ -3690,11 +3564,11 @@ settings-storage-page-clear-cache = 清除快取
 # Context: storage_page
 settings-storage-page-local-storage = 本機儲存
 # Context: storage_page
-settings-storage-page-messages-and-drafts-are-cached-on-this-device-inside-bounded = 訊息與草稿會存放在這台裝置上，檔案有容量上限且依帳號分離。快取內容不會由 Serein 加密；儲存的登入令牌則放在作業系統的憑證庫。
+settings-storage-page-messages-and-drafts-are-cached-on-this-device-inside-bounded = 訊息與草稿會存放在這台裝置上，檔案有容量上限且依帳號分離。快取內容不會由 Cat-Cord 加密；儲存的登入令牌則放在作業系統的憑證庫。
 # Context: storage_page
 settings-storage-page-removes-cached-messages-and-media-drafts-and-your-login-stay = 會清除快取的訊息與媒體。草稿和你的登入會保留。
 # Context: storage_page
-settings-storage-page-serein-does-not-collect-telemetry-or-upload-diagnostics-discord-retains = Serein 不收集遙測資料，也不上傳診斷資訊。Discord 的服務端資料依它自己的政策保留。
+settings-storage-page-serein-does-not-collect-telemetry-or-upload-diagnostics-discord-retains = Cat-Cord 不收集遙測資料，也不上傳診斷資訊。Discord 的服務端資料依它自己的政策保留。
 # Context: storage_page
 settings-storage-page-your-privacy = 你的隱私
 # Context: cosmetic_settings
@@ -3748,6 +3622,10 @@ settings-image-cache-days =
 slash-commands-argument-attachment-arguments-are-not-supported-yet = 還不支援附件參數。
 # Context: argument
 slash-commands-argument-choose = 選擇…
+# Context: autocomplete
+slash-commands-autocomplete-no-matching-choices = 沒有符合的選項
+# Context: role_picker
+slash-commands-role-picker-no-matching-roles = 沒有符合的角色
 # Context: argument
 slash-commands-argument-false = 假
 # Context: argument
@@ -4054,7 +3932,6 @@ timeline-message-actions-mark-unread = 標為未讀
 timeline-message-actions-pin-message = 釘選訊息
 # Context: message_actions
 timeline-message-actions-reply = 回覆
-timeline-message-actions-translate = 翻譯（開啟瀏覽器）
 # Context: message_actions
 timeline-message-actions-unpin-message = 取消釘選訊息
 # Context: message_actions
@@ -4152,7 +4029,7 @@ updates-update-settings-could-not-load-or-save-update-preferences-changes-may-no
 # Context: update_settings
 updates-update-settings-download-update = 下載更新
 # Context: update_settings
-updates-update-settings-download-updates-in-the-background-restart-when-you-are-ready = 在背景下載更新，準備好再重啟。關閉時 Serein 仍會在啟動與定期檢查更新。
+updates-update-settings-download-updates-in-the-background-restart-when-you-are-ready = 在背景下載更新，準備好再重啟。關閉時 Cat-Cord 仍會在啟動與定期檢查更新。
 # Context: update_settings
 updates-update-settings-early-builds-with-the-newest-changes-nightly-releases-can-be = 含最新改動的早期版本。Nightly 可能較不穩定。
 # Context: update_settings
@@ -4178,7 +4055,7 @@ updates-update-settings-release-channel = 發布通道
 # Context: update_settings
 updates-update-settings-restart-to-update = 重啟以更新
 # Context: update_settings
-updates-update-settings-serein-was-installed-via-your-distribution-run-this-in-a = Serein 是用發行版安裝的。請在終端機執行此指令更新。
+updates-update-settings-serein-was-installed-via-your-distribution-run-this-in-a = Cat-Cord 是用發行版安裝的。請在終端機執行此指令更新。
 # Context: update_settings
 updates-update-settings-save-diagnostics = 儲存診斷資訊
 # Context: update_settings
@@ -4200,7 +4077,7 @@ updates-update-settings-log-warnings = 錯誤與警告
 # Context: update_settings
 updates-update-settings-open-folder = 開啟資料夾
 # Context: update_settings
-updates-update-settings-the-log-folder-could-not-be-written = 無法寫入記錄資料夾。請檢查 Serein 的資料資料夾後再試一次。
+updates-update-settings-the-log-folder-could-not-be-written = 無法寫入記錄資料夾。請檢查 Cat-Cord 的資料資料夾後再試一次。
 # Context: update_settings
 updates-update-settings-timings-stages-and-failures-in-one-local-file-no-account-channel-or = 將耗時、階段與失敗記錄在單一本機記錄檔中。絕不寫入帳號、頻道、訊息與憑證資料，也不會上傳任何內容。
 # Context: update_log
@@ -4268,7 +4145,7 @@ verification-show-verification-required = 需要驗證
 # Context: show
 verification-show-verify = 驗證
 # Context: show
-verification-show-safer-in-the-official-discord-app = 在官方 Discord 應用程式中完成此驗證較安全。在 Serein 中完成驗證後，Discord 可能會要求較新的帳號驗證手機號碼。
+verification-show-safer-in-the-official-discord-app = 在官方 Discord 應用程式中完成此驗證較安全。在 Cat-Cord 中完成驗證後，Discord 可能會要求較新的帳號驗證手機號碼。
 # Context: show
 verification-show-open-discord = 開啟 Discord
 
@@ -4295,8 +4172,6 @@ video-show-player-seek-video = 拖曳影片進度
 video-show-player-video = 影片
 # Context: show_player
 video-show-player-video-volume = 影片音量
-video-show-player-mute = 靜音
-video-show-player-unmute = 取消靜音
 
 ## crates/ui/src/voice.rs
 # Context: call_bar
@@ -4395,12 +4270,6 @@ voice-voice-card-section-dismiss-call = 關閉通話
 voice-voice-card-section-reconnect-attempt = { $reason } · 第 { $attempt } 次嘗試，共 { $total } 次
 # Context: voice_card_section
 voice-voice-card-section-reconnecting = 正在重新連線…
-voice-connection-title = 連線
-voice-connection-ping-value = { $millis } ms
-voice-connection-ping-pending = 正在等待第一次 ping…
-voice-connection-average-ping = 平均 ping：{ $value }
-voice-connection-last-ping = 最近 ping：{ $value }
-voice-connection-ping-description = 與語音信令伺服器之間的往返時間。
 # Context: voice_card_section
 voice-voice-card-section-microphone-unavailable-a-still-connected-choose-another-input-in-audio = 麥克風無法使用 · 仍連線中。請在音訊設定改選其他輸入。
 # Context: voice_channel_button
@@ -4423,10 +4292,6 @@ voice-voice-participant-deafened-by-server = 被伺服器關掉喇叭
 voice-voice-participant-menu-mute = 靜音
 # Context: voice_participant_menu
 voice-voice-participant-menu-reset-volume = 重設音量
-voice-server-mute = 伺服器靜音
-voice-server-unmute = 取消伺服器靜音
-voice-move-to = 移動到
-voice-disconnect-member = 中斷連線
 # Context: voice_participant_menu
 voice-voice-participant-menu-silence-this-person-on-this-device-only-nobody-else-is = 只在你這台裝置上讓這個人安靜，不影響其他人。
 # Context: voice_participant_menu
@@ -4689,7 +4554,7 @@ onboarding-rules-heading = 伺服器規則
 # Context: rules
 onboarding-rules-review = 聊天前，審核人員會先檢視這些回答。
 # Context: field
-onboarding-field-unsupported = 這個伺服器有個問題 Serein 還無法顯示。請到 Discord 應用程式完成加入。
+onboarding-field-unsupported = 這個伺服器有個問題 Cat-Cord 還無法顯示。請到 Discord 應用程式完成加入。
 # Context: field
 onboarding-field-agree = 我已閱讀並同意規則
 
@@ -4700,18 +4565,6 @@ lib-composer-onboarding-rules-pending = 同意這個伺服器的規則後才能�
 lib-composer-onboarding-incomplete = 完成加入這個伺服器，才能解鎖更多頻道。
 # Context: composer
 lib-composer-onboarding-complete = 完成新手引導
-# Context: composer
-lib-composer-no-permission = 你沒有在此頻道傳送訊息的權限。
-# Context: composer
-lib-composer-timed-out = 你已被禁言，禁言結束前無法在此伺服器傳送訊息。
-# Context: composer
-lib-composer-verify-phone = 你的 Discord 帳號需要驗證手機號碼，才能在此伺服器傳送訊息。
-# Context: composer
-lib-composer-verify-email = 你需要驗證電子郵件，才能在此伺服器傳送訊息。
-# Context: composer
-lib-composer-account-age = 你的帳號需要在 Discord 註冊至少 { $minutes } 分鐘，才能在此伺服器傳送訊息。
-# Context: composer
-lib-composer-member-age = 你需要成為成員至少 { $minutes } 分鐘，才能在此伺服器傳送訊息。
 profiles-message-placeholder = 傳送訊息給 @{ $user }
 profiles-message-send = 傳送訊息
 profiles-message-open-chat = 開啟聊天
@@ -4741,7 +4594,7 @@ public-upload-host-catbox = 上限 200 MB（GIF 20 MB） · 兩年未存取可�
 public-upload-host-litterbox = 上限 1 GB · 暫存型，72 小時後刪除
 public-upload-over-limit = { $size } · 超過你的 Discord 上傳上限 { $limit }
 public-upload-uploading = 上傳至 { $host } · { $sent }／{ $total }
-public-upload-privacy = 拿到連結的人都能開啟這個檔案。內容原封不動（含後設資料）上傳到 Discord 之外，Serein 之後無法刪除。
+public-upload-privacy = 拿到連結的人都能開啟這個檔案。內容原封不動（含後設資料）上傳到 Discord 之外，Cat-Cord 之後無法刪除。
 public-upload-review = 尚未送出任何東西。把連結加入草稿或複製後，自行傳送。
 public-upload-return = 請回到原對話加入這個連結。
 public-upload-preparing = 正在準備公開上傳…
@@ -4872,13 +4725,6 @@ settings-convert-emoticons = 自動把訊息中的顏文字轉成表情符號
 settings-convert-emoticons-description = 傳送或編輯訊息時，把 :) 這類獨立顏文字轉成 🙂。程式碼與連結不變。
 settings-preload-on-hover = 懸停時預先載入
 settings-preload-on-hover-description = 指標停留在對話、個人資料或 GIF 選擇器上時預先載入，開啟時即刻顯示。使用與開啟相同的請求，每類每分鐘最多 12 次。
-settings-auto-idle = 離開時顯示為閒置
-settings-auto-idle-description = 鍵盤或滑鼠在下方設定的時間內沒有動作，或在你鎖定電腦時，立即顯示為「閒置」。語音通話期間不會套用。
-settings-idle-after = 閒置時間
-settings-idle-after-minutes =
-    { $count ->
-       *[other] { $count } 分鐘
-    }
 
 profiles-board = 看板
 profiles-board-unavailable = 這個個人檔案的看板無法使用。
@@ -4898,7 +4744,7 @@ message-preview-limit = 此訊息超過原生文字排版的限制。
 
 ## crates/platform/src/app_menu.rs
 # Context: macos_menu_bar
-app-menu-about = 關於 Serein
+app-menu-about = 關於 Cat-Cord
 # Context: macos_menu_bar
 app-menu-updates = 檢查更新項目…
 # Context: macos_menu_bar
@@ -4906,13 +4752,13 @@ app-menu-settings = 設定…
 # Context: macos_menu_bar
 app-menu-services = 服務
 # Context: macos_menu_bar
-app-menu-hide = 隱藏 Serein
+app-menu-hide = 隱藏 Cat-Cord
 # Context: macos_menu_bar
 app-menu-hide-others = 隱藏其他
 # Context: macos_menu_bar
 app-menu-show-all = 顯示全部
 # Context: macos_menu_bar
-app-menu-quit = 結束 Serein
+app-menu-quit = 結束 Cat-Cord
 # Context: macos_menu_bar
 app-menu-file = 檔案
 # Context: macos_menu_bar
@@ -4954,7 +4800,7 @@ app-menu-bring-all-to-front = 將此程式所有視窗移至最前
 # Context: macos_menu_bar
 app-menu-help = 輔助說明
 # Context: macos_menu_bar
-app-menu-github = GitHub 上的 Serein
+app-menu-github = GitHub 上的 Cat-Cord
 # Context: macos_menu_bar
 app-menu-report-issue = 回報問題…
 
@@ -5075,15 +4921,6 @@ text-menu-cut = 剪下
 text-menu-copy = 複製
 text-menu-paste = 貼上
 text-menu-select-all = 全選
-# Context: text_menu
-spelling-no-suggestions = 沒有拼字建議
-# Context: text_menu
-spelling-add-to-dictionary = 新增至字典
-# Context: text_menu
-spelling-check-spelling = 拼字檢查
-# Context: text_menu
-spelling-languages = 語言
-spelling-unavailable = 無法使用（取消勾選後再勾選即可重試）
 # Context: media_box
 forum-composer-attached-files = 已附加 { $count } 個檔案
 forum-composer-remove-file = 移除 { $file }
@@ -5164,23 +5001,11 @@ profiles-private-profile = 私人個人資料
 profiles-private-notice = { $name } 的個人資料為私人，部分資訊已隱藏。加為好友即可查看更多。
 settings-cosmetics-name-styles = 名稱樣式
 settings-cosmetics-name-styles-description = Nitro 顯示名稱的字型、顏色與特效。
-settings-cosmetics-all = 顯示所有裝飾
-settings-cosmetics-all-description = 一次切換下方所有項目。關閉時，漸層名稱也會改以單一顏色顯示。
-settings-cosmetics-gradient-names = 漸層名稱
-settings-cosmetics-gradient-names-description = 混合多種顏色的身分組與 Nitro 名稱。關閉時以其第一種顏色顯示。
-settings-cosmetics-clan-tags = 伺服器標籤
-settings-cosmetics-clan-tags-description = 在個人檔案、成員清單與訊息中，顯示於名字旁的伺服器標籤。
 search-overlays-message-contains = 訊息包含
 search-overlays-no-matching-content-types = 沒有符合的內容類型
 search-overlays-history = 歷史紀錄
 search-overlays-clear-history = 清除搜尋紀錄
-game-mentions-loading = 正在載入遊戲…
-game-mentions-header = 符合 @{ $query } 的遊戲
-game-mentions-unavailable = 無法使用遊戲。
-game-mentions-empty = 沒有符合的遊戲。
-game-mentions-retry = 重試
 main-sign-in-rate-limited-detail = Discord 正在限制此次登入。請稍候再試。過早重試可能會延長等待時間。
-typing-badge-typing = 正在輸入…
 
 # New message
 new-message-title = 新私訊
@@ -5190,58 +5015,6 @@ new-message-hint = 新增好友以開始私訊或群組。
 new-message-no-people-found = 沒有符合的結果。
 new-message-create = 建立訊息
 new-message-cancel = 取消
-setup-appearance-title = 打造你的風格
-setup-appearance-body = 選擇的模式與顏色會立即套用
-setup-window-title = 透視視窗
-setup-window-body = 讓桌面透過 Serein 的面板顯示出來
-setup-window-transparency-description = 開啟時，主題可以調整這個效果。
-setup-window-restart = 要重新啟動 Serein，透明度的開關才會生效。你的選擇已經儲存。
-setup-desktop-title = 在你的桌面上
-setup-desktop-body = Serein 是否隨電腦啟動，以及它的標題列與系統匣
-setup-profiles-title = 個人檔案裝飾
-setup-profiles-body = 這台裝置在使用者及其名字周圍顯示的內容
-setup-chat-title = 聊天的閱讀方式
-setup-chat-body = 文字大小、訊息間距，以及每則訊息上的時間
-setup-notifications-title = 哪些通知會找到你
-setup-notifications-body = 你在別處時收到訊息，Serein 會怎麼做
-setup-notifications-desktop-description = 私訊與提及會顯示橫幅通知。伺服器與頻道可從各自的選單微調。
-setup-notifications-sounds = 通知音效
-setup-notifications-sounds-description = 訊息、通話與語音音效。可在設定中個別挑選。
-setup-voice-title = 你的麥克風
-setup-voice-body = 你在通話中的聲音。裝置與音量位於設定中。
-setup-voice-noise-description = 在聲音離開麥克風之前，過濾鍵盤、風扇與室內噪音。
-setup-later-in-settings = 這些都能在設定中再次調整
-setup-back = 上一步
-setup-skip = 略過
-setup-continue = 繼續
-setup-done = 完成
-setup-run-again = 再次執行初次設定
-setup-run-again-description = 重新設定外觀、視窗、桌面、裝飾、聊天、通知與語音。
-setup-run-again-action = 開始
-mention-shortcut-silent = @silent — 傳送時不發推播通知
-mention-shortcut-time = @time — 選擇時間戳記
-message-silent-indicator = 靜音
-message-silent-hint = 不發送推播與桌面通知。提及徽章仍會顯示。
-timestamp-picker-title = 插入時間戳記
-timestamp-picker-date = 日期（YYYY-MM-DD）
-timestamp-picker-clock = 時間（HH:MM:SS）
-timestamp-picker-offset = UTC 時差（±HH:MM）
-timestamp-picker-offset-hint = 預設為你目前的當地時差。可依其他時區或日光節約時間調整。
-timestamp-picker-format = 顯示格式
-timestamp-picker-invalid = 請輸入有效的日期、時間與 UTC 時差。
-timestamp-picker-rejected = 草稿已變更，或時間戳記放不下。請取消後再試一次。
-timestamp-picker-cancel = 取消
-timestamp-picker-insert = 插入
-timestamp-style-default = 預設日期與時間
-timestamp-style-t = 簡短時間
-timestamp-style-long-time = 含秒數的時間
-timestamp-style-d = 簡短日期
-timestamp-style-long-date = 完整日期
-timestamp-style-f = 日期與時間
-timestamp-style-full = 完整日期與時間
-timestamp-style-relative = 相對時間
-timestamp-style-short-date-time = 簡短日期與時間
-timestamp-style-short-date-seconds = 簡短日期與含秒數的時間
 # Context: moderation
 moderation-menu-timeout = 將 { $name } 禁言
 # Context: moderation
@@ -5272,51 +5045,6 @@ moderation-delete-week = 過去 7 天
 moderation-confirm-timeout = 禁言
 # Context: moderation
 moderation-confirm-ban = 停權
-native-login-email-or-phone = 電子郵件或電話號碼
-native-login-password = 密碼
-native-login-forgot-password = 忘記密碼了嗎？
-native-login-log-in = 登入
-native-login-logging-in = 正在登入…
-native-login-need-an-account = 需要帳號嗎？
-native-login-register = 註冊
-native-login-or = 或
-native-login-back-to-saved-accounts = 返回已儲存的帳號
-native-login-credentials-note = 你的密碼與驗證碼會直接傳送給 Discord，絕不會被儲存。
-native-login-mfa-title = 雙重驗證
-native-login-mfa-totp-subtitle = 輸入驗證器應用程式中的 6 位數驗證碼
-native-login-mfa-sms-subtitle = 輸入 Discord 傳送到你手機的簡訊驗證碼
-native-login-mfa-backup-subtitle = 輸入你的其中一組備用碼
-native-login-mfa-totp-label = 驗證碼
-native-login-mfa-sms-label = 簡訊驗證碼
-native-login-mfa-backup-label = 備用碼
-native-login-mfa-six-digits = 6 位數驗證碼
-native-login-mfa-eight-characters = 8 字元備用碼
-native-login-mfa-use-authenticator = 使用驗證器應用程式
-native-login-mfa-use-sms = 透過簡訊接收驗證碼
-native-login-mfa-use-backup = 使用備用碼
-native-login-mfa-resend-sms = 重新傳送驗證碼
-native-login-sms-sent = Discord 已傳送驗證碼到你的手機。
-native-login-back-to-login = 返回登入
-native-login-captcha-title = 等等！你是真人嗎？
-native-login-captcha-subtitle = 請確認你不是機器人
-native-login-captcha-cancel = 取消
-native-login-qr-title = 使用 QR 碼登入
-native-login-qr-detail = 使用 Discord 行動應用程式掃描即可登入。
-native-login-qr-expired = 這個 QR 碼已過期。
-native-login-qr-unavailable = 無法載入 QR 碼。
-native-login-qr-refresh = 重新整理
-native-login-qr-check-your-phone = 請查看你的手機！
-native-login-qr-logging-in-as = 正在以 { $name } 的身分登入
-native-login-qr-confirm-on-phone = 請在手機上確認。
-native-login-qr-not-me = 不是我，重新開始
-native-login-settings = 設定
-native-login-more-token = 工作階段令牌
-native-login-more-web = 網頁登入
-native-login-token-detail = 貼上你已有的工作階段令牌，例如從另一個 Serein 安裝取得的令牌。
-native-login-about-risk = 像 Serein 這樣的非官方用戶端可能會讓你的 Discord 帳號面臨風險。
-native-login-about-storage = 訊息與草稿會快取在這台裝置上。你的登入資訊會保存在作業系統的憑證庫中。
-native-login-web-detail = 在暫時視窗中開啟 Discord 的登入頁面。使用安全金鑰與通行金鑰時需要此方式。
-native-login-web-open = 開啟 Discord 登入頁面
 
 ## crates/ui/src/interface_ui.rs
 # Context: interface_tree
@@ -5326,87 +5054,3 @@ group-add-title = 新增朋友到私訊
 group-add-subtitle = 選擇要新增到此群組的朋友。
 group-add-full = 此群組已達 10 人上限。
 group-add-confirm = 新增朋友
-
-## Settings > Network
-network-mode-group = 連線
-network-mode-label = 路由
-network-mode-direct = 直接連線
-network-mode-direct-description = 不透過代理伺服器直接連線，並忽略代理伺服器環境變數。
-network-mode-system = 系統代理伺服器
-network-mode-system-description = 使用 HTTP_PROXY、HTTPS_PROXY 與 ALL_PROXY 環境變數。不支援 PAC 檔案。
-network-mode-auto = 自動
-network-mode-auto-description = 啟動時依序嘗試直接連線、DPI 繞過，以及已在執行的 Cloudflare WARP 代理伺服器。
-network-mode-dpi = DPI 繞過
-network-mode-dpi-description = 分割 TLS ClientHello 並透過 HTTPS 解析網域名稱，僅在 Serein 內生效。不需要驅動程式或系統管理員權限。
-network-mode-warp = Cloudflare WARP
-network-mode-warp-description = 使用 WARP 的本機代理模式。請自行將 WARP 切換為代理模式；Serein 絕不會更改它。
-network-mode-custom = 自訂代理伺服器
-network-mode-custom-description = 使用 SOCKS5 或 HTTP(S) 代理伺服器。
-network-auto-group = 自動檢查
-network-auto-status = 狀態
-network-auto-recheck-action = 重新檢查
-network-probe-idle = 尚未檢查。
-network-probe-checking = 正在檢查連上 Discord 的方式…
-network-probe-direct = 已直接連線。
-network-probe-dpi = 已透過 DPI 繞過連線（{ $size } B 分段）。
-network-probe-warp = 已透過 Cloudflare WARP 連線。
-network-probe-failed = 檢查未能透過任何路由連上 Discord。Serein 會保留正在使用的路由；若沒有，則使用「直接連線」。
-network-dpi-group = DPI 繞過
-network-dpi-split = 分割 TLS ClientHello
-network-dpi-split-description = 將第一次 TLS 交握拆成兩個記錄與 TCP 區段傳送。這可能繞過部分 SNI 過濾器，但不會隱藏伺服器名稱。
-network-dpi-chunk = 第一個分段大小
-network-dpi-chunk-description = 第一個分段的位元組數，範圍為 1 到 64。2 B 適用於大多數網路業者。
-network-doh-enabled = DNS over HTTPS
-network-doh-description = 透過加密的 HTTPS 解析網域名稱，而非使用網路業者的 DNS。
-network-doh-url = DNS over HTTPS 伺服器
-network-doh-url-description = 留空即使用 Cloudflare (1.1.1.1)。
-network-proxy-group = 代理伺服器
-network-proxy-url = 代理伺服器位址
-network-warp-url-description = 留空即使用 WARP 預設位址 socks5h://127.0.0.1:40000。
-network-proxy-url-description = 包含主機與連接埠的 socks5h://、socks5://、http:// 或 https:// 位址。使用者名稱與密碼請在下方填寫。
-network-auth-group = 代理伺服器驗證
-network-auth-username = 使用者名稱
-network-auth-password = 密碼
-network-auth-save = 儲存憑證
-network-auth-remove = 移除憑證
-network-auth-plain-http = http:// 代理伺服器會以明文接收密碼。請使用 https:// 加密。
-network-auth-apply-first = 請先套用代理伺服器位址，再儲存憑證。
-network-auth-ready = 憑證已儲存在系統的憑證庫中。
-network-auth-store-unavailable = 系統憑證庫無法使用。在其恢復正常或你移除憑證之前，代理伺服器請求將暫停。
-network-auth-store-failed = 無法更新系統憑證庫。代理伺服器請求已暫停，請再試一次。
-network-auth-demo = 示範模式不會讀取或儲存憑證。
-network-auth-busy = 請等待目前的憑證變更完成。
-network-auth-invalid = 使用者名稱須為 1 到 256 位元組且不含冒號，密碼不得超過 1024 位元組，且皆不可包含控制字元。SOCKS5 要求兩者各不超過 255 位元組，且必須設定密碼。
-network-apply = 套用
-network-revert = 還原
-network-isolation-note = 只有 Serein 自身的連線會使用此路由，不會變更其他應用程式或系統網路設定。語音與視訊媒體仍直接使用 UDP。
-network-error-too-long = 位址過長。
-network-error-chunk = 分段大小必須介於 1 到 64 位元組之間。
-network-error-proxy-missing = 請輸入代理伺服器位址。
-network-error-proxy-invalid = 請輸入類似 socks5h://127.0.0.1:1080 的代理伺服器位址，不要包含路徑或憑證。
-network-error-proxy-scheme = 請使用 socks5://、socks5h://、http:// 或 https://。
-network-error-proxy-port = 連接埠必須介於 1 到 65535 之間。
-network-error-doh = DNS over HTTPS 伺服器必須以 https:// 開頭。
-network-error-saved = 已儲存的網路設定無效。在你套用新設定之前，Discord 請求將暫停。
-network-error-relay = Serein 無法啟動本機代理伺服器中繼，正在重試。在其啟動前，Discord 請求會失敗；選擇「直接連線」即可不經中繼連線。
-network-captcha-unavailable = 網路路由暫時無法使用，因此未開啟驗證頁面。請檢查「網路」設定後再試一次。
-
-server-privacy-title = 隱私設定
-server-privacy-dms = 私人訊息
-server-privacy-dms-detail = 允許此伺服器中的其他成員傳送私人訊息給你
-server-privacy-requests = 訊息請求
-server-privacy-requests-detail = 過濾來自你可能不認識的伺服器成員的訊息。
-server-privacy-activity = 分享我的活動
-server-privacy-activity-detail = 分享我使用的遊戲和已連結應用程式的活動資訊，包括我何時以及如何參與。
-server-privacy-joining = 加入活動
-server-privacy-joining-detail = 允許使用者在此伺服器中加入你的活動。
-server-privacy-done = 完成
-
-# Context: folded_messages
-timeline-folded-blocked-messages = { $count } 則已封鎖的訊息
-# Context: folded_messages
-timeline-folded-ignored-messages = { $count } 則已忽略的訊息
-# Context: folded_messages
-timeline-folded-messages-show = 顯示訊息
-# Context: folded_messages
-timeline-folded-messages-hide = 隱藏訊息

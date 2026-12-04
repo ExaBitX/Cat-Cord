@@ -13,7 +13,7 @@ SetCompressor /SOLID lzma
 !include "Win\COM.nsh"
 !include "Win\Propkey.nsh"
 
-!define PRODUCT_NAME "Serein"
+!define PRODUCT_NAME "Cat-Cord"
 !define PRODUCT_PUBLISHER "Serein contributors"
 !define PRODUCT_WEB_SITE "https://github.com/ViceVerse-cz/Serein"
 !define APP_EXE "serein.exe"
@@ -169,7 +169,7 @@ Function .onInit
       Abort
     ${EndIf}
     ${If} $0 != 0
-      MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "${PRODUCT_NAME} is currently running. Please close Serein before continuing." /SD IDCANCEL IDRETRY retry_init IDCANCEL cancel_init
+      MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "${PRODUCT_NAME} is currently running. Please close Cat-Cord before continuing." /SD IDCANCEL IDRETRY retry_init IDCANCEL cancel_init
       retry_init:
         ${Continue}
       cancel_init:
@@ -241,7 +241,7 @@ Function un.onInit
       Abort
     ${EndIf}
     ${If} $0 != 0
-      MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "${PRODUCT_NAME} is currently running. Please close Serein before uninstalling." /SD IDCANCEL IDRETRY retry_uninit IDCANCEL cancel_uninit
+      MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "${PRODUCT_NAME} is currently running. Please close Cat-Cord before uninstalling." /SD IDCANCEL IDRETRY retry_uninit IDCANCEL cancel_uninit
       retry_uninit:
         ${Continue}
       cancel_uninit:

@@ -78,7 +78,7 @@ impl fmt::Display for LoginError {
 				);
 			}
 			Self::Network => "Could not reach Discord. Check your connection and try again.",
-			Self::NoRoute => "Serein's network route is not ready. Try again in a moment.",
+			Self::NoRoute => "Cat-Cord's network route is not ready. Try again in a moment.",
 			Self::Rejected(status) => {
 				return write!(f, "Discord answered sign-in with HTTP {status}.");
 			}

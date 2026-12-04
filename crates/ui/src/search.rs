@@ -466,6 +466,7 @@ impl SearchUi {
 								let users = filters::users(state);
 								let channels = filters::channels(state);
 								// (label, id) per suggestion; users and channels share the list.
+								let own = state.user.as_ref().map(|user| user.id);
 								let matching: Vec<(String, Id)> = if key == "in" {
 									channels
 										.iter()
@@ -478,7 +479,7 @@ impl SearchUi {
 										.map(|channel| (filters::label(&channel.name), channel.id))
 										.collect()
 								} else {
-									filters::matching_users(&users, &typed)
+									filters::matching_users(&users, &typed, own)
 										.into_iter()
 										.map(|user| (filters::user_label(user), user.id))
 										.collect()

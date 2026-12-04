@@ -708,7 +708,7 @@ impl MessagingUi {
 				}
 				ui.add_space(12.0);
 				ui.label(
-					RichText::new(format!("Serein {}", self.build.version))
+					RichText::new(format!("Cat-Cord {}", self.build.version))
 						.size(12.0)
 						.color(colors.muted),
 				);

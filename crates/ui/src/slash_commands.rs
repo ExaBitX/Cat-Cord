@@ -61,6 +61,7 @@ pub(super) struct Menu {
 	focus_argument: bool,
 	focused_option: usize,
 	user_picker: UserPicker,
+	autocomplete_request: Option<AutocompleteRequest>,
 	pub active: Option<Active>,
 	pub error: Option<&'static str>,
 	pub run: bool,
@@ -150,6 +151,7 @@ impl Menu {
 		self.rect = None;
 		self.argument_rect = None;
 		self.user_picker = UserPicker::default();
+		self.autocomplete_request = None;
 		self.run = false;
 		self.retry = false;
 	}
@@ -390,7 +392,11 @@ impl Menu {
 		self.focus_argument = self.active.is_some();
 		self.focused_option = 0;
 		self.user_picker = UserPicker::default();
+		self.autocomplete_request = None;
 		Some(draft.chars().count())
+	}
+	pub(super) fn take_autocomplete_request(&mut self) -> Option<AutocompleteRequest> {
+		self.autocomplete_request.take()
 	}
 	pub fn show(
 		&mut self,
@@ -810,6 +816,7 @@ impl Menu {
 		let options = command.and_then(|command| command.options_at(&active.path).ok());
 		if !allowed {
 			self.user_picker = UserPicker::default();
+			self.autocomplete_request = None;
 		}
 		if allowed && let Some(options) = options {
 			active
@@ -961,10 +968,23 @@ impl Menu {
 						let picker = if user_argument {
 							Some(PickerTarget::Id)
 						} else if option.kind == 3 && option.choices.is_empty() {
-							Some(PickerTarget::Mention {
-								char_limit: usize::from(option.max_length.unwrap_or(6000))
-									.min(6000),
-							})
+							let char_limit =
+								usize::from(option.max_length.unwrap_or(6000)).min(6000);
+							if option.autocomplete {
+								Some(PickerTarget::Autocomplete {
+									command_id: active.id,
+									path: active.path.clone(),
+									option: option.name.clone(),
+									char_limit,
+								})
+							} else {
+								// shortcut: fields without server autocomplete get local roles
+								// when they ask for roles; upgrade if Discord exposes more here.
+								Some(PickerTarget::Mention {
+									char_limit,
+									role: role_field(option),
+								})
+							}
 						} else {
 							None
 						};
@@ -1036,12 +1056,15 @@ impl Menu {
 								.on_hover_text(&option.description);
 								ui.add_space(18.0);
 								let response = if let Some(target) = picker {
-									let (response, submit, query) = self
+									let (response, submit, query, request) = self
 										.user_picker
 										.show(ui, value, state, channel, id, bindings, target);
 									self.run |= submit;
 									if let Some(query) = query {
 										member_query = query;
+									}
+									if request.is_some() {
+										self.autocomplete_request = request;
 									}
 									response
 								} else {
@@ -1075,6 +1098,7 @@ impl Menu {
 			self.dismissed = false;
 			self.focus_argument = false;
 			self.user_picker = UserPicker::default();
+			self.autocomplete_request = None;
 			member_query.clear();
 		}
 		member_query
@@ -1402,6 +1426,12 @@ fn command_row(
 	response.on_hover_text(tooltip)
 }
 
+fn role_field(option: &CommandOption) -> bool {
+	// Only the option name decides this. Descriptions often mention roles on user fields too.
+	let name = option.name.to_lowercase();
+	name == "role" || name == "roles" || name.starts_with("role_") || name.ends_with("_roles")
+}
+
 fn value_text(value: &Value) -> String {
 	match value {
 		Value::String(value) => value.clone(),
@@ -1411,24 +1441,45 @@ fn value_text(value: &Value) -> String {
 	}
 }
 
-/// What a picked user becomes in the field.
-#[derive(Clone, Copy)]
+/// What a picked row becomes in the field.
+#[derive(Clone)]
 enum PickerTarget {
 	/// The whole value is the user's ID.
 	Id,
-	/// A trailing `@name` in free text becomes a `<@id>` mention.
-	Mention { char_limit: usize },
+	/// A trailing `@name` in free text becomes a user or role mention.
+	Mention { char_limit: usize, role: bool },
+	/// The application supplies the choices for the option being typed.
+	Autocomplete {
+		command_id: Id,
+		path: Vec<String>,
+		option: String,
+		char_limit: usize,
+	},
+}
+
+pub(super) struct AutocompleteRequest {
+	pub command_id: Id,
+	pub path: Vec<String>,
+	pub option: String,
+	pub value: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+enum PickValue {
+	Id(Id),
+	Text(String),
 }
 
 #[derive(Default)]
 struct UserPicker {
 	field: Option<egui::Id>,
 	query: String,
-	selected: Option<(Id, usize)>,
+	selected: Option<(PickValue, usize)>,
 	dismissed: bool,
 	browse: bool,
 	open: bool,
 	popup_rect: Option<egui::Rect>,
+	last_autocomplete: Option<(String, std::time::Instant)>,
 }
 
 impl UserPicker {
@@ -1442,7 +1493,12 @@ impl UserPicker {
 		id: egui::Id,
 		bindings: &model::Keybinds,
 		target: PickerTarget,
-	) -> (egui::Response, bool, Option<String>) {
+	) -> (
+		egui::Response,
+		bool,
+		Option<String>,
+		Option<AutocompleteRequest>,
+	) {
 		let shown = self.show_field(ui, value, state, channel, id, bindings, target);
 		// Hold Escape only while the list is open, so a second Escape still leaves the field.
 		ui.memory_mut(|memory| memory.set_focus_lock_filter(id, user_picker_filter(self.open)));
@@ -1459,14 +1515,33 @@ impl UserPicker {
 		id: egui::Id,
 		bindings: &model::Keybinds,
 		target: PickerTarget,
-	) -> (egui::Response, bool, Option<String>) {
+	) -> (
+		egui::Response,
+		bool,
+		Option<String>,
+		Option<AutocompleteRequest>,
+	) {
 		let was_open = self.field == Some(id)
 			&& self.popup_rect.is_some()
 			&& ui.memory(|memory| memory.has_focus(id));
 		// Take the list keys before the editor sees them: ArrowUp would move its caret to the start.
 		let mut keys =
 			was_open.then(|| ui.input_mut(|input| PickerKeys::take(input, &PICKER_KEYS)));
-		let mention = matches!(target, PickerTarget::Mention { .. });
+		let autocomplete = matches!(target, PickerTarget::Autocomplete { .. });
+		let mention = matches!(
+			target,
+			PickerTarget::Mention { .. } | PickerTarget::Autocomplete { .. }
+		);
+		let role = matches!(target, PickerTarget::Mention { role: true, .. });
+		let request_target = match &target {
+			PickerTarget::Autocomplete {
+				command_id,
+				path,
+				option,
+				..
+			} => Some((*command_id, path.clone(), option.clone())),
+			_ => None,
+		};
 		let (response, browse) = ui
 			.horizontal(|ui| {
 				let text_color = design::palette(ui).text_strong;
@@ -1483,7 +1558,8 @@ impl UserPicker {
 						))
 						.char_limit(65)
 						.desired_width((ui.available_width() - 25.0).max(24.0)),
-					PickerTarget::Mention { char_limit } => edit
+					PickerTarget::Mention { char_limit, .. }
+					| PickerTarget::Autocomplete { char_limit, .. } => edit
 						.font(egui::FontId::proportional(14.0))
 						.text_color(text_color)
 						.char_limit(char_limit)
@@ -1520,7 +1596,7 @@ impl UserPicker {
 			if self.field == Some(id) {
 				*self = Self::default();
 			}
-			return (response, false, None);
+			return (response, false, None, None);
 		}
 		if self.field != Some(id) {
 			*self = Self {
@@ -1542,10 +1618,14 @@ impl UserPicker {
 				value[start..].starts_with('@').then_some(start)
 			})
 			.flatten();
-		let typed = match mention_at {
-			Some(start) => &value[start + 1..],
-			None if mention => "",
-			None => raw.strip_prefix('@').unwrap_or(raw).trim(),
+		let typed = if autocomplete {
+			raw
+		} else {
+			match mention_at {
+				Some(start) => &value[start + 1..],
+				None if mention => "",
+				None => raw.strip_prefix('@').unwrap_or(raw).trim(),
+			}
 		};
 		if response.changed() || self.query != typed {
 			self.query = typed.to_owned();
@@ -1553,11 +1633,31 @@ impl UserPicker {
 			self.dismissed = false;
 			self.browse = false;
 		}
+		let mut request = None;
+		if autocomplete {
+			let query = typed.trim_start_matches('@');
+			if query.is_empty() {
+				self.last_autocomplete = None;
+			} else if let Some((command_id, path, option)) = request_target.clone()
+				&& self.last_autocomplete.as_ref().is_none_or(|(last, at)| {
+					last != query && at.elapsed() >= std::time::Duration::from_millis(150)
+				}) {
+				self.last_autocomplete = Some((query.to_owned(), std::time::Instant::now()));
+				request = Some(AutocompleteRequest {
+					command_id,
+					path,
+					option,
+					value: query.to_owned(),
+				});
+			}
+		}
 		if browse {
 			self.browse = !self.browse;
 			self.dismissed = !self.browse;
 		}
-		let searching = if mention {
+		let searching = if autocomplete {
+			!raw.is_empty()
+		} else if mention {
 			mention_at.is_some()
 		} else {
 			!raw.is_empty() && !valid_id
@@ -1581,54 +1681,97 @@ impl UserPicker {
 			// A dismissed `@name` is still valid free text; a name is not a valid user ID.
 			let submit =
 				(mention || !searching) && !response.changed() && inline_submit(ui, bindings);
-			return (response, submit, None);
+			return (response, submit, None, None);
 		}
 
 		// The arrow can browse known users even when a numeric ID is already entered.
-		let query = if valid_id { "" } else { typed };
+		let query = if valid_id {
+			""
+		} else {
+			typed.trim_start_matches('@')
+		};
 		let local_query = query.to_lowercase();
-		let remote = mentions::searched_members(state, channel, Some(query));
 		let source = mentions::MentionSource { state, channel };
-		// Remote rows join after the bounded local list so late results cannot evict a local match.
-		let mut users = mentions::known_users_with_search(state, channel, &[]);
-		for member in remote {
-			if !users.iter().any(|user| user.id == member.user.id) {
-				users.push(member.user.clone());
+		let mut candidates: Vec<(u8, String, PickValue)> = if autocomplete {
+			let option = request_target
+				.as_ref()
+				.map_or("", |(_, _, option)| option.as_str());
+			state
+				.interactions
+				.autocomplete
+				.choices(option, query)
+				.iter()
+				.filter_map(|choice| {
+					let rank = mentions::rank(&local_query, &choice.name, Id(0))?;
+					Some((
+						rank,
+						choice.name.clone(),
+						PickValue::Text(value_text(&choice.value)),
+					))
+				})
+				.collect()
+		} else if role {
+			mentions::known_roles(state, channel)
+				.iter()
+				.filter(|candidate| !candidate.managed)
+				.filter_map(|candidate| {
+					let rank = mentions::rank(&local_query, &candidate.name, candidate.id)?;
+					Some((
+						rank,
+						format!("@{}", candidate.name),
+						PickValue::Id(candidate.id),
+					))
+				})
+				.collect()
+		} else {
+			let remote = mentions::searched_members(state, channel, Some(query));
+			// Remote rows join after the bounded local list so late results cannot evict a local match.
+			let mut users = mentions::known_users_with_search(state, channel, &[]);
+			for member in remote {
+				if !users.iter().any(|user| user.id == member.user.id) {
+					users.push(member.user.clone());
+				}
 			}
-		}
-		let mut candidates: Vec<_> = users
-			.into_iter()
-			.filter_map(|user| {
-				let member = remote.iter().find(|member| member.user.id == user.id);
-				let label = member
-					.and_then(|member| member.nick.as_deref())
-					.filter(|nick| !nick.is_empty())
-					.map_or_else(
-						|| {
-							mentions::mention_label(
-								user.id,
-								std::slice::from_ref(&user),
-								Some(&source),
-							)
-						},
-						|nick| format!("@{nick}"),
-					);
-				let rank = [
-					label.strip_prefix('@').unwrap_or(&label),
-					&user.name,
-					state.user_display_name(&user),
-				]
+			users
 				.into_iter()
-				.filter_map(|name| mentions::rank(&local_query, name, user.id))
-				.min()
-				.or_else(|| member.map(|_| 2))?;
-				Some((rank, label, user))
-			})
-			.collect();
-		candidates.sort_unstable_by(|a, b| (a.0, &a.1, a.2.id).cmp(&(b.0, &b.1, b.2.id)));
-		let previous = self.selected;
-		let mut index =
-			previous.and_then(|(id, _)| candidates.iter().position(|item| item.2.id == id));
+				.filter_map(|user| {
+					let member = remote.iter().find(|member| member.user.id == user.id);
+					let label = member
+						.and_then(|member| member.nick.as_deref())
+						.filter(|nick| !nick.is_empty())
+						.map_or_else(
+							|| {
+								mentions::mention_label(
+									user.id,
+									std::slice::from_ref(&user),
+									Some(&source),
+								)
+							},
+							|nick| format!("@{nick}"),
+						);
+					let rank = [
+						label.strip_prefix('@').unwrap_or(&label),
+						&user.name,
+						state.user_display_name(&user),
+					]
+					.into_iter()
+					.filter_map(|name| mentions::rank(&local_query, name, user.id))
+					.min()
+					.or_else(|| member.map(|_| 2))?;
+					let text = if label.strip_prefix('@') == Some(&user.name) {
+						label
+					} else {
+						format!("{label} · @{}", user.name)
+					};
+					Some((rank, text, PickValue::Id(user.id)))
+				})
+				.collect()
+		};
+		candidates.sort_unstable_by(|a, b| (a.0, &a.1, &a.2).cmp(&(b.0, &b.1, &b.2)));
+		let previous = self.selected.clone();
+		let mut index = previous
+			.as_ref()
+			.and_then(|(id, _)| candidates.iter().position(|item| &item.2 == id));
 		if !query.is_empty() {
 			const SUGGESTIONS: usize = 32;
 			// Keep the user's existing choice available even when late results rank above it.
@@ -1660,7 +1803,7 @@ impl UserPicker {
 					index = Some(index.map_or(len - 1, |index| (index + len - 1) % len));
 				}
 				egui::Key::Enter if len != 0 && !keyboard_browse && !response.changed() => {
-					pick = index.map(|index| candidates[index].2.id);
+					pick = index.map(|index| candidates[index].2.clone());
 					break;
 				}
 				_ => {}
@@ -1668,14 +1811,16 @@ impl UserPicker {
 		}
 		if self.dismissed {
 			self.popup_rect = None;
-			return (response, false, None);
+			return (response, false, None, None);
 		}
 		// Present a replacement highlight before Enter can accept a different identity.
 		self.selected = index
 			.or_else(|| (!query.is_empty() || previous.is_some()).then_some(0))
-			.and_then(|row| candidates.get(row).map(|item| (item.2.id, row)));
+			.and_then(|row| candidates.get(row).map(|item| (item.2.clone(), row)));
 		let moved = self.selected != previous;
-		let lookup = !query.is_empty()
+		let lookup = !role
+			&& !autocomplete
+			&& !query.is_empty()
 			&& query.chars().count() <= 64
 			&& !query.chars().any(char::is_control)
 			&& state.gateway_connected
@@ -1705,6 +1850,17 @@ impl UserPicker {
 							crate::i18n::translate_if_key(error)
 						} else if lookup && (!current || !search.finished) {
 							crate::i18n::translate("search-pane-searching")
+						} else if autocomplete {
+							state.interactions.autocomplete.error.map_or_else(
+								|| {
+									crate::i18n::translate(
+										"slash-commands-autocomplete-no-matching-choices",
+									)
+								},
+								crate::i18n::translate_if_key,
+							)
+						} else if role {
+							crate::i18n::translate("slash-commands-role-picker-no-matching-roles")
 						} else {
 							crate::i18n::translate("search-filters-user-picker-no-matching-users")
 						};
@@ -1713,15 +1869,13 @@ impl UserPicker {
 					egui::ScrollArea::vertical()
 						.max_height(180.0)
 						.show(ui, |ui| {
-							for (_, label, user) in &candidates {
-								let text = if label.strip_prefix('@') == Some(&user.name) {
-									label.clone()
-								} else {
-									format!("{label} · @{}", user.name)
-								};
-								let selected = self.selected.is_some_and(|(id, _)| id == user.id);
+							for (at, (_, text, _)) in candidates.iter().enumerate() {
+								let selected = self
+									.selected
+									.as_ref()
+									.is_some_and(|(selected, _)| *selected == candidates[at].2);
 								let row = ui
-									.push_id(user.id, |ui| {
+									.push_id(at, |ui| {
 										ui.add(
 											egui::Button::selectable(selected, text)
 												.sense(
@@ -1735,27 +1889,37 @@ impl UserPicker {
 									row.scroll_to_me(None);
 								}
 								if row.clicked() {
-									pick = Some(user.id);
+									pick = Some(candidates[at].2.clone());
 								}
 							}
 						});
 				})
 				.map(|popup| popup.response.rect);
 		}
-		if let Some(user) = pick {
-			match mention_at {
-				Some(start) => {
-					value.truncate(start);
-					value.push_str(&format!("<@{user}>"));
+		if let Some(picked) = pick {
+			match picked {
+				PickValue::Text(text) => {
+					*value = text;
+					value.push(' ');
 				}
-				None => *value = user.to_string(),
+				PickValue::Id(id) => match mention_at {
+					Some(start) => {
+						value.truncate(start);
+						value.push_str(&if role {
+							format!("<@&{id}>")
+						} else {
+							format!("<@{id}>")
+						});
+					}
+					None => *value = id.to_string(),
+				},
 			}
 			*self = Self::default();
 			response.request_focus();
-			return (response, false, None);
+			return (response, false, None, None);
 		}
 		self.open = true;
-		(response, false, lookup.then(|| query.to_owned()))
+		(response, false, lookup.then(|| query.to_owned()), request)
 	}
 }
 
@@ -2036,6 +2200,17 @@ mod tests {
 	use super::*;
 
 	#[test]
+	fn role_word_in_a_free_text_option_selects_roles() {
+		let mut option = CommandOption::default();
+		option.name = "roles".into();
+		option.description = "Roles to assign (mention or ID separated by space)".into();
+		assert!(role_field(&option));
+		option.name = "users".into();
+		option.description = "Users to mention".into();
+		assert!(!role_field(&option));
+	}
+
+	#[test]
 	fn slash_user_search_picks_a_user_on_pointer_release() {
 		let ctx = egui::Context::default();
 		let mut state = test_support::demo_state();
@@ -2060,7 +2235,7 @@ mod tests {
 				},
 				|ui| {
 					ui.add_space(310.0);
-					let (_, submit, _) = picker.show(
+					let (_, submit, _, _) = picker.show(
 						ui,
 						&mut value,
 						&state,
@@ -2114,7 +2289,10 @@ mod tests {
 		let mut value = "spam from @synthetic-t".to_owned();
 		let id = egui::Id::unique("slash-text-mention-test");
 		let bindings = model::Keybinds::default();
-		let target = PickerTarget::Mention { char_limit: 6000 };
+		let target = PickerTarget::Mention {
+			char_limit: 6000,
+			role: false,
+		};
 		ctx.memory_mut(|memory| memory.request_focus(id));
 		let mut frame = |value: &mut String, events| {
 			let mut submitted = false;
@@ -2125,8 +2303,8 @@ mod tests {
 				},
 				|ui| {
 					ui.add_space(310.0);
-					let (_, submit, _) =
-						picker.show(ui, value, &state, channel, id, &bindings, target);
+					let (_, submit, _, _) =
+						picker.show(ui, value, &state, channel, id, &bindings, target.clone());
 					submitted |= submit;
 				},
 			)
@@ -2195,7 +2373,7 @@ mod tests {
 				},
 				|ui| {
 					ui.add_space(310.0);
-					let (_, submit, _) =
+					let (_, submit, _, _) =
 						picker.show(ui, value, &state, channel, id, &bindings, PickerTarget::Id);
 					submitted |= submit;
 				},
@@ -2402,7 +2580,10 @@ mod tests {
 			},
 		});
 		assert!(frame(&mut view, &mut state, 1.7, vec![]).is_empty());
-		assert_eq!(view.slash_commands.user_picker.selected, Some((local, 31)));
+		assert_eq!(
+			view.slash_commands.user_picker.selected,
+			Some((PickValue::Id(local), 31))
+		);
 		assert!(frame(&mut view, &mut state, 1.8, vec![enter()]).is_empty());
 		assert_eq!(
 			view.slash_commands.active.as_ref().unwrap().values[0].1,

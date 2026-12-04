@@ -1340,7 +1340,7 @@ impl MessagingUi {
 					voice_channel: None,
 					channel: None,
 					embed: model::Embed {
-						title: Some("Serein community".into()),
+						title: Some("Cat-Cord community".into()),
 						..Default::default()
 					},
 				})),
@@ -4989,6 +4989,12 @@ impl MessagingUi {
                             output.state.clone().store(ctx, composer_id);
                             output.response.request_focus();
                             mention_changed = true;
+                        }
+                        if let Some(request) = self.slash_commands.take_autocomplete_request()
+                            && let Some(command) = state.prepare_autocomplete(
+                                request.command_id, &request.path, &request.option, &request.value
+                            ) {
+                            commands.push(command);
                         }
                         // egui moves focus on unclaimed Tab before any menu can consume it.
                         self.composer_claims_tab = mention_enabled

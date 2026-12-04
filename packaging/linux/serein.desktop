@@ -1,10 +1,10 @@
 [Desktop Entry]
 Type=Application
-Name=Serein
+Name=Cat-Cord
 Comment=Experimental unofficial native Discord client
 Exec=serein
-Icon=serein
-StartupWMClass=cz.viceverse.serein
+Icon=cat-cord
+StartupWMClass=cat-cord
 Terminal=false
 Categories=Network;InstantMessaging;
 X-GNOME-UsesNotifications=true

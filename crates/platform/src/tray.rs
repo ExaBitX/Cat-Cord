@@ -357,7 +357,7 @@ mod native {
 				},
 				..Default::default()
 			};
-			for (slot, unit) in data.szTip.iter_mut().zip("Serein".encode_utf16()) {
+			for (slot, unit) in data.szTip.iter_mut().zip("Cat-Cord".encode_utf16()) {
 				*slot = unit;
 			}
 			let tray = Self {
@@ -451,10 +451,10 @@ mod native {
 
 	fn voice_state_tip(state: super::VoiceState) -> &'static str {
 		match state {
-			super::VoiceState::Unmuted => "Serein",
-			super::VoiceState::Speaking => "Serein (Speaking)",
-			super::VoiceState::Muted => "Serein (Muted)",
-			super::VoiceState::Deafened => "Serein (Deafened)",
+			super::VoiceState::Unmuted => "Cat-Cord",
+			super::VoiceState::Speaking => "Cat-Cord (Speaking)",
+			super::VoiceState::Muted => "Cat-Cord (Muted)",
+			super::VoiceState::Deafened => "Cat-Cord (Deafened)",
 		}
 	}
 

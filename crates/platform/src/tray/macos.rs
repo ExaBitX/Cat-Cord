@@ -119,9 +119,9 @@ impl Tray {
 			image.setSize(NSSize::new(MARK_POINTS, MARK_POINTS));
 			button.setImage(Some(&image));
 		} else {
-			button.setTitle(ns_string!("Serein"));
+			button.setTitle(ns_string!("Cat-Cord"));
 		}
-		button.setToolTip(Some(ns_string!("Serein")));
+		button.setToolTip(Some(ns_string!("Cat-Cord")));
 		tray.fill(mtm);
 		tray.item.setMenu(Some(&tray.menu));
 		Ok(tray)

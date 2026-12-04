@@ -570,10 +570,25 @@ fn main() -> eframe::Result {
 	let transparency_available =
 		transparency_available || demo && std::env::args().any(|arg| arg == "--demo-transparency");
 	#[cfg(target_os = "windows")]
-	let icon = include_bytes!("../../../packaging/windows/serein.png").as_slice();
+	let primary_icon = include_bytes!("../../../packaging/windows/serein.png").as_slice();
 	#[cfg(target_os = "linux")]
 	let icon =
 		include_bytes!("../../../packaging/linux/hicolor/256x256/apps/serein.png").as_slice();
+	let primary_icon =
+		include_bytes!("../../../packaging/linux/hicolor/256x256/apps/serein.png").as_slice();
+	#[cfg(any(target_os = "windows", target_os = "linux"))]
+	let alternate_icon = include_bytes!("../../../assets/brand/catcord-halo-256.png").as_slice();
+	// Each launch picks one of the two cat marks, like the random pick on Discord.
+	#[cfg(any(target_os = "windows", target_os = "linux"))]
+	let icon = if std::time::SystemTime::now()
+		.duration_since(std::time::UNIX_EPOCH)
+		.map_or(0, |elapsed| elapsed.as_nanos())
+		% 2 == 0
+	{
+		primary_icon
+	} else {
+		alternate_icon
+	};
 	let options = eframe::NativeOptions {
 		viewport: {
 			let builder = egui::ViewportBuilder::default()
@@ -591,7 +606,7 @@ fn main() -> eframe::Result {
 				)
 				.with_min_inner_size(app_settings::MIN_WINDOW_SIZE.map(|size| size as f32))
 				.with_active(!start_minimized)
-				.with_app_id("cz.viceverse.serein");
+				.with_app_id("cat-cord");
 			#[cfg(any(target_os = "windows", target_os = "linux"))]
 			let builder = builder
 				.with_icon(eframe::icon_data::from_png_bytes(icon).expect("bundled app icon"));
@@ -633,7 +648,7 @@ fn main() -> eframe::Result {
 		..Default::default()
 	};
 	let result = eframe::run_native(
-		"Serein",
+		"Cat-Cord",
 		options,
 		Box::new(move |cc| {
 			let mut desktop = Desktop::new(
@@ -666,7 +681,7 @@ fn main() -> eframe::Result {
 	// Quitting mid-share drops media workers that are still closing their encoders, and
 	// NVIDIA's exit handlers crash or deadlock if the process exits during that teardown.
 	if !discord_voice::wait_for_media_threads(std::time::Duration::from_secs(5)) {
-		eprintln!("Screen or camera capture was still closing when Serein exited.");
+		eprintln!("Screen or camera capture was still closing when Cat-Cord exited.");
 	}
 	result
 }
@@ -3092,7 +3107,7 @@ impl Desktop {
 	fn diagnostics_report(&self, ctx: &egui::Context) -> String {
 		use std::fmt::Write;
 		let mut report = String::with_capacity(24 * 1024);
-		report.push_str("# Serein diagnostics\n\n");
+		report.push_str("# Cat-Cord diagnostics\n\n");
 		report.push_str(&self.messaging.diagnostic_info(ctx));
 		report.push('\n');
 		let log_file = diagnostics::path()
@@ -4245,6 +4260,17 @@ impl Desktop {
 						});
 						return;
 					}
+					if matches!(
+						&request.data,
+						client_core::interactions::Data::Autocomplete { .. }
+					) {
+						return Event::Interaction(
+							client_core::interactions::Event::Autocomplete {
+								nonce: request.nonce,
+								result: Ok(Vec::new()),
+							},
+						);
+					}
 					Event::Interaction(client_core::interactions::Event::Submitted {
 						nonce: request.nonce,
 						result: Err(Failure::ProtocolAt(
@@ -5323,14 +5349,14 @@ impl Desktop {
 						if self.messaging.custom_font.busy && self.font_picker.is_none() {
 							self.messaging.custom_font.busy = false;
 							self.messaging.custom_font.status =
-								"Local storage worker stopped. Restart Serein to save fonts.";
+								"Local storage worker stopped. Restart Cat-Cord to save fonts.";
 						}
 						if self.messaging.channel_preferences_reload
 							|| self.messaging.channel_preferences_load_pending
 						{
 							self.messaging.channel_preferences_reload = false;
 							self.messaging.channel_preferences_load_pending = false;
-							self.messaging.channel_preferences_status = "Local storage worker stopped; restart Serein to restore channel preferences.";
+							self.messaging.channel_preferences_status = "Local storage worker stopped; restart Cat-Cord to restore channel preferences.";
 						}
 						presence_cache_stopped = self.presence_load_pending;
 						break;
@@ -5642,7 +5668,7 @@ impl Desktop {
 							"Login saved in the OS credential store"
 						}
 						platform::Saved::Plaintext => {
-							"No OS keyring found. The login is saved in a private file in Serein's data folder."
+							"No OS keyring found. The login is saved in a private file in Cat-Cord's data folder."
 						}
 					}
 				}

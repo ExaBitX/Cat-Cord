@@ -335,7 +335,7 @@ fn settings_panel(config: Config, notice: &str) -> Vec<Element> {
 			text: "External search tools".into(),
 		},
 		Element::Text {
-			text: "Translate or search the selected message in your browser. Serein does not fetch pages, call translation APIs, or send messages.".into(),
+			text: "Translate or search the selected message in your browser. Cat-Cord does not fetch pages, call translation APIs, or send messages.".into(),
 		},
 		Element::Select {
 			id: "provider".into(),

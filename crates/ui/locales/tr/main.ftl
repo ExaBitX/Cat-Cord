@@ -3,14 +3,13 @@
 language-system = Sistem
 language-group = Dil
 language-label = Ekran dili
-language-description = Serein'in dilini seçin. Discord içeriği asla çevrilmez.
+language-description = Cat-Cord'in dilini seçin. Discord içeriği asla çevrilmez.
 section-user = Kullanıcı ayarları
 section-app = Uygulama ayarları
 section-customization = Özelleştirme
 page-account = Hesabım
 page-profile = Profil
 page-general = Genel
-page-network = Ağ
 page-appearance = Dış görünüş
 page-chat = Sohbet
 page-messaging-permissions = Mesajlaşma İzinleri
@@ -25,16 +24,15 @@ page-themes = Temalar
 description-account = Bu cihazda Discord hesabıyla oturum açıldı.
 description-profile = Discord'da nasıl görüneceğinizi seçin.
 description-general = Bu cihazdaki başlatma, pencere ve grafik davranışı.
-description-network = Bu cihazda Serein'in kendi bağlantıları için vekil sunucu ve DPI aşma.
 description-appearance = Tema, renkler, pencere efektleri ve düzen.
 description-chat = Mesajların, medyanın, bağlantıların ve kaydırmanın nasıl davrandığı.
 description-messaging-permissions = Sizinle kimlerin iletişim kurabileceğini ve mesajların nasıl filtreleneceğini kontrol edin.
 description-notifications = Hangi bildirimleri alacağınızı ve bunların nasıl görüneceğini seçin.
-description-registered-games = Ne oynadığınızı paylaşın, Serein'in algıladığı oyunları düzeltin veya ekleyin.
+description-registered-games = Ne oynadığınızı paylaşın, Cat-Cord'in algıladığı oyunları düzeltin veya ekleyin.
 description-voice = Mikrofon, hoparlörler, kamera ve ses işleme.
-description-keybinds = Serein için klavye kısayolları.
-description-storage = Serein'in bu cihazda sakladıkları.
-description-updates = Bu cihazda Serein'i güncel tutun.
+description-keybinds = Cat-Cord için klavye kısayolları.
+description-storage = Cat-Cord'in bu cihazda sakladıkları.
+description-updates = Bu cihazda Cat-Cord'i güncel tutun.
 description-extensions = Topluluk eklentilerini yönetin.
 description-themes = Bir topluluk teması seçin.
 theme-maker = Tema oluşturucu
@@ -47,43 +45,39 @@ log-out = Oturumu kapat
 unofficial = Resmi değil · Discord tarafından onaylanmadı
 offline-preview = Çevrimdışı önizleme · değişiklikler bu oturumda kalır ve hiçbir zaman gönderilmez.
 general-startup = Başlatmak
-general-open-at-startup = Bilgisayarınız başladığında Serein'i açın
-general-open-at-startup-description = Serein arka planda oturum açar ve bağlantı kurar.
+general-open-at-startup = Bilgisayarınız başladığında Cat-Cord'i açın
+general-open-at-startup-description = Cat-Cord arka planda oturum açar ve bağlantı kurar.
 general-start-minimized = Küçültülmüş başlangıç
 general-start-minimized-description = Arka planda başlayın, yolunuzdan çekilin.
 general-startup-unavailable = Otomatik başlatma Windows ve macOS'ta mevcuttur.
 general-window = Pencere
 general-hide-decorations = Başlık çubuğu yok
-general-hide-decorations-description = Döşemeli pencere yöneticileri için: Serein'in kendi başlık çubuğu dahil tüm başlık çubuklarını ve kenarlıkları kaldırır. Serein'i taşımak, yeniden boyutlandırmak veya kapatmak için pencere yöneticinizi kullanın.
+general-hide-decorations-description = Döşemeli pencere yöneticileri için: Cat-Cord'in kendi başlık çubuğu dahil tüm başlık çubuklarını ve kenarlıkları kaldırır. Cat-Cord'i taşımak, yeniden boyutlandırmak veya kapatmak için pencere yöneticinizi kullanın.
 general-custom-title-bar = Özel başlık çubuğu
-general-custom-title-bar-description = Sistem başlık çubuğunu Serein'in GTK 4 tarzındaki kendi başlık çubuğuyla değiştirir.
-general-hide-title-bar = Serein başlık çubuğunu gizle
+general-custom-title-bar-description = Sistem başlık çubuğunu Cat-Cord'in GTK 4 tarzındaki kendi başlık çubuğuyla değiştirir.
+general-hide-title-bar = Cat-Cord başlık çubuğunu gizle
 general-hide-title-bar-description = Bunun yerine sistem başlık çubuğunu ve pencere düğmelerini kullanın.
-general-hide-title-bar-driver-required = Intel OpenGL kullanan Windows sistemlerinde pencere içeriğinin çerçeveyle hizalanması için gereklidir.
-general-keep-menu-bar = Serein'i menü çubuğunda tutun
-general-keep-system-tray = Serein'i sistem tepsisinde tutun
-general-menu-bar-description = Pencereyi kapatmak Serein'i menü çubuğunda tutar. Çıkmak için menüsünden çıkın.
-general-linux-tray-description = Kapanış Serein'in çalışmasını sağlar. Göstermek, simge durumuna küçültmek veya çıkmak için tepsiyi kullanın.
-general-windows-tray-description = Pencereyi kapatmak Serein'i bildirim alanında tutar. Çıkmak için menüsünden çıkın.
+general-keep-menu-bar = Cat-Cord'i menü çubuğunda tutun
+general-keep-system-tray = Cat-Cord'i sistem tepsisinde tutun
+general-menu-bar-description = Pencereyi kapatmak Cat-Cord'i menü çubuğunda tutar. Çıkmak için menüsünden çıkın.
+general-linux-tray-description = Kapanış Cat-Cord'in çalışmasını sağlar. Göstermek, simge durumuna küçültmek veya çıkmak için tepsiyi kullanın.
+general-windows-tray-description = Pencereyi kapatmak Cat-Cord'i bildirim alanında tutar. Çıkmak için menüsünden çıkın.
 general-tray-unavailable = Tepsi bu platformda kullanılamıyor.
 general-graphics = Grafik
 general-render-with = Şununla oluştur:
-general-graphics-api = Grafik API'si
-general-graphics-api-description = Serein yeniden başlatıldıktan sonra etkili olur. Seçilen API bu pencereyi çizemezse Otomatik kullanılır.
-general-graphics-api-env-override = Bu başlatmada API'yi WGPU_BACKEND belirliyor. Bu ayarı kullanmak için o ortam değişkenini kaldırın.
-general-gpu-restart = Serein'in bir sonraki başlangıcında etkili olur.
+general-gpu-restart = Cat-Cord'in bir sonraki başlangıcında etkili olur.
 general-gpu-current-prefix = Şu anda çizim yapıyorum
 general-steady-refresh-rate = Sabit yenileme hızı
-general-steady-refresh-rate-description = Serein etkin pencereyken ekranın yenileme hızında çizer; böylece değişken yenileme hızlı (VRR, G-SYNC, FreeSync) ekranlar titremek yerine tek bir hızda kalabilir. Daha fazla güç tüketir.
+general-steady-refresh-rate-description = Cat-Cord etkin pencereyken ekranın yenileme hızında çizer; böylece değişken yenileme hızlı (VRR, G-SYNC, FreeSync) ekranlar titremek yerine tek bir hızda kalabilir. Daha fazla güç tüketir.
 steady-refresh-prompt-title = G-SYNC ekran algılandı
-steady-refresh-prompt-body = Serein yalnızca bir şey değiştiğinde yeniden çizer; bu da Serein etkin pencereyken G-SYNC ekranın titremesine yol açabilir. Sabit yenileme hızı, ekranın yenileme hızında çizerek bunu önler ancak daha fazla güç tüketir. Açılsın mı?
+steady-refresh-prompt-body = Cat-Cord yalnızca bir şey değiştiğinde yeniden çizer; bu da Cat-Cord etkin pencereyken G-SYNC ekranın titremesine yol açabilir. Sabit yenileme hızı, ekranın yenileme hızında çizerek bunu önler ancak daha fazla güç tüketir. Açılsın mı?
 steady-refresh-prompt-turn-on = Aç
 steady-refresh-prompt-keep-off = Hayır, teşekkürler
 steady-refresh-prompt-settings = Bunu daha sonra ayarlarda { $page } > { $group } bölümünden değiştirebilirsiniz.
 gpu-automatic = Otomatik
 gpu-high-performance = Yüksek performans
 gpu-power-saving = Güç tasarrufu
-gpu-automatic-description = Bu pencereyi çizebilecek GPU'yu Serein seçsin.
+gpu-automatic-description = Bu pencereyi çizebilecek GPU'yu Cat-Cord seçsin.
 gpu-high-performance-description = Mevcut olduğunda ayrı grafik kartını kullanın.
 gpu-power-saving-description = Pilden tasarruf etmek için entegre grafikleri kullanın.
 direct-messages = Doğrudan Mesajlar
@@ -98,12 +92,6 @@ your-account = Hesabınız
 reconnecting = Yeniden bağlanılıyor…
 hide-chat = Sohbeti gizle
 show-chat = Sohbeti göster
-guild-folders-mentions-above = Yukarıdaki okunmamış bahsetmelere git
-guild-folders-mentions-below = Aşağıdaki okunmamış bahsetmelere git
-settings-text-sizes = Metin boyutu
-settings-text-size-chat = Sohbet mesajları
-settings-text-size-channels = Kanal listesi
-settings-text-size-members = Üye listesi
 search-conversation = Bu görüşmeyi arayın
 show-member-list = Üye listesini göster
 pinned-messages = Sabitlenmiş mesajlar
@@ -234,7 +222,7 @@ account-menu-custom-status-editor-clear-after = Şu tarihten sonra temizle:
 # Context: custom_status_editor
 account-menu-custom-status-editor-no-custom-status = Özel durum yok
 # Context: custom_status_editor
-account-menu-custom-status-editor-serein-clears-it = Serein temizliyor
+account-menu-custom-status-editor-serein-clears-it = Cat-Cord temizliyor
 # Context: custom_status_editor
 account-menu-custom-status-editor-status-text = Durum metni
 # Context: custom_status_editor
@@ -281,7 +269,6 @@ archives-show-no-active-thread-matches-this-search = Bu aramayla eşleşen aktif
 archives-show-no-older-threads-reported-by-the-service = Hizmet tarafından bildirilen eski ileti dizisi yok.
 # Context: show
 archives-show-no-older-threads-returned = Daha eski ileti dizileri geri dönmedi.
-archives-show-no-older-thread-matches-this-search = Bu aramayla eşleşen eski konu yok.
 # Context: show
 archives-show-older-threads = ESKİ KONULAR
 # Context: show
@@ -346,13 +333,6 @@ attachments-viewer-cancel = İptal etmek
 attachments-viewer-downloads-are-disabled-for-synthetic-attachments = Sentetik ekler için indirmeler devre dışı bırakıldı
 # Context: viewer
 attachments-viewer-open-in-browser = Tarayıcıda aç
-attachments-viewer-zoom-in = Yakınlaştır
-attachments-viewer-more = Daha fazla
-attachments-viewer-copy-media-link = Medya Bağlantısını Kopyala
-attachments-viewer-view-details = Ayrıntıları Görüntüle
-attachments-viewer-filename = Dosya adı
-attachments-viewer-size = Boyut
-attachments-viewer-copy-attachment-id = Ek Kimliğini Kopyala
 # Context: viewer
 attachments-viewer-scroll-to-zoom-drag-to-pan-double-click-to-reset = Yakınlaştırmak için kaydırın · Kaydırmak için sürükleyin · Sıfırlamak için çift tıklayın
 
@@ -826,10 +806,6 @@ embeds-image-preview-image-actions = Resim eylemleri
 embeds-link-open-link = Bağlantıyı aç…
 # Context: show
 embeds-show-additional-embed-content-is-not-supported = Ek yerleştirme içeriği desteklenmiyor
-embeds-poll-result-winning-answer = Kazanan yanıt
-embeds-poll-result-tie = Kazanan çıkmadı
-embeds-poll-result-no-votes = Kimse oy vermedi
-embeds-poll-result-view-poll = Anketi Görüntüle
 # Context: show
 embeds-show-embed-display-limited = Gömülü ekran sınırlı
 # Context: show
@@ -956,19 +932,12 @@ extensions-ui-card-body-apply-this-installed-theme-to-the-app = Bu yüklü temay
 extensions-ui-card-body-by = ile
 # Context: card_body
 extensions-ui-card-body-cleanup-pending = Temizleme bekleniyor
-extensions-ui-card-body-details = Ayrıntılar
 # Context: card_body
 extensions-ui-card-body-enabled = Etkinleştirilmiş
 # Context: card_body
 extensions-ui-card-body-finish-removing-this-extension-and-its-local-data = Bu uzantıyı ve yerel verilerini kaldırmayı tamamlayın.
 # Context: card_body
 extensions-ui-card-body-open-tool = Aracı aç
-# Context: card_body
-extensions-ui-card-body-ungrouped = Girişleri gruplamadan göster
-# Context: card_body
-extensions-ui-card-body-ungrouped-hint = Bu eklentinin girişlerini Extensions veya Tools altındaki adı yerine doğrudan menülere, mesaj araç çubuğuna ve yazma çubuğuna koy.
-# Context: settings
-extensions-ui-plugin-bar-left = Eklenti düğmeleri solda
 # Context: card_body
 extensions-ui-card-body-plugin = Eklenti
 # Context: card_body
@@ -986,6 +955,8 @@ extensions-ui-composer-menu-tools = Aletler
 # Context: consent_modal
 extensions-ui-consent-modal-allow-every-listed-permission-to-continue = Listelenen her iznin devam etmesine izin verin.
 # Context: consent_modal
+extensions-ui-consent-modal-allow-this-extension-to = Bu uzantıya izin ver
+# Context: consent_modal
 extensions-ui-consent-modal-by = ile
 # Context: consent_modal
 extensions-ui-consent-modal-cancel = İptal etmek
@@ -1000,7 +971,7 @@ extensions-ui-consent-modal-enable-this-theme = Bu temayı etkinleştir
 # Context: consent_modal
 extensions-ui-consent-modal-everything-it-may-touch-is-listed-below = Dokunabileceği her şey aşağıda listelenmiştir.
 # Context: consent_modal
-extensions-ui-consent-modal-no-access-to-conversations-or-composer-text = Konuşmalara veya yazma çubuğundaki metne erişim yok.
+extensions-ui-consent-modal-no-access-to-conversations-or-composer-text = Konuşmalara veya besteci metnine erişim yok.
 # Context: consent_modal
 extensions-ui-consent-modal-reviewed = İncelendi
 # Context: consent_modal
@@ -1009,48 +980,19 @@ extensions-ui-consent-modal-unreviewed = İncelenmedi
 extensions-ui-consent-modal-unreviewed-package-its-source-has-not-been-reviewed-for-the = İncelenmemiş paket — kaynağı katalog için incelenmemiştir.
 # Context: consent_modal
 extensions-ui-consent-modal-view-source = Kaynağı görüntüle
-extensions-ui-details-modal-author = Yazar
-extensions-ui-details-modal-capabilities = İzinler
-extensions-ui-details-modal-disable = Uzantıyı devre dışı bırak
-extensions-ui-details-modal-license = Lisans
-extensions-ui-details-modal-no-capabilities = Hiçbir izin istenmiyor.
-extensions-ui-details-modal-no-description = Açıklama eklenmemiş.
-extensions-ui-details-modal-no-panel-actions = Bu uzantı panel ayarı veya araç tanımlamıyor.
-extensions-ui-details-modal-package-information-and-native-tools = Paket ayrıntıları ve yerleşik ayarlar.
-extensions-ui-details-modal-plugin-id = Eklenti kimliği
-extensions-ui-details-modal-review-enable = İncele ve etkinleştir
-extensions-ui-details-modal-retry-cleanup = Temizlemeyi yeniden dene
-extensions-ui-details-modal-version = Sürüm
-extensions-ui-section-available = Kullanılabilir
-emoji-copy-markup = Emoji kodunu kopyala
-attachments-search-image-with = Görseli şununla ara
-extensions-ui-settings-title = { $name } ayarları
-extensions-ui-settings-open = Ayarlar
-extensions-ui-settings-loading = Ayarlar yükleniyor…
-extensions-ui-settings-failed = Bu ayarlar yüklenemedi.
-extensions-ui-settings-retry = Tekrar dene
-extensions-ui-settings-placement = Yerleşim
-extensions-ui-consent-modal-allowed-count = { $granted } / { $total } izin verildi
-extensions-ui-status-disabled = Etkin değil
-extensions-ui-details-modal-information = Bilgi
-extensions-ui-details-modal-size = İndirme boyutu
-extensions-ui-details-modal-checksum = SHA-256
-extensions-ui-details-modal-source = Kaynak kod
-extensions-ui-tag-appearance = Görünüm
-extensions-ui-tag-voice = Ses
-extensions-ui-tag-messages = Mesajlar
-extensions-ui-tag-composer = Yazma çubuğu
-extensions-ui-tag-servers = Sunucular
-extensions-ui-tag-friends = Arkadaşlar
-extensions-ui-tag-notifications = Bildirimler
-extensions-ui-tag-activity = Etkinlik
-extensions-ui-tag-network = Ağ
-extensions-ui-tag-menus = Menüler
-extensions-ui-tag-utility = Araçlar
 # Context: preview_image
 extensions-ui-preview-image-preview = Önizleme
 # Context: preview_image
 extensions-ui-preview-image-view-preview = Önizlemeyi görüntüle
+# Context: preview_modal
+extensions-ui-preview-modal-close-preview = Önizlemeyi kapat
+# Context: preview_modal
+extensions-ui-preview-modal-creator-preview = Yaratıcı önizlemesi
+# Context: preview_modal
+extensions-ui-preview-modal-example-deleted-message-appearance = Örnek silinmiş mesaj görünümü
+# Context: preview_modal
+extensions-ui-preview-modal-selecting-artwork-sends-it-as-an-image-attachment = Resim seçildiğinde resim eki olarak gönderilir.
+extensions-ui-preview-modal-unavailable-artwork-falls-back-to-images = Kullanılamayan emojiler ve çıkartmalar bunun yerine resim eki olarak gönderilir.
 # Context: settings
 extensions-ui-settings-no-extensions-yet = Henüz uzantı yok
 # Context: settings
@@ -1072,7 +1014,7 @@ extensions-ui-show-result-extension-error = Uzantı hatası
 # Context: show_result
 extensions-ui-show-result-proposed-app-action = Önerilen uygulama eylemi
 # Context: show_result
-extensions-ui-show-result-proposed-composer-text = Yazma çubuğu için önerilen metin
+extensions-ui-show-result-proposed-composer-text = Önerilen besteci metni
 # Context: show_result
 extensions-ui-show-result-review-the-result-app-actions-and-draft-changes-need-your = Sonucu inceleyin. Uygulama işlemleri ve taslak değişiklikleri için onayınız gerekiyor.
 # Context: theme_preview_bar
@@ -1091,6 +1033,8 @@ extensions-ui-theme-preview-bar-theme-preview = Tema önizlemesi
 extensions-ui-toolbar-checking-for-packages-and-updates = Paketleri ve güncellemeleri kontrol etme
 # Context: toolbar
 extensions-ui-toolbar-clear-search = Aramayı temizle
+# Context: toolbar
+extensions-ui-toolbar-dismiss = Kapat
 # Context: toolbar
 extensions-ui-toolbar-import-theme = Temayı içe aktar…
 # Context: toolbar
@@ -1115,10 +1059,6 @@ fonts-show-inter-default = Inter (varsayılan)
 fonts-show-interface-font = Arayüz yazı tipi
 # Context: show
 fonts-show-reset = Sıfırla
-fonts-show-search = Kurulu yazı tiplerinde ara
-fonts-show-loading = Kurulu yazı tipleri yükleniyor…
-fonts-show-no-match = Aramanızla eşleşen kurulu yazı tipi yok.
-fonts-show-none-installed = Bu sistemde kurulu yazı tipi bulunamadı.
 # Context: show
 fonts-show-the-quick-brown-fox-jumps-over-the-lazy-dog-0123456789 = Hızlı kahverengi tilki tembel köpeğin üzerinden atlıyor. 0123456789
 # Context: show
@@ -1531,11 +1471,6 @@ invites-show-invite-expired-or-invalid = Davet süresi dolmuş veya geçersiz
 invites-show-invite-unavailable = Davet kullanılamıyor
 # Context: show
 invites-show-join = Katılmak
-invites-show-join-voice = Sese Katıl
-invites-show-no-one-in-voice = Şu anda seste kimse yok
-invites-show-in-voice = Seste { $count } kişi
-invites-show-members-see-voice = Seste kimlerin olduğunu yalnızca sunucu üyeleri görebilir
-invites-show-established = Kuruluş: { $date }
 # Context: show
 invites-show-joining = Katılıyor…
 # Context: show
@@ -1638,7 +1573,6 @@ keybinds-custom-section-add-extra-shortcuts-for-any-action-each-key-or-mouse-but
 keybinds-custom-section-custom-bindings = Özel kısayollar
 # Context: row
 keybinds-row-global = KÜRESEL
-keybinds-side-modifier-needs-global = Bu tuşu kullanmak için Genel tuş bağlantılarını etkinleştir seçeneğini açın.
 # Context: row
 keybinds-row-reset = Sıfırla
 # Context: show_voice
@@ -1646,7 +1580,7 @@ keybinds-show-voice-enable-global-keybinds = Genel tuş bağlantılarını etkin
 # Context: show_voice
 keybinds-show-voice-global-availability = Küresel kullanılabilirlik
 # Context: show_voice
-keybinds-show-voice-use-voice-shortcuts-while-another-app-is-focused-when-off = Başka bir uygulamaya odaklanırken ses kısayollarını kullanın. Kapalıyken kısayollar yalnızca Serein odaklandığında çalışır.
+keybinds-show-voice-use-voice-shortcuts-while-another-app-is-focused-when-off = Başka bir uygulamaya odaklanırken ses kısayollarını kullanın. Kapalıyken kısayollar yalnızca Cat-Cord odaklandığında çalışır.
 
 ## crates/ui/src/lib.rs
 # Context: account_card
@@ -1732,7 +1666,7 @@ main-restoring-screen-welcome-back = tekrar hoşgeldiniz
 # Context: sign_in_accounts
 main-sign-in-accounts-saved-accounts = Kayıtlı hesaplar
 # Context: sign_in_disclosures
-main-sign-in-disclosures-about-serein = Serein hakkında
+main-sign-in-disclosures-about-serein = Cat-Cord hakkında
 # Context: sign_in_disclosures
 main-sign-in-disclosures-connect-with-this-token = Bu jetonla bağlanın
 # Context: sign_in_disclosures
@@ -1746,7 +1680,7 @@ main-sign-in-header-sign-in-with-your-discord-account-to-get-started = Başlamak
 # Context: sign_in_header
 main-sign-in-header-welcome-back = tekrar hoşgeldiniz
 # Context: sign_in_header
-main-sign-in-header-welcome-to-serein = Serein'e hoş geldiniz
+main-sign-in-header-welcome-to-serein = Cat-Cord'e hoş geldiniz
 # Context: sign_in_preview
 main-sign-in-status-copy-failure-details = Hata ayrıntılarını kopyala
 main-sign-in-preview-explore-the-offline-preview = Çevrimdışı önizlemeyi keşfedin
@@ -1908,7 +1842,7 @@ pending-show-check-the-conversation-before-sending-again = Tekrar göndermeden �
 # Context: show
 pending-show-dismiss = Kapat
 # Context: show
-pending-show-restore-to-composer = Yazma çubuğuna geri yükle
+pending-show-restore-to-composer = Besteciye geri yükle
 # Context: show
 pending-show-you = Sen
 # Context: upload_strip
@@ -2147,35 +2081,14 @@ profile-edit-show-saved-in-preview = Önizlemede kaydedildi
 profile-edit-show-saving-profile = Profil kaydediliyor…
 # Context: show
 profile-edit-show-you-have-unsaved-changes = Kaydedilmemiş değişiklikleriniz var.
-profile-edit-scope-main = Ana Profil
-profile-edit-scope-server = Sunucu Profilleri
-profile-edit-server-choose-server = Bir sunucu seçin
-profile-edit-server-no-servers = Henüz sunucu yok
-profile-edit-server-no-servers-detail = Sunucu profili özelleştirmek için bir sunucuya katılın.
-profile-edit-server-nickname = Sunucu takma adı
-profile-edit-server-nickname-hint = Görünen adınızı kullanmak için boş bırakın.
-profile-edit-server-nickname-no-permission = Bu sunucuda takma adınızı değiştirme izniniz yok.
-profile-edit-server-picture = Sunucu avatarı
-profile-edit-server-picture-remove-hint = Kaydettiğinizde sunucu avatarınızın yerine ana profil resminiz kullanılacak.
-profile-edit-server-pronouns-hint = Ana profilinizdeki zamirleri kullanmak için boş bırakın.
-profile-edit-server-about-me-hint = Ana profilinizdeki Hakkımda bölümünü kullanmak için boş bırakın.
-profile-edit-server-nitro-hint = Sunucu avatarları, zamirler ve Hakkımda için Discord'da Nitro gerekebilir.
-profile-edit-server-loading = Sunucu profiliniz yükleniyor…
-profile-edit-server-reload = Sunucu profilini yeniden yükle
-profile-edit-server-saving = Sunucu profili kaydediliyor…
-profile-edit-server-saved = Sunucu profili kaydedildi
-profile-edit-server-reconnect = Sunucu profilinizi kaydetmek için yeniden bağlanın.
-profile-edit-server-invalid = Karakter sınırlarını kontrol edin ve kontrol karakterlerini kaldırın. Takma ad yalnızca boşluktan oluşamaz.
-profile-edit-server-discard-title = Kaydedilmemiş sunucu profili değişiklikleri silinsin mi?
-profile-edit-server-discard-detail = Sunucu değiştirirseniz geçerli sunucudaki kaydedilmemiş düzenlemeleriniz silinir.
-profile-edit-server-discard-confirm = Sil ve geç
-profile-edit-server-discard-cancel = Düzenlemeye devam et
 
 ## crates/ui/src/profiles.rs
 # Context: activity_card
 profiles-activity-card-activity-options = Etkinlik seçenekleri
 # Context: activity_card
 profiles-activity-card-copy-activity = Etkinliği kopyala
+# Context: activity_card
+profiles-activity-card-listening-to-spotify = Spotify'ı dinlemek
 # Context: activity_row
 profiles-activity-row-show = Göstermek
 # Context: activity_verb
@@ -2214,7 +2127,6 @@ profiles-show-note-only-you = Yalnızca sana görünür
 profiles-more-menu-copy-webhook-id = Web kancası kimliğini kopyala
 # Context: more_menu
 profiles-more-menu-edit-friend-nickname = Arkadaşın Takma Adını Düzenle
-profiles-more-menu-edit-main-profile = Ana profili düzenle
 # Context: more_menu
 profiles-more-menu-mute = Sesini kapatmak
 # Context: more_menu
@@ -2242,7 +2154,6 @@ profiles-show-about-me = HAKKIMDA
 profiles-show-copy-webhook-id = Web kancası kimliğini kopyala
 # Context: show
 profiles-show-edit-profile = Profili düzenle
-profiles-show-edit-server-profile = Sunucu profilini düzenle
 # Context: show
 profiles-show-loading-profile = Profil yükleniyor…
 # Context: show
@@ -2315,10 +2226,6 @@ reading-chat-reading-settings-confirm-before-opening-links = Bağlantıları aç
 reading-chat-reading-settings-hide-image-and-gif-links = Resim ve GIF bağlantılarını gizle
 # Context: chat_reading_settings
 reading-chat-reading-settings-hide-standalone-links-when-their-image-or-gif-preview-is = Resimleri veya GIF önizlemesi gösterildiğinde bağımsız bağlantıları gizleyin.
-reading-chat-reading-settings-hide-blocked-messages = Engellenen kullanıcıların mesajlarını gizle
-reading-chat-reading-settings-hide-blocked-messages-description = Engellenen kullanıcıların mesajları varsayılan olarak "Engellenen mesajlar" satırında katlanır. Bu satırları bu cihazda tamamen kaldırmak için bunu açın. Mesajlar Discord'da kalır ve okundu/okunmadı durumu değişmez.
-reading-chat-reading-settings-hide-ignored-messages = Yok sayılan kullanıcıların mesajlarını da gizle
-reading-chat-reading-settings-hide-ignored-messages-description = Yok sayılan kullanıcıların mesajlarını "Yok sayılan mesajlar" satırında katlamak yerine onları da tamamen kaldırın. İlişki durumu bilinmiyorsa mesaj hiçbir zaman gizlenmez veya katlanmaz.
 # Context: chat_reading_settings
 reading-chat-reading-settings-links = Bağlantılar
 # Context: chat_reading_settings
@@ -2331,9 +2238,6 @@ reading-chat-reading-settings-reset-chat = Sohbeti sıfırla
 reading-chat-reading-settings-scrolling = Kaydırma
 # Context: chat_reading_settings
 reading-chat-reading-settings-scrolling-speed = Kaydırma hızı
-reading-chat-reading-settings-show-server-tags = Sohbette sunucu etiketlerini göster
-reading-chat-reading-settings-show-server-tags-description = Kişilerin taktığı sunucu etiketini mesajlarda adlarının yanında gösterin.
-reading-chat-reading-settings-show-server-tags-hidden-everywhere = Dış görünüş › Sunucu etiketleri kapalı olduğu için kapalı.
 # Context: chat_reading_settings
 reading-chat-reading-settings-smooth-scrolling = Düzgün kaydırma
 # Context: chat_reading_settings
@@ -2385,13 +2289,13 @@ screen-body-refresh = Yenile
 # Context: body
 screen-body-screen-or-window = Ekran veya pencere
 # Context: body
-screen-body-send-what-your-mac-plays-along-with-the-screen-serein = Mac'inizin oynattıklarını ekranla birlikte gönderin. Serein'in kendi çağrı sesi dışarıda bırakıldı.
+screen-body-send-what-your-mac-plays-along-with-the-screen-serein = Mac'inizin oynattıklarını ekranla birlikte gönderin. Cat-Cord'in kendi çağrı sesi dışarıda bırakıldı.
 # Context: body
-screen-body-share-sound-from-other-apps-even-when-sharing-one-window = Bir pencereyi paylaşırken bile diğer uygulamalardaki sesi paylaşın. Serein'in kendi sesi dışarıda bırakıldı.
+screen-body-share-sound-from-other-apps-even-when-sharing-one-window = Bir pencereyi paylaşırken bile diğer uygulamalardaki sesi paylaşın. Cat-Cord'in kendi sesi dışarıda bırakıldı.
 # Context: body
 screen-body-share-system-audio = Sistem sesini paylaş
 # Context: body
-screen-body-share-the-shared-apps-sound-or-other-apps-for-a-screen = Paylaşılan uygulamanın sesini veya ekran paylaşırken diğer tüm uygulamaların sesini paylaşın. Serein'in kendi sesi dahil edilmez.
+screen-body-share-the-shared-apps-sound-or-other-apps-for-a-screen = Paylaşılan uygulamanın sesini veya ekran paylaşırken diğer tüm uygulamaların sesini paylaşın. Cat-Cord'in kendi sesi dahil edilmez.
 # Context: body
 screen-body-show-cursor = İmleci göster
 # Context: body
@@ -2412,41 +2316,6 @@ screen-source-list-no-screens-or-windows-are-available-yet = Henüz herhangi bir
 search-filters-choices-any = Herhangi
 # Context: show
 search-filters-show-add-date = + Tarih ekle
-search-date-heading = Tarih
-search-date-help = Mesajın gönderildiği zaman
-search-date-before = Öncesi
-search-date-after = Sonrası
-search-date-during = Gününde
-search-date-remove = Tarihi kaldır
-search-date-previous-month = Önceki ay
-search-date-next-month = Sonraki ay
-search-date-invalid = 1 Ocak 2015'ten sonraki bir tarih seçin.
-search-date-invalid-range = Sonrası tarihi, Öncesi tarihinden önce olmalıdır.
-search-date-month-year =
-    { $count ->
-        [1] Ocak { $year }
-        [2] Şubat { $year }
-        [3] Mart { $year }
-        [4] Nisan { $year }
-        [5] Mayıs { $year }
-        [6] Haziran { $year }
-        [7] Temmuz { $year }
-        [8] Ağustos { $year }
-        [9] Eylül { $year }
-        [10] Ekim { $year }
-        [11] Kasım { $year }
-        *[12] Aralık { $year }
-    }
-search-date-weekday =
-    { $count ->
-        [0] Pz
-        [1] Pt
-        [2] Sa
-        [3] Ça
-        [4] Pe
-        [5] Cu
-        *[6] Ct
-    }
 # Context: show
 search-filters-show-any = Herhangi
 # Context: show
@@ -3163,7 +3032,6 @@ server-menu-header-reconnect-to-manage-this-server = Bu sunucuyu yönetmek için
 server-menu-header-server-menu = Sunucu menüsü
 # Context: leave_item
 server-menu-leave-item-leave-server = Sunucudan ayrıl
-server-menu-copy-id-item-copy-server-id = Sunucu Kimliğini Kopyala
 # Context: read_item
 server-menu-read-item-mark-as-read = Okundu Olarak İşaretle
 # Context: all_read_item
@@ -3243,7 +3111,6 @@ server-roles-list-default-permissions-everyone-applies-to-all-server-members = V
     @everyon · tüm sunucu üyeleri için geçerlidir
 # Context: list
 server-roles-list-delete-role = Rolü Sil
-server-roles-list-copy-role-id = Rol Kimliğini Kopyala
 # Context: list
 server-roles-list-edit-role = Rolü düzenle
 # Context: list
@@ -3585,7 +3452,7 @@ settings-activity-added-games = Eklenen Oyunlar
 # Context: activity_settings
 settings-activity-no-games-added = Eklenmiş oyun yok
 # Context: activity_settings
-settings-activity-hidden = Gizlendi. Serein bu oyunu algılamayacak.
+settings-activity-hidden = Gizlendi. Cat-Cord bu oyunu algılamayacak.
 # Context: activity_settings
 settings-activity-detected = Otomatik algılandı
 # Context: activity_settings
@@ -3607,7 +3474,7 @@ settings-activity-click-to-rename = Yeniden adlandırmak için tıklayın
 # Context: activity_settings
 settings-activity-add-a-game = Oyun ekle
 # Context: activity_settings
-settings-activity-choose-program = Çalışan bir program seçin. Serein, çalıştığı her zaman onu oyununuz olarak gösterir.
+settings-activity-choose-program = Çalışan bir program seçin. Cat-Cord, çalıştığı her zaman onu oyununuz olarak gösterir.
 # Context: activity_settings
 settings-activity-search-programs = Çalışan programlarda ara
 # Context: activity_settings
@@ -3629,7 +3496,7 @@ settings-appearance-settings-primary-color = Ana renk
 # Context: appearance_settings
 settings-appearance-settings-reset = Sıfırla
 # Context: appearance_settings
-settings-appearance-settings-restart-serein-after-changing-this-themes-can-customize-effects-while = Bunu değiştirdikten sonra Serein'i yeniden başlatın. Temalar etkinleştirildiğinde efektleri özelleştirebilir.
+settings-appearance-settings-restart-serein-after-changing-this-themes-can-customize-effects-while = Bunu değiştirdikten sonra Cat-Cord'i yeniden başlatın. Temalar etkinleştirildiğinde efektleri özelleştirebilir.
 # Context: appearance_settings
 settings-appearance-settings-the-active-theme-brings-its-own-accent-it-takes-over = Aktif tema kendi aksanını da beraberinde getiriyor; tema kullanımdayken görevi devralır.
 # Context: appearance_settings
@@ -3666,11 +3533,11 @@ settings-storage-page-clear-cache = Önbelleği temizle
 # Context: storage_page
 settings-storage-page-local-storage = Yerel depolama
 # Context: storage_page
-settings-storage-page-messages-and-drafts-are-cached-on-this-device-inside-bounded = Mesajlar ve taslaklar bu cihazda sınırlı, hesaptan yalıtılmış dosyalar içinde önbelleğe alınır. Önbellek verileri Serein tarafından şifrelenmez; kaydedilen oturum açma belirteçleri işletim sistemi kimlik bilgileri deposunu kullanır.
+settings-storage-page-messages-and-drafts-are-cached-on-this-device-inside-bounded = Mesajlar ve taslaklar bu cihazda sınırlı, hesaptan yalıtılmış dosyalar içinde önbelleğe alınır. Önbellek verileri Cat-Cord tarafından şifrelenmez; kaydedilen oturum açma belirteçleri işletim sistemi kimlik bilgileri deposunu kullanır.
 # Context: storage_page
 settings-storage-page-removes-cached-messages-and-media-drafts-and-your-login-stay = Önbelleğe alınmış mesajları ve medyayı kaldırır. Taslaklar ve giriş bilgileriniz.
 # Context: storage_page
-settings-storage-page-serein-does-not-collect-telemetry-or-upload-diagnostics-discord-retains = Serein telemetri toplamaz veya tanılamayı yüklemez. Discord, hizmet tarafındaki verileri kendi politikalarına göre saklar.
+settings-storage-page-serein-does-not-collect-telemetry-or-upload-diagnostics-discord-retains = Cat-Cord telemetri toplamaz veya tanılamayı yüklemez. Discord, hizmet tarafındaki verileri kendi politikalarına göre saklar.
 # Context: storage_page
 settings-storage-page-your-privacy = Gizliliğiniz
 # Context: cosmetic_settings
@@ -3724,6 +3591,10 @@ settings-image-cache-days =
 slash-commands-argument-attachment-arguments-are-not-supported-yet = Ek bağımsız değişkenleri henüz desteklenmiyor.
 # Context: argument
 slash-commands-argument-choose = Seçmek…
+# Context: autocomplete
+slash-commands-autocomplete-no-matching-choices = Eşleşen seçenek yok
+# Context: role_picker
+slash-commands-role-picker-no-matching-roles = Eşleşen rol yok
 # Context: argument
 slash-commands-argument-false = YANLIŞ
 # Context: argument
@@ -4028,7 +3899,6 @@ timeline-message-actions-mark-unread = Okunmadı Olarak İşaretle
 timeline-message-actions-pin-message = Mesajı sabitle
 # Context: message_actions
 timeline-message-actions-reply = Cevap vermek
-timeline-message-actions-translate = Çevir (tarayıcıda açılır)
 # Context: message_actions
 timeline-message-actions-unpin-message = Mesajın sabitlemesini kaldır
 # Context: message_actions
@@ -4123,7 +3993,7 @@ updates-update-settings-could-not-load-or-save-update-preferences-changes-may-no
 # Context: update_settings
 updates-update-settings-download-update = Güncellemeyi indir
 # Context: update_settings
-updates-update-settings-download-updates-in-the-background-restart-when-you-are-ready = Güncellemeleri arka planda indirin. Hazır olduğunuzda yeniden başlayın. Serein hala başlangıçta ve bu kapalı olduğunda periyodik olarak kontrol ediyor.
+updates-update-settings-download-updates-in-the-background-restart-when-you-are-ready = Güncellemeleri arka planda indirin. Hazır olduğunuzda yeniden başlayın. Cat-Cord hala başlangıçta ve bu kapalı olduğunda periyodik olarak kontrol ediyor.
 # Context: update_settings
 updates-update-settings-early-builds-with-the-newest-changes-nightly-releases-can-be = En yeni değişikliklerle erken sürümler. Gecelik sürümler daha az güvenilir olabilir.
 # Context: update_settings
@@ -4149,7 +4019,7 @@ updates-update-settings-release-channel = Yayın kanalı
 # Context: update_settings
 updates-update-settings-restart-to-update = Güncellemek için yeniden başlatın
 # Context: update_settings
-updates-update-settings-serein-was-installed-via-your-distribution-run-this-in-a = Serein dağıtımınız aracılığıyla kuruldu. Güncellemek için bunu bir terminalde çalıştırın.
+updates-update-settings-serein-was-installed-via-your-distribution-run-this-in-a = Cat-Cord dağıtımınız aracılığıyla kuruldu. Güncellemek için bunu bir terminalde çalıştırın.
 # Context: update_settings
 updates-update-settings-save-diagnostics = Tanılamayı kaydet
 # Context: update_settings
@@ -4171,7 +4041,7 @@ updates-update-settings-log-warnings = Hatalar ve uyarılar
 # Context: update_settings
 updates-update-settings-open-folder = Klasörü aç
 # Context: update_settings
-updates-update-settings-the-log-folder-could-not-be-written = Günlük klasörü yazılamadı. Serein'in veri klasörünü denetleyip yeniden deneyin.
+updates-update-settings-the-log-folder-could-not-be-written = Günlük klasörü yazılamadı. Cat-Cord'in veri klasörünü denetleyip yeniden deneyin.
 # Context: update_settings
 updates-update-settings-timings-stages-and-failures-in-one-local-file-no-account-channel-or = Süreler, aşamalar ve hatalar tek bir yerel günlük dosyasında. Hesap, kanal, mesaj ve kimlik bilgileri asla yazılmaz ve hiçbir şey yüklenmez.
 # Context: update_log
@@ -4239,7 +4109,7 @@ verification-show-verification-required = Doğrulama gerekli
 # Context: show
 verification-show-verify = Doğrulamak
 # Context: show
-verification-show-safer-in-the-official-discord-app = Bu doğrulamayı resmi Discord uygulamasında tamamlamak daha güvenlidir. Serein'de çözülen bir doğrulamadan sonra Discord, yeni hesaplardan telefon numarası doğrulaması isteyebilir.
+verification-show-safer-in-the-official-discord-app = Bu doğrulamayı resmi Discord uygulamasında tamamlamak daha güvenlidir. Cat-Cord'de çözülen bir doğrulamadan sonra Discord, yeni hesaplardan telefon numarası doğrulaması isteyebilir.
 # Context: show
 verification-show-open-discord = Discord'u aç
 
@@ -4266,8 +4136,6 @@ video-show-player-seek-video = Video ara
 video-show-player-video = video
 # Context: show_player
 video-show-player-video-volume = Video sesi
-video-show-player-mute = Sesi kapat
-video-show-player-unmute = Sesi aç
 
 ## crates/ui/src/voice.rs
 # Context: call_bar
@@ -4366,12 +4234,6 @@ voice-voice-card-section-dismiss-call = Aramayı reddet
 voice-voice-card-section-reconnect-attempt = { $reason } · deneme { $attempt }/{ $total }
 # Context: voice_card_section
 voice-voice-card-section-reconnecting = Yeniden bağlanılıyor…
-voice-connection-title = Bağlantı
-voice-connection-ping-value = { $millis } ms
-voice-connection-ping-pending = İlk ping bekleniyor…
-voice-connection-average-ping = Ortalama ping: { $value }
-voice-connection-last-ping = Son ping: { $value }
-voice-connection-ping-description = Ses sinyal sunucusuna gidiş-dönüş süresi.
 # Context: voice_card_section
 voice-voice-card-section-microphone-unavailable-a-still-connected-choose-another-input-in-audio = Mikrofon kullanılamıyor · hala bağlı. Ses ayarlarında başka bir giriş seçin.
 # Context: voice_channel_button
@@ -4394,10 +4256,6 @@ voice-voice-participant-deafened-by-server = Sunucu tarafından sağırlaştır�
 voice-voice-participant-menu-mute = Sesini kapatmak
 # Context: voice_participant_menu
 voice-voice-participant-menu-reset-volume = Sesi sıfırla
-voice-server-mute = Sunucuda sustur
-voice-server-unmute = Sunucuda susturmayı kaldır
-voice-move-to = Şuraya taşı
-voice-disconnect-member = Bağlantısını kes
 # Context: voice_participant_menu
 voice-voice-participant-menu-silence-this-person-on-this-device-only-nobody-else-is = Bu kişiyi yalnızca bu cihazda susturun. Başka kimse etkilenmiyor.
 # Context: voice_participant_menu
@@ -4584,32 +4442,6 @@ server-integrations-count-one-linked-webhook = { $count } bağlı webhook
 server-integrations-count-many-linked-webhooks = { $count } bağlı webhook
 server-invites-revoke-title = Davet iptal edilsin mi?
 server-invites-revoke-message = discord.gg/{ $code } ile bu sunucuya artık katılınamayacak.
-server-notifications-title = Bildirim Ayarları
-server-notifications-default = Sunucu varsayılanını kullan
-server-notifications-default-all = Şu anda: tüm mesajlar
-server-notifications-default-mentions = Şu anda: yalnızca bahsetmeler
-server-notifications-default-unknown = Sunucu varsayılanı kullanılamıyor
-server-notifications-all = Tüm mesajlar
-server-notifications-mentions = Yalnızca bahsetmeler
-server-notifications-nothing = Hiçbiri
-server-notifications-mute = Sunucuyu sessize al
-server-notifications-everyone = @everyone ve @here bildirimlerini engelle
-server-notifications-roles = Rol bahsetmelerini engelle
-server-notifications-overrides = Kanal bildirimi geçersiz kılmaları geçerli olmaya devam eder. Sessize alma, siz kapatana kadar açık kalır.
-server-notifications-unknown = Bazı ayarlar kullanılamıyor. Kaydettiğinizde yalnızca seçtiğiniz seçenekler değişir.
-server-notifications-offline = Bildirim ayarlarını değiştirmek için yeniden bağlanın.
-server-notifications-save = Değişiklikleri kaydet
-server-notifications-saving = Kaydediliyor…
-server-privacy-title = Gizlilik Ayarları
-server-privacy-dms = Doğrudan Mesajlar
-server-privacy-dms-detail = Bu sunucudaki diğer üyelerden doğrudan mesajlara izin ver
-server-privacy-requests = Mesaj istekleri
-server-privacy-requests-detail = Tanımıyor olabileceğiniz sunucu üyelerinden gelen mesajları filtreleyin.
-server-privacy-activity = Etkinliğimi paylaş
-server-privacy-activity-detail = Kullandığım oyunlar ve bağlı uygulamalardaki etkinlik bilgilerimi, ne zaman ve nasıl etkileşimde bulunduğum dahil paylaş.
-server-privacy-joining = Etkinliğe katılma
-server-privacy-joining-detail = Kullanıcıların bu sunucuda etkinliğinize katılmasına izin verin.
-server-privacy-done = Bitti
 
 search-page-label = Sayfa
 search-page-previous = Önceki sayfa
@@ -4664,7 +4496,7 @@ onboarding-rules-heading = Sunucu kuralları
 # Context: rules
 onboarding-rules-review = Sohbet edebilmen için bir moderatör bu yanıtları inceler.
 # Context: field
-onboarding-field-unsupported = Bu sunucu, Serein'in henüz gösteremediği bir soru soruyor. Katılımı Discord uygulamasında tamamla.
+onboarding-field-unsupported = Bu sunucu, Cat-Cord'in henüz gösteremediği bir soru soruyor. Katılımı Discord uygulamasında tamamla.
 # Context: field
 onboarding-field-agree = Kuralları okudum ve kabul ediyorum
 
@@ -4675,18 +4507,6 @@ lib-composer-onboarding-rules-pending = Sohbete başlamak için bu sunucunun kur
 lib-composer-onboarding-incomplete = Daha fazla kanalın kilidini açmak için sunucuya katılımı tamamla.
 # Context: composer
 lib-composer-onboarding-complete = Tanıtımı tamamla
-# Context: composer
-lib-composer-no-permission = Bu kanalda mesaj gönderme iznin yok.
-# Context: composer
-lib-composer-timed-out = Zaman aşımındasın ve sona erene kadar bu sunucuda mesaj gönderemezsin.
-# Context: composer
-lib-composer-verify-phone = Bu sunucuda mesaj gönderebilmek için Discord hesabında doğrulanmış bir telefon olmalı.
-# Context: composer
-lib-composer-verify-email = Bu sunucuda mesaj gönderebilmek için e-postanı doğrulamalısın.
-# Context: composer
-lib-composer-account-age = Bu sunucuda mesaj gönderebilmek için hesabının en az { $minutes } dakikadır Discord'a kayıtlı olması gerekir.
-# Context: composer
-lib-composer-member-age = Bu sunucuda mesaj gönderebilmek için en az { $minutes } dakikadır üye olmalısın.
 profiles-message-placeholder = @{ $user } kullanıcısına mesaj
 profiles-message-send = Mesaj gönder
 profiles-message-open-chat = Sohbeti aç
@@ -4706,53 +4526,10 @@ voice-recipient-not-in-call = Aramada değil
 
 
 reconnect-now = Şimdi yeniden bağlan
-public-upload-host-file = Bunun yerine bağlantı paylaş…
-public-upload-heading = Herkese açık bağlantıyla paylaş
-public-upload-subtitle = Dosyayı herkese açık bir barındırma hizmetine yükleyin ve Discord eki yerine bağlantısını gönderin
-public-upload-offline = Çevrimdışı önizleme · hiçbir dosya yüklenmez
-public-upload-host = Dosya barındırma hizmeti
-public-upload-host-x0at = En fazla 1 GB · 3 ila 100 gün saklanır, küçük dosyalar daha uzun
-public-upload-host-catbox = En fazla 200 MB (GIF 20 MB) · iki yıl erişilmezse kaldırılabilir
-public-upload-host-litterbox = En fazla 1 GB · geçici, 72 saat sonra silinir
-public-upload-over-limit = { $size } · { $limit } olan Discord yükleme sınırınızı aşıyor
-public-upload-uploading = { $host } hizmetine yükleniyor · { $sent } / { $total }
-public-upload-privacy = Bağlantıya sahip herkes bu dosyayı açabilir. Dosya, meta veriler dahil olduğu gibi Discord dışına yüklenir ve Serein onu daha sonra silemez.
-public-upload-review = Henüz hiçbir şey gönderilmedi. Bağlantıyı taslağınıza ekleyin veya kopyalayın, sonra kendiniz gönderin.
-public-upload-return = Bağlantısını eklemek için asıl görüşmeye dönün.
-public-upload-preparing = Herkese açık yükleme hazırlanıyor…
-public-upload-limits = Bu dosya çok büyük veya bu hizmetin kabul etmediği bir türde
-public-upload-add = Taslağa ekle
-public-upload-copy = Bağlantıyı kopyala
-public-upload-close = Kapat
-public-upload-cancel-upload = Yüklemeyi iptal et
-public-upload-upload = { $host } hizmetine yükle
-public-upload-cancel = İptal
-public-upload-draft-full = Taslak dolu; kapatmadan önce herkese açık bağlantıyı kopyalayın
-public-upload-leave = Ayrılırsanız herkese açık yüklemeler iptal edilir ve bu penceredeki bağlantı silinir. Önceden yüklenen dosyalar barındırma hizmetinde kalabilir; devam etmeden önce bağlantıyı kopyalayın.
-public-upload-error-cancelled = Herkese açık yükleme iptal edildi; alınan baytlar barındırma hizmetinde kalabilir
-public-upload-error-prepare = Herkese açık yükleme hazırlanamadı
-public-upload-error-changed = Dosya değişti veya kullanılamaz hâle geldi; yeniden seçin
-public-upload-error-failed = Herkese açık yükleme başarısız oldu; alınan baytlar barındırma hizmetinde kalabilir
-public-upload-error-rejected = Barındırma hizmeti yüklemeyi reddetti; Discord mesajı gönderilmedi
-public-upload-error-incomplete = Herkese açık yükleme tamamlanmadı; alınan baytlar barındırma hizmetinde kalabilir
-public-upload-error-response-limit = Barındırma hizmetinin yanıtı sınırı aştı
-public-upload-error-interrupted = Herkese açık yükleme yarıda kesildi; alınan baytlar barındırma hizmetinde kalabilir
-public-upload-error-invalid-link = Barındırma hizmeti geçersiz bir bağlantı döndürdü
-public-upload-error-busy = Geçerli ek işleminin bitmesini bekleyin
-public-upload-retry = Tekrar dene
-public-upload-error-unavailable = Bu hizmet şu anda çalışmıyor veya yükleme kabul etmiyor. Başka bir hizmetle tekrar deneyin.
-public-upload-oversized = { $limit } üzerindeki dosyalar planınızla gönderilemez. Bunları kaldırın veya bunun yerine bağlantı paylaşın.
-public-upload-error-conversation = Herkese açık yüklemeden önce asıl görüşmeye dönüp dosyayı yeniden gözden geçirin
-public-upload-error-selection = Seçim değişti; herkese açık yüklemeden önce dosyayı yeniden gözden geçirin
-public-upload-error-missing = Herkese açık yüklemeden önce dosyayı yeniden seçin
 
 message-preview-limit = Bu mesaj, yerel metin düzeni sınırını aşıyor.
 
 voice-call-moved-to-another-client = Bu cihazın arama oturumu değiştirildi
-gif-favorites-sync-refresh = Discord'dan yenile
-gif-favorites-sync-failed = Eşitleme başarısız oldu; yerel favoriler korundu. Başka bir eşitlenen değişikliği denemeden önce yenileyin.
-gif-favorites-sync-unsupported = Discord favorileri desteklenmiyor veya güvenli sınırı aşıyor.
-gif-favorites-sync-unconfirmed = Favori değişikliği onaylanmadı. Yeniden denemeden önce yenileyin.
 
 server-settings-page-safety = Güvenlik Kurulumu
 
@@ -4840,19 +4617,6 @@ screen-macos-system-picker = macOS sistem seçicisiyle seç
 screen-macos-system-picker-kind = Sistem içerik seçicisi
 
 member-in-voice = Sesli sohbette
-settings-chat-box = Sohbet Kutusu
-settings-convert-emoticons = Mesajlarınızdaki ifadeleri otomatik olarak emojiye dönüştür
-settings-convert-emoticons-description = Mesaj gönderirken veya düzenlerken :) gibi tek başına duran ifadeleri 🙂 emojisine dönüştürür. Kod ve bağlantılar değişmez.
-settings-preload-on-hover = Üzerine gelince önceden yükle
-settings-preload-on-hover-description = İmleç bir görüşmenin, profilin veya GIF seçicinin üzerinde durduğunda onu yükler, böylece anında açılır. Açarken yapılan isteklerin aynısını kullanır; her tür için dakikada en fazla 12 istek.
-settings-auto-idle = Uzaktayken boşta görün
-settings-auto-idle-description = Aşağıdaki süre boyunca klavye veya fare girişi olmazsa ya da bilgisayarınızı kilitlediğinizde hemen Boşta olarak görünürsünüz. Sesli aramalar sırasında uygulanmaz.
-settings-idle-after = Boşta görünme süresi
-settings-idle-after-minutes =
-    { $count ->
-        [one] { $count } dakika
-       *[other] { $count } dakika
-    }
 
 profiles-board = Board
 profiles-board-unavailable = This profile’s board is unavailable.
@@ -4871,7 +4635,7 @@ reading-double-click-reaction = Double-click reaction
 
 ## crates/platform/src/app_menu.rs
 # Context: macos_menu_bar
-app-menu-about = Serein Hakkında
+app-menu-about = Cat-Cord Hakkında
 # Context: macos_menu_bar
 app-menu-updates = Güncellemeleri Denetle…
 # Context: macos_menu_bar
@@ -4879,13 +4643,13 @@ app-menu-settings = Ayarlar…
 # Context: macos_menu_bar
 app-menu-services = Servisler
 # Context: macos_menu_bar
-app-menu-hide = Serein'i Gizle
+app-menu-hide = Cat-Cord'i Gizle
 # Context: macos_menu_bar
 app-menu-hide-others = Diğerlerini Gizle
 # Context: macos_menu_bar
 app-menu-show-all = Tümünü Göster
 # Context: macos_menu_bar
-app-menu-quit = Serein'den Çık
+app-menu-quit = Cat-Cord'den Çık
 # Context: macos_menu_bar
 app-menu-file = Dosya
 # Context: macos_menu_bar
@@ -4927,7 +4691,7 @@ app-menu-bring-all-to-front = Tümünü Öne Getir
 # Context: macos_menu_bar
 app-menu-help = Yardım
 # Context: macos_menu_bar
-app-menu-github = GitHub'da Serein
+app-menu-github = GitHub'da Cat-Cord
 # Context: macos_menu_bar
 app-menu-report-issue = Sorun Bildir…
 
@@ -5048,15 +4812,6 @@ text-menu-cut = Kes
 text-menu-copy = Kopyala
 text-menu-paste = Yapıştır
 text-menu-select-all = Tümünü seç
-# Context: text_menu
-spelling-no-suggestions = Öneri yok
-# Context: text_menu
-spelling-add-to-dictionary = Sözlüğe ekle
-# Context: text_menu
-spelling-check-spelling = Yazım denetimi
-# Context: text_menu
-spelling-languages = Diller
-spelling-unavailable = Kullanılamıyor (yeniden denemek için işareti kaldırıp tekrar işaretleyin)
 # Context: media_box
 forum-composer-attached-files = { $count } ekli dosya
 forum-composer-remove-file = { $file } dosyasını kaldır
@@ -5137,23 +4892,11 @@ profiles-private-profile = Gizli Profil
 profiles-private-notice = { $name } adlı kullanıcının profili gizli, bu yüzden bazı bilgiler saklı. Daha fazlasını görmek için arkadaş olarak ekle.
 settings-cosmetics-name-styles = Ad stilleri
 settings-cosmetics-name-styles-description = Nitro görünen ad yazı tipleri, renkleri ve efektleri.
-settings-cosmetics-all = Tüm kozmetikleri göster
-settings-cosmetics-all-description = Aşağıdakilerin hepsi bir arada. Kapatıldığında gradyan adlar da tek renkle gösterilir.
-settings-cosmetics-gradient-names = Gradyan adlar
-settings-cosmetics-gradient-names-description = Birkaç rengi harmanlayan rol ve Nitro adları. Kapalıyken ilk renkleriyle gösterilir.
-settings-cosmetics-clan-tags = Sunucu etiketleri
-settings-cosmetics-clan-tags-description = Kişilerin profillerde, üye listelerinde ve mesajlarda adlarının yanında taktığı sunucu etiketi.
 search-overlays-message-contains = Mesaj şunu içerir
 search-overlays-no-matching-content-types = Eşleşen içerik türü yok
 search-overlays-history = Geçmiş
 search-overlays-clear-history = Arama geçmişini temizle
-game-mentions-loading = Oyunlar yükleniyor…
-game-mentions-header = @{ $query } İLE EŞLEŞEN OYUNLAR
-game-mentions-unavailable = Oyunlar kullanılamıyor.
-game-mentions-empty = Eşleşen oyun yok.
-game-mentions-retry = Yeniden dene
 main-sign-in-rate-limited-detail = Discord bu oturum açmayı sınırlıyor. Tekrar denemeden önce bekle. Daha erken bir deneme bekleme süresini uzatabilir.
-typing-badge-typing = Yazıyor…
 
 # New message
 new-message-title = Yeni Mesaj
@@ -5163,58 +4906,6 @@ new-message-hint = Bir doğrudan mesaj veya grup başlatmak için arkadaş ekley
 new-message-no-people-found = Bu aramayla eşleşen kimse yok.
 new-message-create = Mesaj Oluştur
 new-message-cancel = İptal
-setup-appearance-title = Kendinize göre ayarlayın
-setup-appearance-body = Mod ve renkler seçtiğiniz anda uygulanır
-setup-window-title = Pencerenin ardını görün
-setup-window-body = Masaüstünüz Serein'in panellerinin arkasından görünsün
-setup-window-transparency-description = Bu açıkken temalar efekti ayarlayabilir.
-setup-window-restart = Şeffaflığın açılması veya kapanması için Serein'in yeniden başlatılması gerekir. Seçiminiz şimdiden kaydedildi.
-setup-desktop-title = Masaüstünüzde
-setup-desktop-body = Serein'in bilgisayarınızla birlikte açılıp açılmayacağı, başlık çubuğu ve tepsi
-setup-profiles-title = Profil kozmetikleri
-setup-profiles-body = Bu cihazın kişilerin ve adlarının çevresinde neler göstereceği
-setup-chat-title = Sohbetin görünümü
-setup-chat-body = Metin boyutu, mesaj aralığı ve her mesajdaki saat
-setup-notifications-title = Size neler ulaşsın
-setup-notifications-body = Siz başka bir yerdeyken mesaj geldiğinde Serein'in ne yapacağı
-setup-notifications-desktop-description = Doğrudan mesajlar ve bahsetmeler için bildirim başlıkları. Sunucuları ve kanalları kendi menülerinden ince ayarlayın.
-setup-notifications-sounds = Bildirim sesleri
-setup-notifications-sounds-description = Mesaj, arama ve ses sohbeti sesleri. Tek tek seçmek için Ayarlar'a gidin.
-setup-voice-title = Mikrofonunuz
-setup-voice-body = Aramalarda sesinizin nasıl duyulacağı. Cihazlar ve seviyeler Ayarlar'da.
-setup-voice-noise-description = Klavye, fan ve oda gürültüsünü mikrofonunuzdan çıkmadan önce filtreleyin.
-setup-later-in-settings = Bunların hepsi Ayarlar'da kalır
-setup-back = Geri
-setup-skip = Atla
-setup-continue = Devam
-setup-done = Bitti
-setup-run-again = İlk kurulumu yeniden çalıştır
-setup-run-again-description = Görünüm, pencere, masaüstü, kozmetikler, sohbet, bildirimler ve ses adımlarını yeniden gözden geçirin.
-setup-run-again-action = Başlat
-mention-shortcut-silent = @silent — anlık bildirim olmadan gönder
-mention-shortcut-time = @time — bir zaman damgası seç
-message-silent-indicator = Sessiz
-message-silent-hint = Anlık ve masaüstü bildirimleri gönderilmez. Bahsetme rozetleri yine gösterilir.
-timestamp-picker-title = Zaman damgası ekle
-timestamp-picker-date = Tarih (YYYY-AA-GG)
-timestamp-picker-clock = Saat (SS:DD:SS)
-timestamp-picker-offset = UTC farkı (±SS:DD)
-timestamp-picker-offset-hint = Geçerli yerel saat farkınızla başlar. Başka bir saat dilimi veya yaz saati dönemi için ayarlayın.
-timestamp-picker-format = Görüntüleme biçimi
-timestamp-picker-invalid = Geçerli bir tarih, saat ve UTC farkı girin.
-timestamp-picker-rejected = Taslak değişti veya zaman damgası sığmıyor. İptal edip tekrar deneyin.
-timestamp-picker-cancel = İptal
-timestamp-picker-insert = Ekle
-timestamp-style-default = Varsayılan tarih ve saat
-timestamp-style-t = Kısa saat
-timestamp-style-long-time = Saniyeli saat
-timestamp-style-d = Kısa tarih
-timestamp-style-long-date = Uzun tarih
-timestamp-style-f = Tarih ve saat
-timestamp-style-full = Tam tarih ve saat
-timestamp-style-relative = Göreli zaman
-timestamp-style-short-date-time = Kısa tarih ve saat
-timestamp-style-short-date-seconds = Kısa tarih ve saniyeli saat
 # Context: moderation
 moderation-menu-timeout = { $name } için zaman aşımı
 # Context: moderation
@@ -5245,51 +4936,6 @@ moderation-delete-week = Son 7 gün
 moderation-confirm-timeout = Zaman aşımı
 # Context: moderation
 moderation-confirm-ban = Yasakla
-native-login-email-or-phone = E-posta veya telefon numarası
-native-login-password = Şifre
-native-login-forgot-password = Şifrenizi mi unuttunuz?
-native-login-log-in = Giriş Yap
-native-login-logging-in = Giriş yapılıyor…
-native-login-need-an-account = Hesabınız yok mu?
-native-login-register = Kaydol
-native-login-or = veya
-native-login-back-to-saved-accounts = Kayıtlı hesaplara dön
-native-login-credentials-note = Şifreniz ve kodlarınız doğrudan Discord'a gider ve hiçbir zaman saklanmaz.
-native-login-mfa-title = İki faktörlü kimlik doğrulama
-native-login-mfa-totp-subtitle = Kimlik doğrulama uygulamanızdaki 6 haneli kodu girin
-native-login-mfa-sms-subtitle = Discord'un telefonunuza SMS ile gönderdiği kodu girin
-native-login-mfa-backup-subtitle = Yedek kodlarınızdan birini girin
-native-login-mfa-totp-label = Kimlik doğrulama kodu
-native-login-mfa-sms-label = SMS kodu
-native-login-mfa-backup-label = Yedek kod
-native-login-mfa-six-digits = 6 haneli kod
-native-login-mfa-eight-characters = 8 karakterli yedek kod
-native-login-mfa-use-authenticator = Kimlik doğrulama uygulamanızı kullanın
-native-login-mfa-use-sms = SMS ile kod alın
-native-login-mfa-use-backup = Yedek kod kullanın
-native-login-mfa-resend-sms = Kodu tekrar gönder
-native-login-sms-sent = Discord telefonunuza bir kod gönderdi.
-native-login-back-to-login = Girişe geri dön
-native-login-captcha-title = Bir dakika! İnsan mısınız?
-native-login-captcha-subtitle = Lütfen robot olmadığınızı doğrulayın
-native-login-captcha-cancel = İptal
-native-login-qr-title = QR Kodla Giriş Yap
-native-login-qr-detail = Giriş yapmak için Discord mobil uygulamasıyla tarayın.
-native-login-qr-expired = Bu kodun süresi doldu.
-native-login-qr-unavailable = QR kod yüklenemedi.
-native-login-qr-refresh = Yenile
-native-login-qr-check-your-phone = Telefonunuzu kontrol edin!
-native-login-qr-logging-in-as = { $name } olarak giriş yapılıyor
-native-login-qr-confirm-on-phone = Telefonunuzda onaylayın.
-native-login-qr-not-me = Ben değilim, baştan başla
-native-login-settings = Ayarlar
-native-login-more-token = Oturum jetonu
-native-login-more-web = Web ile giriş
-native-login-token-detail = Elinizdeki bir oturum jetonunu yapıştırın; örneğin başka bir Serein kurulumundan.
-native-login-about-risk = Serein gibi resmi olmayan istemciler Discord hesabınızı riske atabilir.
-native-login-about-storage = Mesajlar ve taslaklar bu cihazda önbelleğe alınır. Giriş bilgileriniz işletim sisteminin kimlik bilgileri deposunda tutulur.
-native-login-web-detail = Discord'un giriş sayfasını geçici bir pencerede açar. Güvenlik anahtarları ve geçiş anahtarları için gereklidir.
-native-login-web-open = Discord'un giriş sayfasını aç
 
 ## crates/ui/src/interface_ui.rs
 # Context: interface_tree
@@ -5299,83 +4945,3 @@ group-add-title = DM'e arkadaş ekle
 group-add-subtitle = Bu gruba eklemek için bir arkadaş seç.
 group-add-full = Bu grup 10 kişilik sınıra ulaştı.
 group-add-confirm = Arkadaş Ekle
-
-## Settings > Network
-network-mode-group = Bağlantı
-network-mode-label = Yönlendirme
-network-mode-direct = Doğrudan
-network-mode-direct-description = Vekil sunucu olmadan bağlanır. Vekil sunucu ortam değişkenleri yok sayılır.
-network-mode-system = Sistem vekil sunucusu
-network-mode-system-description = HTTP_PROXY, HTTPS_PROXY ve ALL_PROXY ortam değişkenlerini kullanır. PAC dosyaları desteklenmez.
-network-mode-auto = Otomatik
-network-mode-auto-description = Başlangıçta önce doğrudan bağlantıyı, sonra DPI aşmayı, ardından zaten çalışan bir Cloudflare WARP vekil sunucusunu dener.
-network-mode-dpi = DPI aşma
-network-mode-dpi-description = TLS ClientHello'yu böler ve adları HTTPS üzerinden çözer; yalnızca Serein içinde çalışır. Sürücü veya yönetici izni gerekmez.
-network-mode-warp = Cloudflare WARP
-network-mode-warp-description = WARP'ın yerel vekil sunucu modunu kullanır. WARP'ı vekil sunucu moduna kendiniz alın; Serein bunu asla değiştirmez.
-network-mode-custom = Özel vekil sunucu
-network-mode-custom-description = SOCKS5 veya HTTP(S) vekil sunucusu kullanır.
-network-auto-group = Otomatik denetim
-network-auto-status = Durum
-network-auto-recheck-action = Yeniden denetle
-network-probe-idle = Henüz denetlenmedi.
-network-probe-checking = Discord'a nasıl ulaşılacağı denetleniyor…
-network-probe-direct = Doğrudan bağlanıldı.
-network-probe-dpi = DPI aşma ile bağlanıldı ({ $size } B parçalar).
-network-probe-warp = Cloudflare WARP üzerinden bağlanıldı.
-network-probe-failed = Denetim Discord'a hiçbir yönlendirmeyle ulaşamadı. Serein kullandığı yönlendirmeyi korur, hiç yoksa Doğrudan'ı kullanır.
-network-dpi-group = DPI aşma
-network-dpi-split = TLS ClientHello'yu böl
-network-dpi-split-description = İlk TLS el sıkışmasını iki kayıt ve TCP segmenti halinde gönderir. Bu bazı SNI filtrelerini aşabilir ancak sunucu adını gizlemez.
-network-dpi-chunk = İlk parça boyutu
-network-dpi-chunk-description = İlk parçadaki bayt sayısı, 1 ile 64 arası. Çoğu sağlayıcıda 2 B işe yarar.
-network-doh-enabled = HTTPS üzerinden DNS
-network-doh-description = Adları sağlayıcınızın DNS'i yerine şifreli HTTPS üzerinden çözer.
-network-doh-url = HTTPS üzerinden DNS sunucusu
-network-doh-url-description = Cloudflare (1.1.1.1) kullanmak için boş bırakın.
-network-proxy-group = Vekil sunucu
-network-proxy-url = Vekil sunucu adresi
-network-warp-url-description = WARP varsayılanı olan socks5h://127.0.0.1:40000 için boş bırakın.
-network-proxy-url-description = Ana bilgisayar ve bağlantı noktası içeren socks5h://, socks5://, http:// veya https:// adresi. Kullanıcı adı ve şifreyi aşağıya ekleyin.
-network-auth-group = Vekil sunucu kimlik doğrulaması
-network-auth-username = Kullanıcı adı
-network-auth-password = Şifre
-network-auth-save = Kimlik bilgilerini kaydet
-network-auth-remove = Kimlik bilgilerini kaldır
-network-auth-plain-http = Bir http:// vekil sunucusu şifreyi açık metin olarak alır. Şifrelemek için https:// kullanın.
-network-auth-apply-first = Kimlik bilgilerini kaydetmeden önce vekil sunucu adresini uygulayın.
-network-auth-ready = Kimlik bilgileri sisteminizin kimlik bilgileri deposuna kaydedildi.
-network-auth-store-unavailable = Sistemin kimlik bilgileri deposu kullanılamıyor. Depo çalışana veya kimlik bilgilerini kaldırana kadar vekil sunucu istekleri duraklatıldı.
-network-auth-store-failed = Sistemin kimlik bilgileri deposu güncellenemedi. Vekil sunucu istekleri duraklatıldı; yeniden deneyin.
-network-auth-demo = Demo modu kimlik bilgilerini okumaz veya kaydetmez.
-network-auth-busy = Devam eden kimlik bilgisi değişikliğinin bitmesini bekleyin.
-network-auth-invalid = İki nokta üst üste içermeyen 1 ile 256 bayt arası bir kullanıcı adı ve en fazla 1024 baytlık bir şifre kullanın; kontrol karakteri kullanmayın. SOCKS5 her biri için en fazla 255 bayta izin verir ve şifre gerektirir.
-network-apply = Uygula
-network-revert = Geri al
-network-isolation-note = Bu yönlendirmeyi yalnızca Serein'in kendi bağlantıları kullanır. Diğer uygulamalar ve sistem ağ ayarlarınız değişmez. Ses ve video medyası doğrudan UDP kullanmaya devam eder.
-network-error-too-long = Adres çok uzun.
-network-error-chunk = Parça boyutu 1 ile 64 bayt arasında olmalıdır.
-network-error-proxy-missing = Bir vekil sunucu adresi girin.
-network-error-proxy-invalid = socks5h://127.0.0.1:1080 gibi, yol veya kimlik bilgisi içermeyen bir vekil sunucu adresi girin.
-network-error-proxy-scheme = socks5://, socks5h://, http:// veya https:// kullanın.
-network-error-proxy-port = Bağlantı noktası 1 ile 65535 arasında olmalıdır.
-network-error-doh = HTTPS üzerinden DNS sunucusu https:// ile başlamalıdır.
-network-error-saved = Kaydedilen ağ ayarları geçersiz. Yeni ayarları uygulayana kadar Discord istekleri duraklatıldı.
-network-error-relay = Serein yerel vekil sunucu aktarıcısını başlatamadı ve yeniden deniyor. Başlayana kadar Discord istekleri başarısız olur; aktarıcı olmadan bağlanmak için Doğrudan'ı seçin.
-network-captcha-unavailable = Ağ yönlendirmesi henüz kullanılamıyor, bu yüzden doğrulama sayfası açılmadı. Ağ ayarlarını kontrol edip yeniden deneyin.
-# Context: folded_messages
-timeline-folded-blocked-messages = { $count } engellenen mesaj
-# Context: folded_messages
-timeline-folded-ignored-messages = { $count } yok sayılan mesaj
-# Context: folded_messages
-timeline-folded-messages-show =
-    { $count ->
-        [one] Mesajı göster
-       *[other] Mesajları göster
-    }
-# Context: folded_messages
-timeline-folded-messages-hide =
-    { $count ->
-        [one] Mesajı gizle
-       *[other] Mesajları gizle
-    }

@@ -268,7 +268,7 @@ fn exact_username_match(user: &User, typed: &str) -> bool {
 	}
 }
 
-pub fn matching_users<'a>(users: &[&'a User], typed: &str) -> Vec<&'a User> {
+pub fn matching_users<'a>(users: &[&'a User], typed: &str, own: Option<Id>) -> Vec<&'a User> {
 	let mut matching: Vec<_> = users
 		.iter()
 		.copied()
@@ -277,6 +277,17 @@ pub fn matching_users<'a>(users: &[&'a User], typed: &str) -> Vec<&'a User> {
 	if !typed.is_empty() {
 		let typed = typed.trim_start_matches('@');
 		matching.sort_by_key(|user| !exact_username_match(user, typed));
+	}
+	// "me" means the signed-in account even when its name has no "me" in it.
+	if typed.trim_start_matches('@').eq_ignore_ascii_case("me")
+		&& let Some(own) = own
+	{
+		if let Some(index) = matching.iter().position(|user| user.id == own) {
+			let user = matching.remove(index);
+			matching.insert(0, user);
+		} else if let Some(user) = users.iter().copied().find(|user| user.id == own) {
+			matching.insert(0, user);
+		}
 	}
 	matching
 }
@@ -711,7 +722,7 @@ fn user_picker(
 					)),
 			);
 			let typed = needle.to_lowercase();
-			let matching = matching_users(users, &typed);
+			let matching = matching_users(users, &typed, None);
 			for user in &matching {
 				let id = user.id.to_string();
 				if user_row(ui, user, avatars, demo, selected(query, key, &id)).clicked() {
@@ -1056,9 +1067,15 @@ mod tests {
 		});
 		let users = super::users(&state);
 		assert_eq!(users.len(), 100);
-		assert_eq!(super::matching_users(&users, "@robin")[0].id, model::Id(2));
-		assert_eq!(super::matching_users(&users, "@quiet")[0].id, model::Id(3));
-		assert!(super::matching_users(&users, "@old_handle").is_empty());
+		assert_eq!(
+			super::matching_users(&users, "@robin", None)[0].id,
+			model::Id(2)
+		);
+		assert_eq!(
+			super::matching_users(&users, "@quiet", None)[0].id,
+			model::Id(3)
+		);
+		assert!(super::matching_users(&users, "@old_handle", None).is_empty());
 	}
 
 	#[test]
@@ -1097,7 +1114,7 @@ mod tests {
 		exact.author.discriminator = 1234;
 		for typed in ["robin", "@robin", "robin#1234"] {
 			assert_eq!(
-				super::matching_users(&[&partial.author, &exact.author], typed)[0].id,
+				super::matching_users(&[&partial.author, &exact.author], typed, None)[0].id,
 				model::Id(3)
 			);
 		}
@@ -1113,6 +1130,29 @@ mod tests {
 		let shown = super::display(query, &state, &mut labels);
 		assert_eq!(shown, "from:2 mentions:@robin");
 		assert_eq!(super::wire(&shown, &state, &labels).unwrap(), query);
+	}
+
+	#[test]
+	fn searching_me_shows_the_account_first_then_other_matches() {
+		let mut state = test_support::demo_state();
+		let own_id = state.user.as_ref().unwrap().id;
+		state.user.as_mut().unwrap().username = Some("solo".into());
+		let mut other = test_support::message(1, model::Id(20)).author;
+		other.id = model::Id(2);
+		other.username = Some("member".into());
+		let users = [state.user.as_ref().unwrap(), &other];
+		for typed in ["me", "@me"] {
+			let ids: Vec<_> = super::matching_users(&users, typed, Some(own_id))
+				.iter()
+				.map(|user| user.id)
+				.collect();
+			assert_eq!(ids, vec![own_id, other.id], "typed {typed}");
+		}
+		// Only pin a row the candidate list actually contains.
+		assert_eq!(
+			super::matching_users(&[&other], "@me", Some(own_id)).len(),
+			1
+		);
 	}
 
 	#[test]
