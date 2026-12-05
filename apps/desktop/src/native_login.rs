@@ -1200,7 +1200,7 @@ impl Desktop {
 				};
 				let color =
 					ui::design::logo_glow_color().unwrap_or(ui::design::DEFAULT_LOGO_GLOW_COLOR);
-				let glyph = mark.shrink(8.0);
+				let glyph = mark.shrink(0.85);
 				ui::icons::paint_glow(ui.painter(), ui::icons::Icon::Serein, glyph, color, pulse);
 				ui::icons::paint(ui.painter(), ui::icons::Icon::Serein, glyph, p.accent_text);
 			}

@@ -7360,7 +7360,7 @@ impl eframe::App for Desktop {
 							egui::Stroke::new(1.0, p.border),
 							egui::StrokeKind::Inside,
 						);
-						let glyph = rect.shrink(7.0);
+						let glyph = rect.shrink(0.8);
 						ui::icons::paint_glow(
 							ui.painter(),
 							ui::icons::Icon::Serein,

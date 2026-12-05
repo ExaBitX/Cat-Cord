@@ -3514,11 +3514,11 @@ settings-activity-add-game = ゲームを追加
 settings-appearance-settings-accent = アクセント
 
 # Context: settings
-settings-appearance-settings-logo-glow = Logo glow
-settings-appearance-settings-logo-glow-color = Glow color
-settings-appearance-settings-logo-glow-color-detail = Custom color for the in-app logo glow; follows the accent by default.
-settings-appearance-settings-logo-glow-breathing = Breathing glow
-settings-appearance-settings-logo-glow-breathing-detail = Pulse the glow gently while the sign-in screen is open.
+settings-appearance-settings-logo-glow = ロゴの発光
+settings-appearance-settings-logo-glow-color = 発光色
+settings-appearance-settings-logo-glow-color-detail = アプリ内ロゴの発光色。既定ではアクセント色に従います。
+settings-appearance-settings-logo-glow-breathing = 呼吸する発光
+settings-appearance-settings-logo-glow-breathing-detail = サインイン画面を開いている間、発光をゆっくり脈動させます。
 # Context: appearance_settings
 # Context: appearance_settings
 settings-appearance-settings-blur = ぼかし

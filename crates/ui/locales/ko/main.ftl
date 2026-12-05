@@ -3577,11 +3577,11 @@ settings-activity-add-game = 게임 추가
 settings-appearance-settings-accent = 강조색
 
 # Context: settings
-settings-appearance-settings-logo-glow = Logo glow
-settings-appearance-settings-logo-glow-color = Glow color
-settings-appearance-settings-logo-glow-color-detail = Custom color for the in-app logo glow; follows the accent by default.
-settings-appearance-settings-logo-glow-breathing = Breathing glow
-settings-appearance-settings-logo-glow-breathing-detail = Pulse the glow gently while the sign-in screen is open.
+settings-appearance-settings-logo-glow = 로고 글로우
+settings-appearance-settings-logo-glow-color = 글로우 색상
+settings-appearance-settings-logo-glow-color-detail = 앱 내 로고 글로우의 사용자 지정 색상입니다. 기본적으로 강조 색상을 따릅니다.
+settings-appearance-settings-logo-glow-breathing = 호흡하는 글로우
+settings-appearance-settings-logo-glow-breathing-detail = 로그인 화면이 열려 있는 동안 글로우를 부드럽게 깜빡입니다.
 # Context: appearance_settings
 # Context: appearance_settings
 settings-appearance-settings-blur = 흐림 효과

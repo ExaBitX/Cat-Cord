@@ -1267,7 +1267,7 @@ fn app_mark(ui: &mut egui::Ui, size: f32) {
 		0.5
 	};
 	let [r, g, b] = ui::design::logo_glow_color().unwrap_or(ui::design::DEFAULT_LOGO_GLOW_COLOR);
-	let glyph = mark.shrink(size * 0.24);
+	let glyph = mark.shrink(size * 0.025);
 	ui.painter()
 		.rect_filled(mark, (size * 0.25).round() as u8, p.raised);
 	ui.painter().rect_stroke(

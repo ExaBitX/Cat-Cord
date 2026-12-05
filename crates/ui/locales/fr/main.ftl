@@ -3619,11 +3619,11 @@ settings-activity-add-game = Ajouter le jeu
 settings-appearance-settings-accent = Accent
 
 # Context: settings
-settings-appearance-settings-logo-glow = Logo glow
-settings-appearance-settings-logo-glow-color = Glow color
-settings-appearance-settings-logo-glow-color-detail = Custom color for the in-app logo glow; follows the accent by default.
-settings-appearance-settings-logo-glow-breathing = Breathing glow
-settings-appearance-settings-logo-glow-breathing-detail = Pulse the glow gently while the sign-in screen is open.
+settings-appearance-settings-logo-glow = Lueur du logo
+settings-appearance-settings-logo-glow-color = Couleur de la lueur
+settings-appearance-settings-logo-glow-color-detail = Couleur personnalisée pour la lueur du logo dans l’application ; par défaut, elle suit la couleur d’accentuation.
+settings-appearance-settings-logo-glow-breathing = Lueur pulsante
+settings-appearance-settings-logo-glow-breathing-detail = Faire pulser doucement la lueur lorsque l’écran de connexion est ouvert.
 # Context: appearance_settings
 # Context: appearance_settings
 settings-appearance-settings-blur = Se brouiller

@@ -3620,11 +3620,11 @@ settings-activity-add-game = Oyun Ekle
 settings-appearance-settings-accent = Aksan
 
 # Context: settings
-settings-appearance-settings-logo-glow = Logo glow
-settings-appearance-settings-logo-glow-color = Glow color
-settings-appearance-settings-logo-glow-color-detail = Custom color for the in-app logo glow; follows the accent by default.
-settings-appearance-settings-logo-glow-breathing = Breathing glow
-settings-appearance-settings-logo-glow-breathing-detail = Pulse the glow gently while the sign-in screen is open.
+settings-appearance-settings-logo-glow = Logo parlaması
+settings-appearance-settings-logo-glow-color = Parlama rengi
+settings-appearance-settings-logo-glow-color-detail = Uygulamadaki logo parlaması için özel renk; varsayılan olarak vurgu rengini izler.
+settings-appearance-settings-logo-glow-breathing = Nefes alan parlama
+settings-appearance-settings-logo-glow-breathing-detail = Giriş ekranı açıkken parlamayı yumuşakça nabız gibi atmasını sağlar.
 # Context: appearance_settings
 # Context: appearance_settings
 settings-appearance-settings-blur = Bulanıklık

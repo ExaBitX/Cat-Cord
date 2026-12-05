@@ -356,7 +356,7 @@ impl MessagingUi {
 					radius,
 					colors.raised.lerp_to_gamma(colors.accent, lit * 0.18),
 				);
-				let glyph = rect.shrink(9.0);
+				let glyph = rect.shrink(1.0);
 				crate::icons::paint_glow(
 					ui.painter(),
 					crate::icons::Icon::Serein,

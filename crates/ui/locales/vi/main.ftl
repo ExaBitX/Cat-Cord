@@ -3678,11 +3678,11 @@ settings-appearance-menu-theme = chủ đề
 settings-appearance-settings-accent = Giọng
 
 # Context: settings
-settings-appearance-settings-logo-glow = Logo glow
-settings-appearance-settings-logo-glow-color = Glow color
-settings-appearance-settings-logo-glow-color-detail = Custom color for the in-app logo glow; follows the accent by default.
-settings-appearance-settings-logo-glow-breathing = Breathing glow
-settings-appearance-settings-logo-glow-breathing-detail = Pulse the glow gently while the sign-in screen is open.
+settings-appearance-settings-logo-glow = Hiệu ứng phát sáng logo
+settings-appearance-settings-logo-glow-color = Màu phát sáng
+settings-appearance-settings-logo-glow-color-detail = Màu tùy chỉnh cho hiệu ứng phát sáng của logo trong ứng dụng; mặc định theo màu nhấn.
+settings-appearance-settings-logo-glow-breathing = Phát sáng nhịp nhàng
+settings-appearance-settings-logo-glow-breathing-detail = Nhịp nhàng nhẹ nhàng khi màn hình đăng nhập đang mở.
 # Context: appearance_settings
 # Context: appearance_settings
 settings-appearance-settings-blur = Làm mờ

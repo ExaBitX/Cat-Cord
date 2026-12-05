@@ -3511,11 +3511,11 @@ settings-activity-add-game = Dodaj grę
 settings-appearance-settings-accent = Kolor akcentu
 
 # Context: settings
-settings-appearance-settings-logo-glow = Logo glow
-settings-appearance-settings-logo-glow-color = Glow color
-settings-appearance-settings-logo-glow-color-detail = Custom color for the in-app logo glow; follows the accent by default.
-settings-appearance-settings-logo-glow-breathing = Breathing glow
-settings-appearance-settings-logo-glow-breathing-detail = Pulse the glow gently while the sign-in screen is open.
+settings-appearance-settings-logo-glow = Poświata logo
+settings-appearance-settings-logo-glow-color = Kolor poświaty
+settings-appearance-settings-logo-glow-color-detail = Niestandardowy kolor poświaty logo w aplikacji; domyślnie podąża za kolorem akcentu.
+settings-appearance-settings-logo-glow-breathing = Oddychająca poświata
+settings-appearance-settings-logo-glow-breathing-detail = Delikatnie pulsuj poświatą, gdy otwarta jest strona logowania.
 # Context: appearance_settings
 # Context: appearance_settings
 settings-appearance-settings-blur = Rozmycie

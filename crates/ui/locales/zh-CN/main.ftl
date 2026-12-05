@@ -3641,11 +3641,11 @@ settings-activity-add-game = 新增游戏
 settings-appearance-settings-accent = 强调色
 
 # Context: settings
-settings-appearance-settings-logo-glow = Logo glow
-settings-appearance-settings-logo-glow-color = Glow color
-settings-appearance-settings-logo-glow-color-detail = Custom color for the in-app logo glow; follows the accent by default.
-settings-appearance-settings-logo-glow-breathing = Breathing glow
-settings-appearance-settings-logo-glow-breathing-detail = Pulse the glow gently while the sign-in screen is open.
+settings-appearance-settings-logo-glow = 标志辉光
+settings-appearance-settings-logo-glow-color = 辉光颜色
+settings-appearance-settings-logo-glow-color-detail = 应用内标志辉光的自定义颜色；默认跟随强调色。
+settings-appearance-settings-logo-glow-breathing = 呼吸辉光
+settings-appearance-settings-logo-glow-breathing-detail = 登录界面打开时让辉光轻柔脉动。
 # Context: appearance_settings
 # Context: appearance_settings
 settings-appearance-settings-blur = 模糊

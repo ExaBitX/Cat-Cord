@@ -3631,11 +3631,11 @@ settings-activity-add-game = Přidat hru
 settings-appearance-settings-accent = Přízvuk
 
 # Context: settings
-settings-appearance-settings-logo-glow = Logo glow
-settings-appearance-settings-logo-glow-color = Glow color
-settings-appearance-settings-logo-glow-color-detail = Custom color for the in-app logo glow; follows the accent by default.
-settings-appearance-settings-logo-glow-breathing = Breathing glow
-settings-appearance-settings-logo-glow-breathing-detail = Pulse the glow gently while the sign-in screen is open.
+settings-appearance-settings-logo-glow = Světelný efekt loga
+settings-appearance-settings-logo-glow-color = Barva svitu
+settings-appearance-settings-logo-glow-color-detail = Vlastní barva svitu loga v aplikaci; výchozí používá zvýrazňovací barvu.
+settings-appearance-settings-logo-glow-breathing = Dýchající svit
+settings-appearance-settings-logo-glow-breathing-detail = Jemně pulsovat svitem, když je otevřena přihlašovací obrazovka.
 # Context: appearance_settings
 # Context: appearance_settings
 settings-appearance-settings-blur = Rozmazat
