@@ -12,6 +12,13 @@ jobs:
   appimage:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
+    env:
+      CARGO_PROFILE_RELEASE_LTO: off
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: 16
+      # GitHub runners have newer CPUs than many users; keep the binary x86-64 generic.
+      RUSTFLAGS: -C target-cpu=x86-64
+      CFLAGS: -march=x86-64 -mtune=generic
+      CXXFLAGS: -march=x86-64 -mtune=generic
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -41,9 +48,6 @@ jobs:
         run: bash packaging/appimage/install-tools.sh
 
       - name: Build AppImage
-        env:
-          CARGO_PROFILE_RELEASE_LTO: off
-          CARGO_PROFILE_RELEASE_CODEGEN_UNITS: 16
         run: cargo xtask package --format appimage
 
       - name: Upload AppImage
