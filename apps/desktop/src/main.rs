@@ -7342,6 +7342,29 @@ impl eframe::App for Desktop {
 						ui.add_space(self.traffic_light_inset());
 						let (rect, _) =
 							ui.allocate_exact_size(egui::vec2(32.0, 32.0), egui::Sense::hover());
+						let breathing = ui::design::logo_glow_breathing();
+						if breathing {
+							ui.ctx().request_repaint();
+						}
+						let pulse: f32 = if breathing {
+							((ui.ctx().input(|input| input.time) * 1.8).sin() * 0.5 + 0.5) as f32
+						} else {
+							0.5
+						};
+						let [r, g, b] = ui::design::logo_glow_color().unwrap_or([
+							p.link.r(),
+							p.link.g(),
+							p.link.b(),
+						]);
+						for (index, spread) in [0.16_f32, 0.34, 0.55].into_iter().enumerate() {
+							let strength = 1.0 - index as f32 / 3.0;
+							let alpha = ((42.0 + 96.0 * pulse) * strength) as u8;
+							ui.painter().rect_filled(
+								rect.expand(32.0 * spread),
+								(8.0 + 32.0 * spread * 0.6).round() as u8,
+								egui::Color32::from_rgba_unmultiplied(r, g, b, alpha),
+							);
+						}
 						ui.painter().rect_filled(rect, 8, p.accent);
 						ui::icons::paint(
 							ui.painter(),
