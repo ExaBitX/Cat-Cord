@@ -332,14 +332,6 @@ impl MessagingUi {
 				let (rect, response) =
 					ui.allocate_exact_size(egui::Vec2::splat(RAIL_TILE), egui::Sense::click());
 				let hovered = response.hovered() || response.has_focus();
-				// Rests rounder and morphs to the squircle when hovered or selected.
-				let lit = ui.ctx().animate_bool_with_time_and_easing(
-					response.id.with("rail-morph"),
-					home || hovered,
-					rail_motion(ui),
-					egui::emath::easing::cubic_out,
-				);
-				let radius = egui::lerp(16.0..=11.0, lit).round() as u8;
 				let breathing = design::logo_glow_breathing();
 				if breathing {
 					ui.ctx().request_repaint();
@@ -351,11 +343,6 @@ impl MessagingUi {
 				};
 				let [r, g, b] =
 					design::logo_glow_color().unwrap_or(design::DEFAULT_LOGO_GLOW_COLOR);
-				ui.painter().rect_filled(
-					rect,
-					radius,
-					colors.raised.lerp_to_gamma(colors.accent, lit * 0.18),
-				);
 				let glyph = rect.shrink(1.0);
 				crate::icons::paint_glow(
 					ui.painter(),
@@ -368,7 +355,7 @@ impl MessagingUi {
 					ui.painter(),
 					crate::icons::Icon::Serein,
 					glyph,
-					colors.text.lerp_to_gamma(colors.accent_text, lit),
+					egui::Color32::from_rgb(r, g, b),
 				);
 				rail_indicator(ui, response.id, rect, home, hovered, false);
 				let (friends, messages) = if crate::interface_tweaks::on(
