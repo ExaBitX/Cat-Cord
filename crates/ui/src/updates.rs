@@ -326,12 +326,29 @@ impl MessagingUi {
 				ui.spacing_mut().item_spacing.x = 14.0;
 				let (badge, _) =
 					ui.allocate_exact_size(egui::Vec2::splat(44.0), egui::Sense::hover());
-				ui.painter()
-					.rect_filled(badge, 12, colors.accent.gamma_multiply(0.16));
+				ui.painter().rect_filled(badge, 12, colors.raised);
+				let breathing = design::logo_glow_breathing();
+				if breathing {
+					ui.ctx().request_repaint();
+				}
+				let pulse: f32 = if breathing {
+					((ui.ctx().input(|input| input.time) * 1.8).sin() * 0.5 + 0.5) as f32
+				} else {
+					0.5
+				};
+				let color = design::logo_glow_color().unwrap_or(design::DEFAULT_LOGO_GLOW_COLOR);
+				let glyph = badge.shrink(10.0);
+				crate::icons::paint_glow(
+					ui.painter(),
+					crate::icons::Icon::Serein,
+					glyph,
+					color,
+					pulse,
+				);
 				crate::icons::paint(
 					ui.painter(),
 					crate::icons::Icon::Serein,
-					badge.shrink(10.0),
+					glyph,
 					colors.accent,
 				);
 				ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {

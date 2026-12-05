@@ -1188,13 +1188,21 @@ impl Desktop {
 				let mark = egui::Rect::from_center_size(tile.center(), egui::Vec2::splat(34.0));
 				ui.painter()
 					.rect_filled(mark.expand(4.0), 10, egui::Color32::WHITE);
-				ui.painter().rect_filled(mark, 8, p.accent);
-				ui::icons::paint(
-					ui.painter(),
-					ui::icons::Icon::Serein,
-					mark.shrink(8.0),
-					p.accent_text,
-				);
+				ui.painter().rect_filled(mark, 8, p.raised);
+				let breathing = ui::design::logo_glow_breathing();
+				if breathing {
+					ui.ctx().request_repaint();
+				}
+				let pulse: f32 = if breathing {
+					((ui.ctx().input(|input| input.time) * 1.8).sin() * 0.5 + 0.5) as f32
+				} else {
+					0.5
+				};
+				let color =
+					ui::design::logo_glow_color().unwrap_or(ui::design::DEFAULT_LOGO_GLOW_COLOR);
+				let glyph = mark.shrink(8.0);
+				ui::icons::paint_glow(ui.painter(), ui::icons::Icon::Serein, glyph, color, pulse);
+				ui::icons::paint(ui.painter(), ui::icons::Icon::Serein, glyph, p.accent_text);
 			}
 			// As on Discord's page: the code fades behind whoever scanned it, and a ring turns
 			// around them until the phone has answered.

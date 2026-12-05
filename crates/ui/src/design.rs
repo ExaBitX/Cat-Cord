@@ -299,6 +299,8 @@ pub const DEFAULT_PRIMARY_COLOR: [u8; 3] = [
 	(DEFAULT_PRIMARY_RGB >> 8) as u8,
 	DEFAULT_PRIMARY_RGB as u8,
 ];
+/// Palette-neutral neon white for the Cat-Cord mark; the accent stays blue only for UI chrome.
+pub const DEFAULT_LOGO_GLOW_COLOR: [u8; 3] = [205, 235, 255];
 const PRIMARY: Color32 = Color32::from_rgb(
 	DEFAULT_PRIMARY_COLOR[0],
 	DEFAULT_PRIMARY_COLOR[1],

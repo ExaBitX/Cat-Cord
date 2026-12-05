@@ -349,29 +349,25 @@ impl MessagingUi {
 				} else {
 					0.5
 				};
-				let [r, g, b] = design::logo_glow_color().unwrap_or([
-					colors.accent.r(),
-					colors.accent.g(),
-					colors.accent.b(),
-				]);
-				for (index, spread) in [0.16_f32, 0.34, 0.55].into_iter().enumerate() {
-					let strength = 1.0 - index as f32 / 3.0;
-					let alpha = ((42.0 + 96.0 * pulse) * strength) as u8;
-					ui.painter().rect_filled(
-						rect.expand(RAIL_TILE * spread),
-						(radius as f32 + RAIL_TILE * spread * 0.6).round() as u8,
-						egui::Color32::from_rgba_unmultiplied(r, g, b, alpha),
-					);
-				}
+				let [r, g, b] =
+					design::logo_glow_color().unwrap_or(design::DEFAULT_LOGO_GLOW_COLOR);
 				ui.painter().rect_filled(
 					rect,
 					radius,
-					colors.raised.lerp_to_gamma(colors.accent, lit),
+					colors.raised.lerp_to_gamma(colors.accent, lit * 0.18),
+				);
+				let glyph = rect.shrink(9.0);
+				crate::icons::paint_glow(
+					ui.painter(),
+					crate::icons::Icon::Serein,
+					glyph,
+					[r, g, b],
+					pulse,
 				);
 				crate::icons::paint(
 					ui.painter(),
 					crate::icons::Icon::Serein,
-					rect.shrink(9.0),
+					glyph,
 					colors.text.lerp_to_gamma(colors.accent_text, lit),
 				);
 				rail_indicator(ui, response.id, rect, home, hovered, false);

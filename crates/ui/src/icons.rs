@@ -436,6 +436,20 @@ fn layer(ctx: &egui::Context, cell: u32) -> TextureHandle {
 	texture
 }
 
+/// Paint a soft neon halo around the glyph itself, not around its tile.
+pub fn paint_glow(painter: &egui::Painter, icon: Icon, rect: Rect, color: [u8; 3], pulse: f32) {
+	for (index, spread) in [1.0_f32, 2.5, 4.5].into_iter().enumerate() {
+		let strength = 1.0 - index as f32 / 3.0;
+		let alpha = ((35.0 + 95.0 * pulse) * strength) as u8;
+		paint(
+			painter,
+			icon,
+			rect.expand(spread),
+			Color32::from_rgba_unmultiplied(color[0], color[1], color[2], alpha),
+		);
+	}
+}
+
 /// Paint `icon` centred in `rect` with `color`.
 pub fn paint(painter: &egui::Painter, icon: Icon, rect: Rect, color: Color32) {
 	let size = rect.width().min(rect.height());

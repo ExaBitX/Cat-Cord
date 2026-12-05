@@ -7351,25 +7351,27 @@ impl eframe::App for Desktop {
 						} else {
 							0.5
 						};
-						let [r, g, b] = ui::design::logo_glow_color().unwrap_or([
-							p.link.r(),
-							p.link.g(),
-							p.link.b(),
-						]);
-						for (index, spread) in [0.16_f32, 0.34, 0.55].into_iter().enumerate() {
-							let strength = 1.0 - index as f32 / 3.0;
-							let alpha = ((42.0 + 96.0 * pulse) * strength) as u8;
-							ui.painter().rect_filled(
-								rect.expand(32.0 * spread),
-								(8.0 + 32.0 * spread * 0.6).round() as u8,
-								egui::Color32::from_rgba_unmultiplied(r, g, b, alpha),
-							);
-						}
-						ui.painter().rect_filled(rect, 8, p.accent);
+						let [r, g, b] = ui::design::logo_glow_color()
+							.unwrap_or(ui::design::DEFAULT_LOGO_GLOW_COLOR);
+						ui.painter().rect_filled(rect, 8, p.raised);
+						ui.painter().rect_stroke(
+							rect,
+							8,
+							egui::Stroke::new(1.0, p.border),
+							egui::StrokeKind::Inside,
+						);
+						let glyph = rect.shrink(7.0);
+						ui::icons::paint_glow(
+							ui.painter(),
+							ui::icons::Icon::Serein,
+							glyph,
+							[r, g, b],
+							pulse,
+						);
 						ui::icons::paint(
 							ui.painter(),
 							ui::icons::Icon::Serein,
-							rect.shrink(7.0),
+							glyph,
 							p.accent_text,
 						);
 						ui.add_space(4.0);

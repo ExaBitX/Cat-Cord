@@ -1266,23 +1266,22 @@ fn app_mark(ui: &mut egui::Ui, size: f32) {
 	} else {
 		0.5
 	};
-	let [r, g, b] = ui::design::logo_glow_color().unwrap_or([p.link.r(), p.link.g(), p.link.b()]);
-	for (index, spread) in [0.12_f32, 0.26, 0.42].into_iter().enumerate() {
-		let strength = 1.0 - index as f32 / 3.0;
-		let alpha = ((38.0 + 92.0 * pulse) * strength) as u8;
-		let color = egui::Color32::from_rgba_unmultiplied(r, g, b, alpha);
-		ui.painter().rect_filled(
-			mark.expand(size * spread),
-			(size * (0.25 + spread)).round() as u8,
-			color,
-		);
-	}
+	let [r, g, b] = ui::design::logo_glow_color().unwrap_or(ui::design::DEFAULT_LOGO_GLOW_COLOR);
+	let glyph = mark.shrink(size * 0.24);
 	ui.painter()
-		.rect_filled(mark, (size * 0.25).round() as u8, p.accent);
-	ui::icons::paint(
+		.rect_filled(mark, (size * 0.25).round() as u8, p.raised);
+	ui.painter().rect_stroke(
+		mark,
+		(size * 0.25).round() as u8,
+		egui::Stroke::new(1.0, p.border),
+		egui::StrokeKind::Inside,
+	);
+	ui::icons::paint_glow(
 		ui.painter(),
 		ui::icons::Icon::Serein,
-		mark.shrink(size * 0.24),
-		p.accent_text,
+		glyph,
+		[r, g, b],
+		pulse,
 	);
+	ui::icons::paint(ui.painter(), ui::icons::Icon::Serein, glyph, p.accent_text);
 }

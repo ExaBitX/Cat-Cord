@@ -1379,7 +1379,7 @@ impl MessagingUi {
 						}
 						let mut color = self
 							.logo_glow_color
-							.unwrap_or(design::DEFAULT_PRIMARY_COLOR);
+							.unwrap_or(design::DEFAULT_LOGO_GLOW_COLOR);
 						if design::color_edit(ui, &mut color).changed() {
 							self.logo_glow_color = Some(color);
 						}
