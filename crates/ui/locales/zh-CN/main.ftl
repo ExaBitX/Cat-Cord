@@ -3639,6 +3639,13 @@ settings-activity-no-matching-programs = 没有符合条件的程序在运行。
 settings-activity-add-game = 新增游戏
 # Context: appearance_settings
 settings-appearance-settings-accent = 强调色
+
+# Context: settings
+settings-appearance-settings-logo-glow = Logo glow
+settings-appearance-settings-logo-glow-color = Glow color
+settings-appearance-settings-logo-glow-color-detail = Custom color for the in-app logo glow; follows the accent by default.
+settings-appearance-settings-logo-glow-breathing = Breathing glow
+settings-appearance-settings-logo-glow-breathing-detail = Pulse the glow gently while the sign-in screen is open.
 # Context: appearance_settings
 # Context: appearance_settings
 settings-appearance-settings-blur = 模糊

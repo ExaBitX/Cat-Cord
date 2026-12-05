@@ -1361,6 +1361,41 @@ impl MessagingUi {
 		);
 		design::group(
 			ui,
+			&crate::i18n::translate("settings-appearance-settings-logo-glow"),
+			|ui| {
+				design::row(
+					ui,
+					"settings-appearance-settings-logo-glow-color",
+					Some("settings-appearance-settings-logo-glow-color-detail"),
+					|ui| {
+						if self.logo_glow_color.is_some()
+							&& design::text_action(
+								ui,
+								&crate::i18n::translate("settings-appearance-settings-reset"),
+							)
+							.clicked()
+						{
+							self.logo_glow_color = None;
+						}
+						let mut color = self
+							.logo_glow_color
+							.unwrap_or(design::DEFAULT_PRIMARY_COLOR);
+						if design::color_edit(ui, &mut color).changed() {
+							self.logo_glow_color = Some(color);
+						}
+					},
+				);
+				design::card_divider(ui);
+				design::switch(
+					ui,
+					"settings-appearance-settings-logo-glow-breathing",
+					Some("settings-appearance-settings-logo-glow-breathing-detail"),
+					&mut self.logo_glow_breathing,
+				);
+			},
+		);
+		design::group(
+			ui,
 			&crate::i18n::translate("settings-appearance-settings-window-effects"),
 			|ui| {
 				design::switch(

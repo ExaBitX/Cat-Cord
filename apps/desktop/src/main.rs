@@ -6180,6 +6180,13 @@ impl Desktop {
 			ui::design::apply(ctx);
 			ctx.request_repaint();
 		}
+		if self.messaging.logo_glow_color != ui::design::logo_glow_color()
+			|| self.messaging.logo_glow_breathing != ui::design::logo_glow_breathing()
+		{
+			ui::design::set_logo_glow_color(self.messaging.logo_glow_color);
+			ui::design::set_logo_glow_breathing(self.messaging.logo_glow_breathing);
+			ctx.request_repaint();
+		}
 		let effects = (
 			self.transparency_available,
 			self.messaging.transparency,

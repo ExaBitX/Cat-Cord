@@ -158,6 +158,8 @@ impl Variant {
 }
 static VARIANT: AtomicU8 = AtomicU8::new(0);
 static PRIMARY_COLOR: AtomicU32 = AtomicU32::new(0);
+static LOGO_GLOW_COLOR: AtomicU32 = AtomicU32::new(0);
+static LOGO_GLOW_BREATHING: AtomicBool = AtomicBool::new(true);
 static MINIMIZE_AVAILABLE: AtomicBool = AtomicBool::new(true);
 
 /// Whether the window manager can minimize; the title bar drops its Minimize button otherwise.
@@ -175,6 +177,23 @@ pub fn set_primary_color(primary: Option<[u8; 3]>) {
 		primary.map_or(0, |[r, g, b]| u32::from_be_bytes([1, r, g, b])),
 		Ordering::Relaxed,
 	);
+}
+
+pub fn logo_glow_color() -> Option<[u8; 3]> {
+	let value = LOGO_GLOW_COLOR.load(Ordering::Relaxed);
+	(value != 0).then_some([(value >> 16) as u8, (value >> 8) as u8, value as u8])
+}
+pub fn set_logo_glow_color(color: Option<[u8; 3]>) {
+	LOGO_GLOW_COLOR.store(
+		color.map_or(0, |[r, g, b]| u32::from_be_bytes([1, r, g, b])),
+		Ordering::Relaxed,
+	);
+}
+pub fn logo_glow_breathing() -> bool {
+	LOGO_GLOW_BREATHING.load(Ordering::Relaxed)
+}
+pub fn set_logo_glow_breathing(enabled: bool) {
+	LOGO_GLOW_BREATHING.store(enabled, Ordering::Relaxed);
 }
 /// Shared swatch and direct #RRGGBB input for app, profile and folder colors.
 pub fn color_edit(ui: &mut egui::Ui, color: &mut [u8; 3]) -> egui::Response {

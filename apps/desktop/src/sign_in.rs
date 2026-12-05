@@ -1252,10 +1252,31 @@ fn settings_button(ui: &mut egui::Ui, hint: &str, update: bool) -> egui::Respons
 	response.on_hover_text(hint)
 }
 
-/// The Serein mark on a solid accent tile; one shape at every size, no halo.
+/// The Cat-Cord mark on a solid accent tile, with a configurable breathing glow.
 fn app_mark(ui: &mut egui::Ui, size: f32) {
 	let p = ui::design::palette(ui);
 	let (mark, _) = ui.allocate_exact_size(egui::Vec2::splat(size), egui::Sense::hover());
+	let breathing = ui::design::logo_glow_breathing();
+	if breathing {
+		// Keep repainting so the glow breathes while the sign-in screen is visible.
+		ui.ctx().request_repaint();
+	}
+	let pulse: f32 = if breathing {
+		((ui.ctx().input(|input| input.time) * 1.8).sin() * 0.5 + 0.5) as f32
+	} else {
+		0.5
+	};
+	let [r, g, b] = ui::design::logo_glow_color().unwrap_or([p.link.r(), p.link.g(), p.link.b()]);
+	for (index, spread) in [0.12_f32, 0.26, 0.42].into_iter().enumerate() {
+		let strength = 1.0 - index as f32 / 3.0;
+		let alpha = ((38.0 + 92.0 * pulse) * strength) as u8;
+		let color = egui::Color32::from_rgba_unmultiplied(r, g, b, alpha);
+		ui.painter().rect_filled(
+			mark.expand(size * spread),
+			(size * (0.25 + spread)).round() as u8,
+			color,
+		);
+	}
 	ui.painter()
 		.rect_filled(mark, (size * 0.25).round() as u8, p.accent);
 	ui::icons::paint(
