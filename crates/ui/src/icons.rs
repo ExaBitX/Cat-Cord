@@ -527,7 +527,7 @@ pub fn paint_cat_glow(painter: &egui::Painter, rect: Rect, glow: design::LogoGlo
 
 	let core = glow
 		.core
-		.map(Color32::from_rgb)
+		.map(|[r, g, b]| Color32::from_rgb(r, g, b))
 		.unwrap_or_else(|| Color32::from_rgb(r, g, b).lerp_to_gamma(Color32::WHITE, 0.55));
 	paint_cat(painter, rect, core);
 }
