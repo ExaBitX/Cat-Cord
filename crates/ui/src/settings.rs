@@ -1386,11 +1386,53 @@ impl MessagingUi {
 					},
 				);
 				design::card_divider(ui);
-				design::switch(
+				let mode_key = match self.logo_glow_mode {
+					design::LOGO_GLOW_STATIC => {
+						"settings-appearance-settings-logo-glow-mode-static"
+					}
+					design::LOGO_GLOW_SHIMMER => {
+						"settings-appearance-settings-logo-glow-mode-shimmer"
+					}
+					design::LOGO_GLOW_REACTIVE => {
+						"settings-appearance-settings-logo-glow-mode-reactive"
+					}
+					_ => "settings-appearance-settings-logo-glow-mode-smooth",
+				};
+				design::row(
 					ui,
-					"settings-appearance-settings-logo-glow-breathing",
-					Some("settings-appearance-settings-logo-glow-breathing-detail"),
-					&mut self.logo_glow_breathing,
+					"settings-appearance-settings-logo-glow-mode",
+					Some("settings-appearance-settings-logo-glow-mode-detail"),
+					|ui| {
+						design::Select::from_id_salt("logo-glow-mode")
+							.selected_text(crate::i18n::translate(mode_key))
+							.width(ui.available_width().min(180.0))
+							.show_ui(ui, |ui| {
+								for (mode, key) in [
+									(
+										design::LOGO_GLOW_SMOOTH,
+										"settings-appearance-settings-logo-glow-mode-smooth",
+									),
+									(
+										design::LOGO_GLOW_STATIC,
+										"settings-appearance-settings-logo-glow-mode-static",
+									),
+									(
+										design::LOGO_GLOW_SHIMMER,
+										"settings-appearance-settings-logo-glow-mode-shimmer",
+									),
+									(
+										design::LOGO_GLOW_REACTIVE,
+										"settings-appearance-settings-logo-glow-mode-reactive",
+									),
+								] {
+									ui.selectable_value(
+										&mut self.logo_glow_mode,
+										mode,
+										crate::i18n::translate(key),
+									);
+								}
+							});
+					},
 				);
 			},
 		);

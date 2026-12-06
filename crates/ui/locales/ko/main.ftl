@@ -3580,8 +3580,12 @@ settings-appearance-settings-accent = 강조색
 settings-appearance-settings-logo-glow = 로고 글로우
 settings-appearance-settings-logo-glow-color = 글로우 색상
 settings-appearance-settings-logo-glow-color-detail = 앱 내 로고 글로우의 사용자 지정 색상입니다. 기본적으로 강조 색상을 따릅니다.
-settings-appearance-settings-logo-glow-breathing = 호흡하는 글로우
-settings-appearance-settings-logo-glow-breathing-detail = 로그인 화면이 열려 있는 동안 글로우를 부드럽게 깜빡입니다.
+settings-appearance-settings-logo-glow-mode = 글로우 애니메이션
+settings-appearance-settings-logo-glow-mode-detail = 윤곽 글로우의 움직임 방식입니다.
+settings-appearance-settings-logo-glow-mode-smooth = 부드러운 호흡
+settings-appearance-settings-logo-glow-mode-static = 정적
+settings-appearance-settings-logo-glow-mode-shimmer = 반짝임
+settings-appearance-settings-logo-glow-mode-reactive = 반응형
 # Context: appearance_settings
 # Context: appearance_settings
 settings-appearance-settings-blur = 흐림 효과

@@ -3622,8 +3622,12 @@ settings-appearance-settings-accent = Acento
 settings-appearance-settings-logo-glow = Resplandor del logo
 settings-appearance-settings-logo-glow-color = Color del resplandor
 settings-appearance-settings-logo-glow-color-detail = Color personalizado para el resplandor del logo en la app; por defecto sigue el color de acento.
-settings-appearance-settings-logo-glow-breathing = Resplandor pulsante
-settings-appearance-settings-logo-glow-breathing-detail = Hacer pulsar suavemente el resplandor mientras la pantalla de inicio de sesión está abierta.
+settings-appearance-settings-logo-glow-mode = Animación del resplandor
+settings-appearance-settings-logo-glow-mode-detail = Cómo se mueve el resplandor del contorno.
+settings-appearance-settings-logo-glow-mode-smooth = Respiración suave
+settings-appearance-settings-logo-glow-mode-static = Estático
+settings-appearance-settings-logo-glow-mode-shimmer = Destello
+settings-appearance-settings-logo-glow-mode-reactive = Reactivo
 # Context: appearance_settings
 # Context: appearance_settings
 settings-appearance-settings-blur = Difuminar

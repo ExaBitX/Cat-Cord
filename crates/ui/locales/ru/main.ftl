@@ -3650,8 +3650,12 @@ settings-appearance-settings-accent = Акцентный цвет
 settings-appearance-settings-logo-glow = Свечение логотипа
 settings-appearance-settings-logo-glow-color = Цвет свечения
 settings-appearance-settings-logo-glow-color-detail = Пользовательский цвет свечения логотипа в приложении; по умолчанию совпадает с акцентным.
-settings-appearance-settings-logo-glow-breathing = Пульсирующее свечение
-settings-appearance-settings-logo-glow-breathing-detail = Плавно пульсировать, пока открыт экран входа.
+settings-appearance-settings-logo-glow-mode = Анимация свечения
+settings-appearance-settings-logo-glow-mode-detail = Как движется свечение контура.
+settings-appearance-settings-logo-glow-mode-smooth = Плавное дыхание
+settings-appearance-settings-logo-glow-mode-static = Статичное
+settings-appearance-settings-logo-glow-mode-shimmer = Мерцание
+settings-appearance-settings-logo-glow-mode-reactive = Реактивное
 # Context: appearance_settings
 # Context: appearance_settings
 settings-appearance-settings-blur = Размытие

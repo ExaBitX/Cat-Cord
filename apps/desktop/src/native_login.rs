@@ -1189,15 +1189,7 @@ impl Desktop {
 				ui.painter()
 					.rect_filled(mark.expand(4.0), 10, egui::Color32::WHITE);
 				ui.painter().rect_filled(mark, 8, p.raised);
-				let breathing = ui::design::logo_glow_breathing();
-				if breathing {
-					ui.ctx().request_repaint();
-				}
-				let pulse: f32 = if breathing {
-					((ui.ctx().input(|input| input.time) * 1.8).sin() * 0.5 + 0.5) as f32
-				} else {
-					0.5
-				};
+				let pulse = ui::design::logo_glow_pulse(ui.ctx(), false);
 				let color =
 					ui::design::logo_glow_color().unwrap_or(ui::design::DEFAULT_LOGO_GLOW_COLOR);
 				let glyph = mark.shrink(0.85);

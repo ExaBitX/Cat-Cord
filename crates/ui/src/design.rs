@@ -159,8 +159,13 @@ impl Variant {
 static VARIANT: AtomicU8 = AtomicU8::new(0);
 static PRIMARY_COLOR: AtomicU32 = AtomicU32::new(0);
 static LOGO_GLOW_COLOR: AtomicU32 = AtomicU32::new(0);
-static LOGO_GLOW_BREATHING: AtomicBool = AtomicBool::new(true);
+static LOGO_GLOW_MODE: AtomicU8 = AtomicU8::new(LOGO_GLOW_SMOOTH);
 static MINIMIZE_AVAILABLE: AtomicBool = AtomicBool::new(true);
+
+pub const LOGO_GLOW_SMOOTH: u8 = 0;
+pub const LOGO_GLOW_STATIC: u8 = 1;
+pub const LOGO_GLOW_SHIMMER: u8 = 2;
+pub const LOGO_GLOW_REACTIVE: u8 = 3;
 
 /// Whether the window manager can minimize; the title bar drops its Minimize button otherwise.
 pub fn set_minimize_available(available: bool) {
@@ -189,12 +194,38 @@ pub fn set_logo_glow_color(color: Option<[u8; 3]>) {
 		Ordering::Relaxed,
 	);
 }
-pub fn logo_glow_breathing() -> bool {
-	LOGO_GLOW_BREATHING.load(Ordering::Relaxed)
+pub fn logo_glow_mode() -> u8 {
+	LOGO_GLOW_MODE.load(Ordering::Relaxed)
 }
-pub fn set_logo_glow_breathing(enabled: bool) {
-	LOGO_GLOW_BREATHING.store(enabled, Ordering::Relaxed);
+pub fn set_logo_glow_mode(mode: u8) {
+	LOGO_GLOW_MODE.store(mode, Ordering::Relaxed);
 }
+
+/// Glow strength for this frame. `active` drives reactive mode (hover/focus).
+pub fn logo_glow_pulse(ctx: &egui::Context, active: bool) -> f32 {
+	let wave = |speed: f32| ((ctx.input(|input| input.time) * speed).sin() * 0.5 + 0.5) as f32;
+	match logo_glow_mode() {
+		LOGO_GLOW_STATIC => 0.5,
+		LOGO_GLOW_SMOOTH => {
+			ctx.request_repaint();
+			0.35 + 0.65 * wave(1.05)
+		}
+		LOGO_GLOW_SHIMMER => {
+			ctx.request_repaint();
+			0.62 + 0.25 * wave(9.0)
+		}
+		LOGO_GLOW_REACTIVE => {
+			let rise =
+				ctx.animate_bool_with_time(egui::Id::new("catcord-glow-reactive"), active, 0.3);
+			if rise < 0.999 {
+				ctx.request_repaint();
+			}
+			0.35 + 0.65 * rise
+		}
+		_ => 0.5,
+	}
+}
+
 /// Shared swatch and direct #RRGGBB input for app, profile and folder colors.
 pub fn color_edit(ui: &mut egui::Ui, color: &mut [u8; 3]) -> egui::Response {
 	let swatch = ui.color_edit_button_srgb(color);

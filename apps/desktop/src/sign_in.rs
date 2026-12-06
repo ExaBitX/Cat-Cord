@@ -1255,17 +1255,9 @@ fn settings_button(ui: &mut egui::Ui, hint: &str, update: bool) -> egui::Respons
 /// The Cat-Cord mark on a solid accent tile, with a configurable breathing glow.
 fn app_mark(ui: &mut egui::Ui, size: f32) {
 	let p = ui::design::palette(ui);
-	let (mark, _) = ui.allocate_exact_size(egui::Vec2::splat(size), egui::Sense::hover());
-	let breathing = ui::design::logo_glow_breathing();
-	if breathing {
-		// Keep repainting so the glow breathes while the sign-in screen is visible.
-		ui.ctx().request_repaint();
-	}
-	let pulse: f32 = if breathing {
-		((ui.ctx().input(|input| input.time) * 1.8).sin() * 0.5 + 0.5) as f32
-	} else {
-		0.5
-	};
+	let (mark, mark_response) =
+		ui.allocate_exact_size(egui::Vec2::splat(size), egui::Sense::hover());
+	let pulse = ui::design::logo_glow_pulse(ui.ctx(), mark_response.hovered());
 	let [r, g, b] = ui::design::logo_glow_color().unwrap_or(ui::design::DEFAULT_LOGO_GLOW_COLOR);
 	let glyph = mark.shrink(size * 0.025);
 	ui.painter()
@@ -1276,9 +1268,6 @@ fn app_mark(ui: &mut egui::Ui, size: f32) {
 		egui::Stroke::new(1.0, p.border),
 		egui::StrokeKind::Inside,
 	);
-	ui::icons::paint_cat_glow(ui.painter(), glyph,
-		[r, g, b],
-		pulse,
-	);
+	ui::icons::paint_cat_glow(ui.painter(), glyph, [r, g, b], pulse);
 	ui::icons::paint_cat(ui.painter(), glyph, p.accent_text);
 }

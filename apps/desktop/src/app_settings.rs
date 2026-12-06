@@ -70,7 +70,7 @@ impl Settings {
 			steady_refresh_prompted: ui.steady_refresh_prompted,
 			primary_color: ui.primary_color,
 			logo_glow_color: ui.logo_glow_color,
-			logo_glow_breathing: ui.logo_glow_breathing,
+			logo_glow_mode: ui.logo_glow_mode,
 			transparency_blur: ui.transparency_blur,
 			transparency: ui.transparency,
 			blur: ui.blur,
@@ -137,7 +137,7 @@ impl Settings {
 		ui.steady_refresh_prompted = !self.loaded || value.steady_refresh_prompted;
 		ui.primary_color = value.primary_color;
 		ui.logo_glow_color = value.logo_glow_color;
-		ui.logo_glow_breathing = value.logo_glow_breathing;
+		ui.logo_glow_mode = value.logo_glow_mode;
 		ui.transparency_blur = value.transparency_blur;
 		ui.transparency = value.transparency;
 		ui.blur = value.blur;

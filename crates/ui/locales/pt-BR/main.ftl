@@ -3622,8 +3622,12 @@ settings-appearance-settings-accent = Sotaque
 settings-appearance-settings-logo-glow = Brilho do logotipo
 settings-appearance-settings-logo-glow-color = Cor do brilho
 settings-appearance-settings-logo-glow-color-detail = Cor personalizada para o brilho do logotipo no aplicativo; por padrão, segue a cor de destaque.
-settings-appearance-settings-logo-glow-breathing = Brilho pulsante
-settings-appearance-settings-logo-glow-breathing-detail = Pulsar suavemente o brilho enquanto a tela de entrada estiver aberta.
+settings-appearance-settings-logo-glow-mode = Animação do brilho
+settings-appearance-settings-logo-glow-mode-detail = Como o brilho do contorno se move.
+settings-appearance-settings-logo-glow-mode-smooth = Respiração suave
+settings-appearance-settings-logo-glow-mode-static = Estático
+settings-appearance-settings-logo-glow-mode-shimmer = Cintilação
+settings-appearance-settings-logo-glow-mode-reactive = Reativo
 # Context: appearance_settings
 # Context: appearance_settings
 settings-appearance-settings-blur = Borrão

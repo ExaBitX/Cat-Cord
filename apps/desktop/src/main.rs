@@ -6181,10 +6181,10 @@ impl Desktop {
 			ctx.request_repaint();
 		}
 		if self.messaging.logo_glow_color != ui::design::logo_glow_color()
-			|| self.messaging.logo_glow_breathing != ui::design::logo_glow_breathing()
+			|| self.messaging.logo_glow_mode != ui::design::logo_glow_mode()
 		{
 			ui::design::set_logo_glow_color(self.messaging.logo_glow_color);
-			ui::design::set_logo_glow_breathing(self.messaging.logo_glow_breathing);
+			ui::design::set_logo_glow_mode(self.messaging.logo_glow_mode);
 			ctx.request_repaint();
 		}
 		let effects = (
@@ -7340,17 +7340,9 @@ impl eframe::App for Desktop {
 					}
 					ui.horizontal_centered(|ui| {
 						ui.add_space(self.traffic_light_inset());
-						let (rect, _) =
+						let (rect, mark_response) =
 							ui.allocate_exact_size(egui::vec2(32.0, 32.0), egui::Sense::hover());
-						let breathing = ui::design::logo_glow_breathing();
-						if breathing {
-							ui.ctx().request_repaint();
-						}
-						let pulse: f32 = if breathing {
-							((ui.ctx().input(|input| input.time) * 1.8).sin() * 0.5 + 0.5) as f32
-						} else {
-							0.5
-						};
+						let pulse = ui::design::logo_glow_pulse(ui.ctx(), mark_response.hovered());
 						let [r, g, b] = ui::design::logo_glow_color()
 							.unwrap_or(ui::design::DEFAULT_LOGO_GLOW_COLOR);
 						ui.painter().rect_filled(rect, 8, p.raised);
@@ -7361,13 +7353,8 @@ impl eframe::App for Desktop {
 							egui::StrokeKind::Inside,
 						);
 						let glyph = rect.shrink(0.8);
-						ui::icons::paint_cat_glow(ui.painter(), glyph,
-							[r, g, b],
-							pulse,
-						);
-						ui::icons::paint_cat(ui.painter(), glyph,
-							p.accent_text,
-						);
+						ui::icons::paint_cat_glow(ui.painter(), glyph, [r, g, b], pulse);
+						ui::icons::paint_cat(ui.painter(), glyph, p.accent_text);
 						ui.add_space(4.0);
 						ui.vertical(|ui| {
 							ui.spacing_mut().item_spacing.y = 1.0;

@@ -3517,8 +3517,12 @@ settings-appearance-settings-accent = アクセント
 settings-appearance-settings-logo-glow = ロゴの発光
 settings-appearance-settings-logo-glow-color = 発光色
 settings-appearance-settings-logo-glow-color-detail = アプリ内ロゴの発光色。既定ではアクセント色に従います。
-settings-appearance-settings-logo-glow-breathing = 呼吸する発光
-settings-appearance-settings-logo-glow-breathing-detail = サインイン画面を開いている間、発光をゆっくり脈動させます。
+settings-appearance-settings-logo-glow-mode = 発光アニメーション
+settings-appearance-settings-logo-glow-mode-detail = 輪郭の発光の動き方。
+settings-appearance-settings-logo-glow-mode-smooth = なめらかな呼吸
+settings-appearance-settings-logo-glow-mode-static = 静止
+settings-appearance-settings-logo-glow-mode-shimmer = きらめき
+settings-appearance-settings-logo-glow-mode-reactive = 反応
 # Context: appearance_settings
 # Context: appearance_settings
 settings-appearance-settings-blur = ぼかし

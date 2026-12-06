@@ -3514,8 +3514,12 @@ settings-appearance-settings-accent = Kolor akcentu
 settings-appearance-settings-logo-glow = Poświata logo
 settings-appearance-settings-logo-glow-color = Kolor poświaty
 settings-appearance-settings-logo-glow-color-detail = Niestandardowy kolor poświaty logo w aplikacji; domyślnie podąża za kolorem akcentu.
-settings-appearance-settings-logo-glow-breathing = Oddychająca poświata
-settings-appearance-settings-logo-glow-breathing-detail = Delikatnie pulsuj poświatą, gdy otwarta jest strona logowania.
+settings-appearance-settings-logo-glow-mode = Animacja poświaty
+settings-appearance-settings-logo-glow-mode-detail = Jak porusza się poświata konturu.
+settings-appearance-settings-logo-glow-mode-smooth = Płynne oddychanie
+settings-appearance-settings-logo-glow-mode-static = Statyczna
+settings-appearance-settings-logo-glow-mode-shimmer = Migotanie
+settings-appearance-settings-logo-glow-mode-reactive = Reaktywna
 # Context: appearance_settings
 # Context: appearance_settings
 settings-appearance-settings-blur = Rozmycie

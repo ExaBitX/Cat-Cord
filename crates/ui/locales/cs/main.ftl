@@ -3634,8 +3634,12 @@ settings-appearance-settings-accent = Přízvuk
 settings-appearance-settings-logo-glow = Světelný efekt loga
 settings-appearance-settings-logo-glow-color = Barva svitu
 settings-appearance-settings-logo-glow-color-detail = Vlastní barva svitu loga v aplikaci; výchozí používá zvýrazňovací barvu.
-settings-appearance-settings-logo-glow-breathing = Dýchající svit
-settings-appearance-settings-logo-glow-breathing-detail = Jemně pulsovat svitem, když je otevřena přihlašovací obrazovka.
+settings-appearance-settings-logo-glow-mode = Animace svitu
+settings-appearance-settings-logo-glow-mode-detail = Jak se pohybuje svit obrysu.
+settings-appearance-settings-logo-glow-mode-smooth = Plynulé dýchání
+settings-appearance-settings-logo-glow-mode-static = Statické
+settings-appearance-settings-logo-glow-mode-shimmer = Třpyt
+settings-appearance-settings-logo-glow-mode-reactive = Reaktivní
 # Context: appearance_settings
 # Context: appearance_settings
 settings-appearance-settings-blur = Rozmazat

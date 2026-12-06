@@ -3644,8 +3644,12 @@ settings-appearance-settings-accent = 強調色
 settings-appearance-settings-logo-glow = 標誌輝光
 settings-appearance-settings-logo-glow-color = 輝光顏色
 settings-appearance-settings-logo-glow-color-detail = 應用程式內標誌輝光的自訂顏色；預設跟隨強調色。
-settings-appearance-settings-logo-glow-breathing = 呼吸輝光
-settings-appearance-settings-logo-glow-breathing-detail = 登入畫面開啟時讓輝光輕柔脈動。
+settings-appearance-settings-logo-glow-mode = 輝光動畫
+settings-appearance-settings-logo-glow-mode-detail = 輪廓輝光的運動方式。
+settings-appearance-settings-logo-glow-mode-smooth = 平滑呼吸
+settings-appearance-settings-logo-glow-mode-static = 靜態
+settings-appearance-settings-logo-glow-mode-shimmer = 微光閃爍
+settings-appearance-settings-logo-glow-mode-reactive = 響應式
 # Context: appearance_settings
 # Context: appearance_settings
 settings-appearance-settings-blur = 模糊

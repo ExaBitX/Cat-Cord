@@ -3622,8 +3622,12 @@ settings-appearance-settings-accent = Accento
 settings-appearance-settings-logo-glow = Bagliore del logo
 settings-appearance-settings-logo-glow-color = Colore del bagliore
 settings-appearance-settings-logo-glow-color-detail = Colore personalizzato per il bagliore del logo nell’app; per impostazione predefinita segue il colore d’accento.
-settings-appearance-settings-logo-glow-breathing = Bagliore pulsante
-settings-appearance-settings-logo-glow-breathing-detail = Far pulsare dolcemente il bagliore quando la schermata di accesso è aperta.
+settings-appearance-settings-logo-glow-mode = Animazione del bagliore
+settings-appearance-settings-logo-glow-mode-detail = Come si muove il bagliore del contorno.
+settings-appearance-settings-logo-glow-mode-smooth = Respirazione morbida
+settings-appearance-settings-logo-glow-mode-static = Statico
+settings-appearance-settings-logo-glow-mode-shimmer = Scintillio
+settings-appearance-settings-logo-glow-mode-reactive = Reattivo
 # Context: appearance_settings
 # Context: appearance_settings
 settings-appearance-settings-blur = Sfocatura

@@ -122,8 +122,8 @@ pub struct AppPreferences {
 	pub primary_color: Option<[u8; 3]>,
 	/// Custom colour for the in-app logo glow; `None` follows the accent colour.
 	pub logo_glow_color: Option<[u8; 3]>,
-	/// Whether the in-app logo glow pulses; static when off.
-	pub logo_glow_breathing: bool,
+	/// In-app logo glow animation: 0 smooth, 1 static, 2 shimmer, 3 reactive.
+	pub logo_glow_mode: u8,
 	pub transparency_blur: bool,
 	pub transparency: u8,
 	pub blur: u8,
@@ -207,7 +207,7 @@ impl Default for AppPreferences {
 			custom_title_bar: true,
 			primary_color: None,
 			logo_glow_color: None,
-			logo_glow_breathing: true,
+			logo_glow_mode: 0,
 			transparency_blur: false,
 			transparency: 15,
 			blur: 50,

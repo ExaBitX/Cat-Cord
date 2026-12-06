@@ -3681,8 +3681,12 @@ settings-appearance-settings-accent = Giọng
 settings-appearance-settings-logo-glow = Hiệu ứng phát sáng logo
 settings-appearance-settings-logo-glow-color = Màu phát sáng
 settings-appearance-settings-logo-glow-color-detail = Màu tùy chỉnh cho hiệu ứng phát sáng của logo trong ứng dụng; mặc định theo màu nhấn.
-settings-appearance-settings-logo-glow-breathing = Phát sáng nhịp nhàng
-settings-appearance-settings-logo-glow-breathing-detail = Nhịp nhàng nhẹ nhàng khi màn hình đăng nhập đang mở.
+settings-appearance-settings-logo-glow-mode = Hiệu ứng phát sáng
+settings-appearance-settings-logo-glow-mode-detail = Cách hiệu ứng phát sáng đường viền chuyển động.
+settings-appearance-settings-logo-glow-mode-smooth = Hơi thở nhịp nhàng
+settings-appearance-settings-logo-glow-mode-static = Tĩnh
+settings-appearance-settings-logo-glow-mode-shimmer = Lấp lánh
+settings-appearance-settings-logo-glow-mode-reactive = Phản ứng
 # Context: appearance_settings
 # Context: appearance_settings
 settings-appearance-settings-blur = Làm mờ

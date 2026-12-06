@@ -3622,8 +3622,12 @@ settings-appearance-settings-accent = Accent
 settings-appearance-settings-logo-glow = Lueur du logo
 settings-appearance-settings-logo-glow-color = Couleur de la lueur
 settings-appearance-settings-logo-glow-color-detail = Couleur personnalisée pour la lueur du logo dans l’application ; par défaut, elle suit la couleur d’accentuation.
-settings-appearance-settings-logo-glow-breathing = Lueur pulsante
-settings-appearance-settings-logo-glow-breathing-detail = Faire pulser doucement la lueur lorsque l’écran de connexion est ouvert.
+settings-appearance-settings-logo-glow-mode = Animation de la lueur
+settings-appearance-settings-logo-glow-mode-detail = Comment la lueur du contour évolue.
+settings-appearance-settings-logo-glow-mode-smooth = Respiration douce
+settings-appearance-settings-logo-glow-mode-static = Statique
+settings-appearance-settings-logo-glow-mode-shimmer = Scintillement
+settings-appearance-settings-logo-glow-mode-reactive = Réactif
 # Context: appearance_settings
 # Context: appearance_settings
 settings-appearance-settings-blur = Se brouiller

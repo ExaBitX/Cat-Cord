@@ -3623,8 +3623,12 @@ settings-appearance-settings-accent = Aksan
 settings-appearance-settings-logo-glow = Logo parlaması
 settings-appearance-settings-logo-glow-color = Parlama rengi
 settings-appearance-settings-logo-glow-color-detail = Uygulamadaki logo parlaması için özel renk; varsayılan olarak vurgu rengini izler.
-settings-appearance-settings-logo-glow-breathing = Nefes alan parlama
-settings-appearance-settings-logo-glow-breathing-detail = Giriş ekranı açıkken parlamayı yumuşakça nabız gibi atmasını sağlar.
+settings-appearance-settings-logo-glow-mode = Parlama animasyonu
+settings-appearance-settings-logo-glow-mode-detail = Parlamanın ana hat boyunca nasıl hareket ettiği.
+settings-appearance-settings-logo-glow-mode-smooth = Yumuşak nefes
+settings-appearance-settings-logo-glow-mode-static = Sabit
+settings-appearance-settings-logo-glow-mode-shimmer = Parıltı
+settings-appearance-settings-logo-glow-mode-reactive = Tepkisel
 # Context: appearance_settings
 # Context: appearance_settings
 settings-appearance-settings-blur = Bulanıklık

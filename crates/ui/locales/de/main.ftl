@@ -3622,8 +3622,12 @@ settings-appearance-settings-accent = Akzent
 settings-appearance-settings-logo-glow = Logo-Glow
 settings-appearance-settings-logo-glow-color = Glühfarbe
 settings-appearance-settings-logo-glow-color-detail = Eigene Farbe für den Logo-Glow in der App; standardmäßig folgt er der Akzentfarbe.
-settings-appearance-settings-logo-glow-breathing = Atmender Glow
-settings-appearance-settings-logo-glow-breathing-detail = Den Glow sanft pulsieren lassen, solange die Anmeldeansicht offen ist.
+settings-appearance-settings-logo-glow-mode = Glüh-Animation
+settings-appearance-settings-logo-glow-mode-detail = Wie der Glühumriss sich bewegt.
+settings-appearance-settings-logo-glow-mode-smooth = Sanftes Atmen
+settings-appearance-settings-logo-glow-mode-static = Statisch
+settings-appearance-settings-logo-glow-mode-shimmer = Schimmern
+settings-appearance-settings-logo-glow-mode-reactive = Reaktiv
 # Context: appearance_settings
 # Context: appearance_settings
 settings-appearance-settings-blur = Verwischen

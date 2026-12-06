@@ -3683,8 +3683,12 @@ settings-appearance-settings-accent = Accent
 settings-appearance-settings-logo-glow = Logo glow
 settings-appearance-settings-logo-glow-color = Glow color
 settings-appearance-settings-logo-glow-color-detail = Custom color for the in-app logo glow; follows the accent by default.
-settings-appearance-settings-logo-glow-breathing = Breathing glow
-settings-appearance-settings-logo-glow-breathing-detail = Pulse the glow gently while the sign-in screen is open.
+settings-appearance-settings-logo-glow-mode = Glow animation
+settings-appearance-settings-logo-glow-mode-detail = How the outline glow moves.
+settings-appearance-settings-logo-glow-mode-smooth = Smooth breath
+settings-appearance-settings-logo-glow-mode-static = Static
+settings-appearance-settings-logo-glow-mode-shimmer = Shimmer
+settings-appearance-settings-logo-glow-mode-reactive = Reactive
 # Context: appearance_settings
 # Context: appearance_settings
 settings-appearance-settings-blur = Blur

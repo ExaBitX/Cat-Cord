@@ -332,22 +332,11 @@ impl MessagingUi {
 				let (rect, response) =
 					ui.allocate_exact_size(egui::Vec2::splat(RAIL_TILE), egui::Sense::click());
 				let hovered = response.hovered() || response.has_focus();
-				let breathing = design::logo_glow_breathing();
-				if breathing {
-					ui.ctx().request_repaint();
-				}
-				let pulse: f32 = if breathing {
-					((ui.ctx().input(|input| input.time) * 1.8).sin() * 0.5 + 0.5) as f32
-				} else {
-					0.5
-				};
+				let pulse = design::logo_glow_pulse(ui.ctx(), hovered);
 				let [r, g, b] =
 					design::logo_glow_color().unwrap_or(design::DEFAULT_LOGO_GLOW_COLOR);
 				let glyph = rect.shrink(1.0);
-				crate::icons::paint_cat_glow(ui.painter(), glyph,
-					[r, g, b],
-					pulse,
-				);
+				crate::icons::paint_cat_glow(ui.painter(), glyph, [r, g, b], pulse);
 				crate::icons::paint_cat(
 					ui.painter(),
 					glyph,
