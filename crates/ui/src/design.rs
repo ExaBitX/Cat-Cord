@@ -203,7 +203,8 @@ pub fn set_logo_glow_mode(mode: u8) {
 
 /// Glow strength for this frame. `active` drives reactive mode (hover/focus).
 pub fn logo_glow_pulse(ctx: &egui::Context, active: bool) -> f32 {
-	let wave = |speed: f32| ((ctx.input(|input| input.time) * speed).sin() * 0.5 + 0.5) as f32;
+	let wave =
+		|speed: f32| ((ctx.input(|input| input.time) * f64::from(speed)).sin() * 0.5 + 0.5) as f32;
 	match logo_glow_mode() {
 		LOGO_GLOW_STATIC => 0.5,
 		LOGO_GLOW_SMOOTH => {
@@ -215,8 +216,12 @@ pub fn logo_glow_pulse(ctx: &egui::Context, active: bool) -> f32 {
 			0.62 + 0.25 * wave(9.0)
 		}
 		LOGO_GLOW_REACTIVE => {
-			let rise =
-				ctx.animate_bool_with_time(egui::Id::new("catcord-glow-reactive"), active, 0.3);
+			let rise = ctx.animate_bool_with_time_and_easing(
+				egui::Id::new("catcord-glow-reactive"),
+				active,
+				0.3,
+				egui::emath::easing::cubic_out,
+			);
 			if rise < 0.999 {
 				ctx.request_repaint();
 			}
