@@ -410,25 +410,37 @@ fn cat_image() -> &'static ColorImage {
 	})
 }
 
-fn cat_texture(ctx: &egui::Context) -> TextureHandle {
+#[derive(Clone, Default)]
+struct CatLayers {
+	cells: Vec<(u32, TextureHandle)>,
+}
+
+fn cat_texture(ctx: &egui::Context, physical: f32) -> TextureHandle {
+	let edge = crate::resample::fitted_edge(256, physical).unwrap_or(256);
 	let id = egui::Id::unique("catcord-mark");
-	if let Some(texture) = ctx.data(|data| data.get_temp::<TextureHandle>(id)) {
-		return texture;
+	if let Some(layers) = ctx.data(|data| data.get_temp::<CatLayers>(id))
+		&& let Some((_, texture)) = layers.cells.iter().find(|(stored, _)| *stored == edge)
+	{
+		return texture.clone();
 	}
-	let texture = ctx.load_texture(
-		"Cat-Cord mark",
-		cat_image().clone(),
-		egui::TextureOptions::LINEAR,
-	);
-	ctx.data_mut(|data| data.insert_temp(id, texture.clone()));
+	let image = crate::resample::downscale(cat_image(), edge);
+	let texture = ctx.load_texture("Cat-Cord mark", image, egui::TextureOptions::LINEAR);
+	ctx.data_mut(|data| {
+		let mut layers = data.get_temp::<CatLayers>(id).unwrap_or_default();
+		if !layers.cells.iter().any(|(stored, _)| *stored == edge) {
+			layers.cells.push((edge, texture.clone()));
+		}
+		data.insert_temp(id, layers);
+	});
 	texture
 }
 
-/// Paint the high-resolution Cat-Cord mark directly, bypassing the 56px icon atlas cell.
+/// Paint the Cat-Cord mark from a texture pre-baked for its on-screen size, so egui-wgpu never
+/// minifies the master and aliases the outline.
 pub fn paint_cat(painter: &egui::Painter, rect: Rect, color: Color32) {
-	let texture = cat_texture(painter.ctx());
 	let size = rect.width().min(rect.height());
 	let rect = Rect::from_center_size(rect.center(), Vec2::splat(size));
+	let texture = cat_texture(painter.ctx(), size * painter.pixels_per_point());
 	painter.image(
 		texture.id(),
 		rect,
