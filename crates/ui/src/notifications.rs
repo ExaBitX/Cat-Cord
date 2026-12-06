@@ -348,8 +348,10 @@ impl MessagingUi {
 					[r, g, b],
 					pulse,
 				);
-				crate::icons::paint_cat(ui.painter(), glyph,
-					egui::Color32::from_rgb(r, g, b),
+				crate::icons::paint_cat(
+					ui.painter(),
+					glyph,
+					egui::Color32::from_rgb(r, g, b).lerp_to_gamma(egui::Color32::WHITE, 0.55),
 				);
 				rail_indicator(ui, response.id, rect, home, hovered, false);
 				let (friends, messages) = if crate::interface_tweaks::on(
