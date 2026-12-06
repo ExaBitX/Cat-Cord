@@ -332,16 +332,8 @@ impl MessagingUi {
 				let (rect, response) =
 					ui.allocate_exact_size(egui::Vec2::splat(RAIL_TILE), egui::Sense::click());
 				let hovered = response.hovered() || response.has_focus();
-				let pulse = design::logo_glow_pulse(ui.ctx(), hovered);
-				let [r, g, b] =
-					design::logo_glow_color().unwrap_or(design::DEFAULT_LOGO_GLOW_COLOR);
 				let glyph = rect.shrink(1.0);
-				crate::icons::paint_cat_glow(ui.painter(), glyph, [r, g, b], pulse);
-				crate::icons::paint_cat(
-					ui.painter(),
-					glyph,
-					egui::Color32::from_rgb(r, g, b).lerp_to_gamma(egui::Color32::WHITE, 0.55),
-				);
+				crate::icons::paint_cat_glow(ui.painter(), glyph, design::logo_glow(), hovered);
 				rail_indicator(ui, response.id, rect, home, hovered, false);
 				let (friends, messages) = if crate::interface_tweaks::on(
 					ui.ctx(),

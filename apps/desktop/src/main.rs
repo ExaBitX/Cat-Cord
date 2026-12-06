@@ -569,25 +569,8 @@ fn main() -> eframe::Result {
 	#[cfg(feature = "demo")]
 	let transparency_available =
 		transparency_available || demo && std::env::args().any(|arg| arg == "--demo-transparency");
-	#[cfg(target_os = "windows")]
-	let primary_icon = include_bytes!("../../../packaging/windows/serein.png").as_slice();
-	#[cfg(target_os = "linux")]
-	let primary_icon =
-		include_bytes!("../../../packaging/linux/hicolor/256x256/apps/serein.png").as_slice();
 	#[cfg(any(target_os = "windows", target_os = "linux"))]
-	let alternate_icon = include_bytes!("../../../assets/brand/catcord-halo-256.png").as_slice();
-	// Each launch picks one of the two cat marks, like the random pick on Discord.
-	#[cfg(any(target_os = "windows", target_os = "linux"))]
-	let icon = if std::time::SystemTime::now()
-		.duration_since(std::time::UNIX_EPOCH)
-		.map_or(0, |elapsed| elapsed.as_nanos())
-		% 2
-		== 0
-	{
-		primary_icon
-	} else {
-		alternate_icon
-	};
+	let icon = include_bytes!("../../../assets/brand/catcord-halo-256.png").as_slice();
 	let options = eframe::NativeOptions {
 		viewport: {
 			let builder = egui::ViewportBuilder::default()
@@ -6181,10 +6164,18 @@ impl Desktop {
 			ctx.request_repaint();
 		}
 		if self.messaging.logo_glow_color != ui::design::logo_glow_color()
+			|| self.messaging.logo_glow_core_color != ui::design::logo_glow_core_color()
 			|| self.messaging.logo_glow_mode != ui::design::logo_glow_mode()
+			|| self.messaging.logo_glow_speed != ui::design::logo_glow_speed()
+			|| self.messaging.logo_glow_intensity != ui::design::logo_glow_intensity()
+			|| self.messaging.logo_glow_radius != ui::design::logo_glow_radius()
 		{
 			ui::design::set_logo_glow_color(self.messaging.logo_glow_color);
+			ui::design::set_logo_glow_core_color(self.messaging.logo_glow_core_color);
 			ui::design::set_logo_glow_mode(self.messaging.logo_glow_mode);
+			ui::design::set_logo_glow_speed(self.messaging.logo_glow_speed);
+			ui::design::set_logo_glow_intensity(self.messaging.logo_glow_intensity);
+			ui::design::set_logo_glow_radius(self.messaging.logo_glow_radius);
 			ctx.request_repaint();
 		}
 		let effects = (
@@ -7342,9 +7333,6 @@ impl eframe::App for Desktop {
 						ui.add_space(self.traffic_light_inset());
 						let (rect, mark_response) =
 							ui.allocate_exact_size(egui::vec2(32.0, 32.0), egui::Sense::hover());
-						let pulse = ui::design::logo_glow_pulse(ui.ctx(), mark_response.hovered());
-						let [r, g, b] = ui::design::logo_glow_color()
-							.unwrap_or(ui::design::DEFAULT_LOGO_GLOW_COLOR);
 						ui.painter().rect_filled(rect, 8, p.raised);
 						ui.painter().rect_stroke(
 							rect,
@@ -7353,8 +7341,12 @@ impl eframe::App for Desktop {
 							egui::StrokeKind::Inside,
 						);
 						let glyph = rect.shrink(0.8);
-						ui::icons::paint_cat_glow(ui.painter(), glyph, [r, g, b], pulse);
-						ui::icons::paint_cat(ui.painter(), glyph, p.accent_text);
+						ui::icons::paint_cat_glow(
+							ui.painter(),
+							glyph,
+							ui::design::logo_glow(),
+							mark_response.hovered(),
+						);
 						ui.add_space(4.0);
 						ui.vertical(|ui| {
 							ui.spacing_mut().item_spacing.y = 1.0;

@@ -327,11 +327,13 @@ impl MessagingUi {
 				let (badge, badge_response) =
 					ui.allocate_exact_size(egui::Vec2::splat(44.0), egui::Sense::hover());
 				ui.painter().rect_filled(badge, 12, colors.raised);
-				let pulse = design::logo_glow_pulse(ui.ctx(), badge_response.hovered());
-				let color = design::logo_glow_color().unwrap_or(design::DEFAULT_LOGO_GLOW_COLOR);
 				let glyph = badge.shrink(1.1);
-				crate::icons::paint_cat_glow(ui.painter(), glyph, color, pulse);
-				crate::icons::paint_cat(ui.painter(), glyph, colors.accent);
+				crate::icons::paint_cat_glow(
+					ui.painter(),
+					glyph,
+					design::logo_glow(),
+					badge_response.hovered(),
+				);
 				ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
 					if self.updates.ready {
 						ui.add_enabled_ui(!self.updates.busy, |ui| {

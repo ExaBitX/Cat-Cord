@@ -1189,12 +1189,8 @@ impl Desktop {
 				ui.painter()
 					.rect_filled(mark.expand(4.0), 10, egui::Color32::WHITE);
 				ui.painter().rect_filled(mark, 8, p.raised);
-				let pulse = ui::design::logo_glow_pulse(ui.ctx(), false);
-				let color =
-					ui::design::logo_glow_color().unwrap_or(ui::design::DEFAULT_LOGO_GLOW_COLOR);
 				let glyph = mark.shrink(0.85);
-				ui::icons::paint_cat_glow(ui.painter(), glyph, color, pulse);
-				ui::icons::paint_cat(ui.painter(), glyph, p.accent_text);
+				ui::icons::paint_cat_glow(ui.painter(), glyph, ui::design::logo_glow(), false);
 			}
 			// As on Discord's page: the code fades behind whoever scanned it, and a ring turns
 			// around them until the phone has answered.

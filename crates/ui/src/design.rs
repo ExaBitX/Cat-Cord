@@ -159,13 +159,95 @@ impl Variant {
 static VARIANT: AtomicU8 = AtomicU8::new(0);
 static PRIMARY_COLOR: AtomicU32 = AtomicU32::new(0);
 static LOGO_GLOW_COLOR: AtomicU32 = AtomicU32::new(0);
-static LOGO_GLOW_MODE: AtomicU8 = AtomicU8::new(LOGO_GLOW_SMOOTH);
+static LOGO_GLOW_CORE: AtomicU32 = AtomicU32::new(0);
+static LOGO_GLOW_MODE: AtomicU8 = AtomicU8::new(LOGO_GLOW_BREATH);
+static LOGO_GLOW_SPEED: AtomicU8 = AtomicU8::new(100);
+static LOGO_GLOW_INTENSITY: AtomicU8 = AtomicU8::new(100);
+static LOGO_GLOW_RADIUS: AtomicU8 = AtomicU8::new(5);
 static MINIMIZE_AVAILABLE: AtomicBool = AtomicBool::new(true);
 
-pub const LOGO_GLOW_SMOOTH: u8 = 0;
+pub const LOGO_GLOW_BREATH: u8 = 0;
 pub const LOGO_GLOW_STATIC: u8 = 1;
 pub const LOGO_GLOW_SHIMMER: u8 = 2;
 pub const LOGO_GLOW_REACTIVE: u8 = 3;
+pub const LOGO_GLOW_HEARTBEAT: u8 = 4;
+pub const LOGO_GLOW_RIPPLE: u8 = 5;
+pub const LOGO_GLOW_PRESET_CUSTOM: u8 = 255;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct LogoGlow {
+	pub mode: u8,
+	pub speed: u8,
+	pub intensity: u8,
+	pub radius: u8,
+	pub core: Option<[u8; 3]>,
+	pub halo: [u8; 3],
+}
+
+pub struct GlowPreset {
+	pub name_key: &'static str,
+	pub mode: u8,
+	pub speed: u8,
+	pub intensity: u8,
+	pub radius: u8,
+	pub core: Option<[u8; 3]>,
+	pub halo: Option<[u8; 3]>,
+}
+
+pub const GLOW_PRESETS: [GlowPreset; 5] = [
+	GlowPreset {
+		name_key: "settings-appearance-settings-logo-glow-preset-default",
+		mode: LOGO_GLOW_BREATH,
+		speed: 100,
+		intensity: 100,
+		radius: 5,
+		core: None,
+		halo: None,
+	},
+	GlowPreset {
+		name_key: "settings-appearance-settings-logo-glow-preset-neon",
+		mode: LOGO_GLOW_SHIMMER,
+		speed: 100,
+		intensity: 130,
+		radius: 5,
+		core: Some([255, 255, 255]),
+		halo: Some([120, 220, 255]),
+	},
+	GlowPreset {
+		name_key: "settings-appearance-settings-logo-glow-preset-pulse",
+		mode: LOGO_GLOW_BREATH,
+		speed: 160,
+		intensity: 120,
+		radius: 6,
+		core: None,
+		halo: Some([200, 120, 255]),
+	},
+	GlowPreset {
+		name_key: "settings-appearance-settings-logo-glow-preset-heartbeat",
+		mode: LOGO_GLOW_HEARTBEAT,
+		speed: 100,
+		intensity: 130,
+		radius: 6,
+		core: None,
+		halo: Some([255, 90, 120]),
+	},
+	GlowPreset {
+		name_key: "settings-appearance-settings-logo-glow-preset-ripple",
+		mode: LOGO_GLOW_RIPPLE,
+		speed: 100,
+		intensity: 110,
+		radius: 8,
+		core: None,
+		halo: Some([120, 200, 255]),
+	},
+];
+
+fn decode_glow_color(value: u32) -> Option<[u8; 3]> {
+	(value != 0).then_some([(value >> 16) as u8, (value >> 8) as u8, value as u8])
+}
+fn encode_glow_color(color: Option<[u8; 3]>) -> u32 {
+	color.map_or(0, |[r, g, b]| u32::from_be_bytes([1, r, g, b]))
+}
 
 /// Whether the window manager can minimize; the title bar drops its Minimize button otherwise.
 pub fn set_minimize_available(available: bool) {
@@ -185,14 +267,16 @@ pub fn set_primary_color(primary: Option<[u8; 3]>) {
 }
 
 pub fn logo_glow_color() -> Option<[u8; 3]> {
-	let value = LOGO_GLOW_COLOR.load(Ordering::Relaxed);
-	(value != 0).then_some([(value >> 16) as u8, (value >> 8) as u8, value as u8])
+	decode_glow_color(LOGO_GLOW_COLOR.load(Ordering::Relaxed))
 }
 pub fn set_logo_glow_color(color: Option<[u8; 3]>) {
-	LOGO_GLOW_COLOR.store(
-		color.map_or(0, |[r, g, b]| u32::from_be_bytes([1, r, g, b])),
-		Ordering::Relaxed,
-	);
+	LOGO_GLOW_COLOR.store(encode_glow_color(color), Ordering::Relaxed);
+}
+pub fn logo_glow_core_color() -> Option<[u8; 3]> {
+	decode_glow_color(LOGO_GLOW_CORE.load(Ordering::Relaxed))
+}
+pub fn set_logo_glow_core_color(color: Option<[u8; 3]>) {
+	LOGO_GLOW_CORE.store(encode_glow_color(color), Ordering::Relaxed);
 }
 pub fn logo_glow_mode() -> u8 {
 	LOGO_GLOW_MODE.load(Ordering::Relaxed)
@@ -200,34 +284,33 @@ pub fn logo_glow_mode() -> u8 {
 pub fn set_logo_glow_mode(mode: u8) {
 	LOGO_GLOW_MODE.store(mode, Ordering::Relaxed);
 }
+pub fn logo_glow_speed() -> u8 {
+	LOGO_GLOW_SPEED.load(Ordering::Relaxed)
+}
+pub fn set_logo_glow_speed(speed: u8) {
+	LOGO_GLOW_SPEED.store(speed, Ordering::Relaxed);
+}
+pub fn logo_glow_intensity() -> u8 {
+	LOGO_GLOW_INTENSITY.load(Ordering::Relaxed)
+}
+pub fn set_logo_glow_intensity(intensity: u8) {
+	LOGO_GLOW_INTENSITY.store(intensity, Ordering::Relaxed);
+}
+pub fn logo_glow_radius() -> u8 {
+	LOGO_GLOW_RADIUS.load(Ordering::Relaxed)
+}
+pub fn set_logo_glow_radius(radius: u8) {
+	LOGO_GLOW_RADIUS.store(radius, Ordering::Relaxed);
+}
 
-/// Glow strength for this frame. `active` drives reactive mode (hover/focus).
-pub fn logo_glow_pulse(ctx: &egui::Context, active: bool) -> f32 {
-	let wave =
-		|speed: f32| ((ctx.input(|input| input.time) * f64::from(speed)).sin() * 0.5 + 0.5) as f32;
-	match logo_glow_mode() {
-		LOGO_GLOW_STATIC => 0.5,
-		LOGO_GLOW_SMOOTH => {
-			ctx.request_repaint();
-			0.35 + 0.65 * wave(1.05)
-		}
-		LOGO_GLOW_SHIMMER => {
-			ctx.request_repaint();
-			0.62 + 0.25 * wave(9.0)
-		}
-		LOGO_GLOW_REACTIVE => {
-			let rise = ctx.animate_bool_with_time_and_easing(
-				egui::Id::new("catcord-glow-reactive"),
-				active,
-				0.3,
-				egui::emath::easing::cubic_out,
-			);
-			if rise < 0.999 {
-				ctx.request_repaint();
-			}
-			0.35 + 0.65 * rise
-		}
-		_ => 0.5,
+pub fn logo_glow() -> LogoGlow {
+	LogoGlow {
+		mode: logo_glow_mode(),
+		speed: logo_glow_speed(),
+		intensity: logo_glow_intensity(),
+		radius: logo_glow_radius(),
+		core: logo_glow_core_color(),
+		halo: logo_glow_color().unwrap_or(DEFAULT_LOGO_GLOW_COLOR),
 	}
 }
 

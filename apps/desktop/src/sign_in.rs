@@ -1257,9 +1257,6 @@ fn app_mark(ui: &mut egui::Ui, size: f32) {
 	let p = ui::design::palette(ui);
 	let (mark, mark_response) =
 		ui.allocate_exact_size(egui::Vec2::splat(size), egui::Sense::hover());
-	let pulse = ui::design::logo_glow_pulse(ui.ctx(), mark_response.hovered());
-	let [r, g, b] = ui::design::logo_glow_color().unwrap_or(ui::design::DEFAULT_LOGO_GLOW_COLOR);
-	let glyph = mark.shrink(size * 0.025);
 	ui.painter()
 		.rect_filled(mark, (size * 0.25).round() as u8, p.raised);
 	ui.painter().rect_stroke(
@@ -1268,6 +1265,11 @@ fn app_mark(ui: &mut egui::Ui, size: f32) {
 		egui::Stroke::new(1.0, p.border),
 		egui::StrokeKind::Inside,
 	);
-	ui::icons::paint_cat_glow(ui.painter(), glyph, [r, g, b], pulse);
-	ui::icons::paint_cat(ui.painter(), glyph, p.accent_text);
+	let glyph = mark.shrink(size * 0.025);
+	ui::icons::paint_cat_glow(
+		ui.painter(),
+		glyph,
+		ui::design::logo_glow(),
+		mark_response.hovered(),
+	);
 }

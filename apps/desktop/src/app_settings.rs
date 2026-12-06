@@ -71,6 +71,11 @@ impl Settings {
 			primary_color: ui.primary_color,
 			logo_glow_color: ui.logo_glow_color,
 			logo_glow_mode: ui.logo_glow_mode,
+			logo_glow_speed: ui.logo_glow_speed,
+			logo_glow_intensity: ui.logo_glow_intensity,
+			logo_glow_radius: ui.logo_glow_radius,
+			logo_glow_core_color: ui.logo_glow_core_color,
+			logo_glow_preset: ui.logo_glow_preset,
 			transparency_blur: ui.transparency_blur,
 			transparency: ui.transparency,
 			blur: ui.blur,
@@ -138,6 +143,11 @@ impl Settings {
 		ui.primary_color = value.primary_color;
 		ui.logo_glow_color = value.logo_glow_color;
 		ui.logo_glow_mode = value.logo_glow_mode;
+		ui.logo_glow_speed = value.logo_glow_speed;
+		ui.logo_glow_intensity = value.logo_glow_intensity;
+		ui.logo_glow_radius = value.logo_glow_radius;
+		ui.logo_glow_core_color = value.logo_glow_core_color;
+		ui.logo_glow_preset = value.logo_glow_preset;
 		ui.transparency_blur = value.transparency_blur;
 		ui.transparency = value.transparency;
 		ui.blur = value.blur;

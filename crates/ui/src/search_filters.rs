@@ -113,7 +113,8 @@ pub struct Draft {
 	error: Option<&'static str>,
 }
 
-pub fn users(state: &State) -> Vec<&User> {
+/// Every loaded user, including members outside the first suggestions page.
+pub fn all_users(state: &State) -> Vec<&User> {
 	let mut users = std::collections::BTreeMap::<Id, &User>::new();
 	for (user, loaded_member) in state
 		.user
@@ -136,18 +137,20 @@ pub fn users(state: &State) -> Vec<&User> {
 					_ => None,
 				})
 				.map(|member| (&member.user, true))
-		}))
-		.take(1500)
-	{
+		})) {
 		if let Some(entry) = users.get_mut(&user.id) {
 			if user.username.is_some() && (loaded_member || entry.username.is_none()) {
 				*entry = user;
 			}
-		} else if users.len() < 100 {
+		} else if users.len() < 5000 {
 			users.insert(user.id, user);
 		}
 	}
 	users.into_values().collect()
+}
+
+pub fn users(state: &State) -> Vec<&User> {
+	all_users(state).into_iter().take(100).collect()
 }
 
 /// Server whose channels a search spans; direct messages have none.
@@ -365,8 +368,8 @@ fn user_id(value: &str, state: &State, labels: &Labels) -> Option<Id> {
 		.or_else(|| labels.id("user", value))
 		.or_else(|| {
 			let value = value.to_lowercase();
-			let users = users(state);
 			let username = value.trim_start_matches('@');
+			let users = all_users(state);
 			let mut exact = users
 				.iter()
 				.filter(|user| exact_username_match(user, username));
@@ -377,11 +380,23 @@ fn user_id(value: &str, state: &State, labels: &Labels) -> Option<Id> {
 			if value.starts_with('@') {
 				return None;
 			}
-			users
-				.into_iter()
-				.find(|user| label(&user.name).to_lowercase() == value)
-				.map(|user| user.id)
+			let mut exact_name = users.iter().filter(|user| {
+				label(&user.name).to_lowercase() == value || user.name.to_lowercase() == value
+			});
+			let first = exact_name.next()?;
+			exact_name.next().is_none().then_some(first.id)
 		})
+}
+
+/// A bare identifier typed as the whole query resolves to its author, like Discord's `from:`.
+fn bare_user_id(query: &str, state: &State, labels: &Labels) -> Option<Id> {
+	if let Ok(id) = query.parse::<u64>() {
+		return all_users(state)
+			.iter()
+			.any(|user| user.id.0 == id)
+			.then_some(Id(id));
+	}
+	user_id(query, state, labels)
 }
 
 fn channel_id(value: &str, state: &State, labels: &Labels) -> Option<Id> {
@@ -408,6 +423,14 @@ fn channel_id(value: &str, state: &State, labels: &Labels) -> Option<Id> {
 
 /// The query Discord receives: readable labels and dates become IDs.
 pub fn wire(query: &str, state: &State, labels: &Labels) -> Result<String, &'static str> {
+	let trimmed = query.trim();
+	if !trimmed.is_empty()
+		&& !trimmed.contains(':')
+		&& !trimmed.chars().any(char::is_whitespace)
+		&& let Some(id) = bare_user_id(trimmed, state, labels)
+	{
+		return Ok(format!("from:{id}"));
+	}
 	let mut changed = false;
 	let mut tokens = Vec::new();
 	for token in query.split_whitespace() {
@@ -463,7 +486,7 @@ pub fn display(query: &str, state: &State, labels: &mut Labels) -> String {
 		let next = token.split_once(':').and_then(|(key, value)| match key {
 			"from" | "mentions" => {
 				let id = numeric(value)?;
-				let candidates = search_users.get_or_insert_with(|| users(state));
+				let candidates = search_users.get_or_insert_with(|| all_users(state));
 				let name = labels.label("user", id).map(str::to_owned).or_else(|| {
 					candidates
 						.iter()
@@ -723,7 +746,7 @@ fn user_picker(
 			);
 			let typed = needle.to_lowercase();
 			let matching = matching_users(users, &typed, None);
-			for user in &matching {
+			for user in matching.iter().take(100) {
 				let id = user.id.to_string();
 				if user_row(ui, user, avatars, demo, selected(query, key, &id)).clicked() {
 					replace(query, key, &id, true);
@@ -848,7 +871,7 @@ impl Draft {
 	pub fn show(&mut self, ctx: &egui::Context, state: &State, avatars: &mut Avatars) -> Action {
 		let colors = design::palette_for(ctx);
 		let width = 560.0_f32.min((ctx.content_rect().width() - 32.0).max(240.0));
-		let users = users(state);
+		let users = all_users(state);
 		let channels = channels(state);
 		let mut action = Action::None;
 		let response = dialog::Dialog::new(

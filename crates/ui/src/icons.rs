@@ -449,18 +449,87 @@ pub fn paint_cat(painter: &egui::Painter, rect: Rect, color: Color32) {
 	);
 }
 
-/// Same breathing halo as the atlas glyph, but around the high-resolution mark.
-pub fn paint_cat_glow(painter: &egui::Painter, rect: Rect, color: [u8; 3], pulse: f32) {
-	let spread = |base: f32| base + 2.5 * pulse;
-	for (index, base) in [1.0_f32, 2.5, 4.5].into_iter().enumerate() {
-		let strength = 1.0 - index as f32 / 3.0;
-		let alpha = ((55.0 + 165.0 * pulse) * strength) as u8;
-		paint_cat(
-			painter,
-			rect.expand(spread(base)),
-			Color32::from_rgba_unmultiplied(color[0], color[1], color[2], alpha),
-		);
+/// Paint the Cat-Cord mark with its configured halo and core. One entry point for every mode.
+pub fn paint_cat_glow(painter: &egui::Painter, rect: Rect, glow: design::LogoGlow, active: bool) {
+	let ctx = painter.ctx();
+	let speed = glow.speed as f32 / 100.0;
+	let intensity = glow.intensity as f32 / 100.0;
+	let radius = glow.radius as f32;
+	let [r, g, b] = glow.halo;
+	let tint = |alpha: u8| Color32::from_rgba_unmultiplied(r, g, b, alpha);
+
+	match glow.mode {
+		design::LOGO_GLOW_STATIC => {
+			for (index, base) in [1.0_f32, 2.5, 4.5].into_iter().enumerate() {
+				let strength = 1.0 - index as f32 / 3.0;
+				let alpha = ((60.0 + radius * 6.0) * strength * intensity) as u8;
+				paint_cat(painter, rect.expand(base * 0.3 + radius * 0.4), tint(alpha));
+			}
+		}
+		design::LOGO_GLOW_BREATH
+		| design::LOGO_GLOW_SHIMMER
+		| design::LOGO_GLOW_REACTIVE
+		| design::LOGO_GLOW_HEARTBEAT => {
+			let pulse = match glow.mode {
+				design::LOGO_GLOW_BREATH => {
+					ctx.request_repaint();
+					((ctx.input(|input| input.time) * 1.8 * f64::from(speed)).sin() * 0.5 + 0.5)
+						as f32
+				}
+				design::LOGO_GLOW_SHIMMER => {
+					ctx.request_repaint();
+					0.62 + 0.25
+						* ((ctx.input(|input| input.time) * 9.0 * f64::from(speed)).sin() * 0.5
+							+ 0.5) as f32
+				}
+				design::LOGO_GLOW_REACTIVE => {
+					let rise = ctx.animate_bool_with_time_and_easing(
+						egui::Id::new("catcord-glow-reactive"),
+						active,
+						0.3,
+						egui::emath::easing::cubic_out,
+					);
+					if rise < 0.999 {
+						ctx.request_repaint();
+					}
+					rise
+				}
+				design::LOGO_GLOW_HEARTBEAT => {
+					ctx.request_repaint();
+					let phase = (ctx.input(|input| input.time) as f32 * 0.7 * speed).fract();
+					let beat = |at: f32| (-((phase - at) * 9.0).powi(2)).exp();
+					(beat(0.12) + 0.6 * beat(0.3)).min(1.0)
+				}
+				_ => 0.5,
+			};
+			for (index, base) in [1.0_f32, 2.5, 4.5].into_iter().enumerate() {
+				let strength = 1.0 - index as f32 / 3.0;
+				let alpha = ((55.0 + 165.0 * pulse) * strength * intensity) as u8;
+				paint_cat(
+					painter,
+					rect.expand(base + 2.5 * pulse + radius * 0.4),
+					tint(alpha),
+				);
+			}
+		}
+		design::LOGO_GLOW_RIPPLE => {
+			ctx.request_repaint();
+			let phase = (ctx.input(|input| input.time) as f32 * 0.6 * speed).fract();
+			for i in 0..6 {
+				let t = i as f32 / 5.0;
+				let band = (-((t - phase) * 5.0).powi(2)).exp();
+				let alpha = ((18.0 + 150.0 * band) * intensity) as u8;
+				paint_cat(painter, rect.expand(t * (radius + 8.0)), tint(alpha));
+			}
+		}
+		_ => {}
 	}
+
+	let core = glow
+		.core
+		.map(Color32::from_rgb)
+		.unwrap_or_else(|| Color32::from_rgb(r, g, b).lerp_to_gamma(Color32::WHITE, 0.55));
+	paint_cat(painter, rect, core);
 }
 
 /// Upload the atlas for `ctx` during application creation, outside the render callback.

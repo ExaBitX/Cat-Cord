@@ -1365,24 +1365,39 @@ impl MessagingUi {
 			|ui| {
 				design::row(
 					ui,
-					"settings-appearance-settings-logo-glow-color",
-					Some("settings-appearance-settings-logo-glow-color-detail"),
+					"settings-appearance-settings-logo-glow-preset",
+					Some("settings-appearance-settings-logo-glow-preset-detail"),
 					|ui| {
-						if self.logo_glow_color.is_some()
-							&& design::text_action(
-								ui,
-								&crate::i18n::translate("settings-appearance-settings-reset"),
-							)
-							.clicked()
+						let preset_key = if self.logo_glow_preset == design::LOGO_GLOW_PRESET_CUSTOM
 						{
-							self.logo_glow_color = None;
-						}
-						let mut color = self
-							.logo_glow_color
-							.unwrap_or(design::DEFAULT_LOGO_GLOW_COLOR);
-						if design::color_edit(ui, &mut color).changed() {
-							self.logo_glow_color = Some(color);
-						}
+							"settings-appearance-settings-logo-glow-preset-custom"
+						} else {
+							design::GLOW_PRESETS
+								.get(usize::from(self.logo_glow_preset))
+								.map_or("", |preset| preset.name_key)
+						};
+						design::Select::from_id_salt("logo-glow-preset")
+							.selected_text(crate::i18n::translate(preset_key))
+							.width(ui.available_width().min(180.0))
+							.show_ui(ui, |ui| {
+								for (index, preset) in design::GLOW_PRESETS.iter().enumerate() {
+									if ui
+										.selectable_value(
+											&mut self.logo_glow_preset,
+											index as u8,
+											crate::i18n::translate(preset.name_key),
+										)
+										.clicked()
+									{
+										self.logo_glow_mode = preset.mode;
+										self.logo_glow_speed = preset.speed;
+										self.logo_glow_intensity = preset.intensity;
+										self.logo_glow_radius = preset.radius;
+										self.logo_glow_core_color = preset.core;
+										self.logo_glow_color = preset.halo;
+									}
+								}
+							});
 					},
 				);
 				design::card_divider(ui);
@@ -1396,7 +1411,13 @@ impl MessagingUi {
 					design::LOGO_GLOW_REACTIVE => {
 						"settings-appearance-settings-logo-glow-mode-reactive"
 					}
-					_ => "settings-appearance-settings-logo-glow-mode-smooth",
+					design::LOGO_GLOW_HEARTBEAT => {
+						"settings-appearance-settings-logo-glow-mode-heartbeat"
+					}
+					design::LOGO_GLOW_RIPPLE => {
+						"settings-appearance-settings-logo-glow-mode-ripple"
+					}
+					_ => "settings-appearance-settings-logo-glow-mode-breath",
 				};
 				design::row(
 					ui,
@@ -1409,8 +1430,8 @@ impl MessagingUi {
 							.show_ui(ui, |ui| {
 								for (mode, key) in [
 									(
-										design::LOGO_GLOW_SMOOTH,
-										"settings-appearance-settings-logo-glow-mode-smooth",
+										design::LOGO_GLOW_BREATH,
+										"settings-appearance-settings-logo-glow-mode-breath",
 									),
 									(
 										design::LOGO_GLOW_STATIC,
@@ -1424,14 +1445,114 @@ impl MessagingUi {
 										design::LOGO_GLOW_REACTIVE,
 										"settings-appearance-settings-logo-glow-mode-reactive",
 									),
+									(
+										design::LOGO_GLOW_HEARTBEAT,
+										"settings-appearance-settings-logo-glow-mode-heartbeat",
+									),
+									(
+										design::LOGO_GLOW_RIPPLE,
+										"settings-appearance-settings-logo-glow-mode-ripple",
+									),
 								] {
-									ui.selectable_value(
-										&mut self.logo_glow_mode,
-										mode,
-										crate::i18n::translate(key),
-									);
+									if ui
+										.selectable_value(
+											&mut self.logo_glow_mode,
+											mode,
+											crate::i18n::translate(key),
+										)
+										.clicked()
+									{
+										self.logo_glow_preset = design::LOGO_GLOW_PRESET_CUSTOM;
+									}
 								}
 							});
+					},
+				);
+				design::card_divider(ui);
+				if design::slider_row(
+					ui,
+					"settings-appearance-settings-logo-glow-speed",
+					None,
+					&mut self.logo_glow_speed,
+					0..=200,
+					"%",
+				)
+				.changed()
+				{
+					self.logo_glow_preset = design::LOGO_GLOW_PRESET_CUSTOM;
+				}
+				if design::slider_row(
+					ui,
+					"settings-appearance-settings-logo-glow-intensity",
+					None,
+					&mut self.logo_glow_intensity,
+					0..=200,
+					"%",
+				)
+				.changed()
+				{
+					self.logo_glow_preset = design::LOGO_GLOW_PRESET_CUSTOM;
+				}
+				if design::slider_row(
+					ui,
+					"settings-appearance-settings-logo-glow-radius",
+					None,
+					&mut self.logo_glow_radius,
+					0..=12,
+					"px",
+				)
+				.changed()
+				{
+					self.logo_glow_preset = design::LOGO_GLOW_PRESET_CUSTOM;
+				}
+				design::card_divider(ui);
+				design::row(
+					ui,
+					"settings-appearance-settings-logo-glow-core-color",
+					Some("settings-appearance-settings-logo-glow-core-color-detail"),
+					|ui| {
+						if self.logo_glow_core_color.is_some()
+							&& design::text_action(
+								ui,
+								&crate::i18n::translate("settings-appearance-settings-reset"),
+							)
+							.clicked()
+						{
+							self.logo_glow_core_color = None;
+							self.logo_glow_preset = design::LOGO_GLOW_PRESET_CUSTOM;
+						}
+						let mut color = self
+							.logo_glow_core_color
+							.unwrap_or(design::DEFAULT_LOGO_GLOW_COLOR);
+						if design::color_edit(ui, &mut color).changed() {
+							self.logo_glow_core_color = Some(color);
+							self.logo_glow_preset = design::LOGO_GLOW_PRESET_CUSTOM;
+						}
+					},
+				);
+				design::card_divider(ui);
+				design::row(
+					ui,
+					"settings-appearance-settings-logo-glow-color",
+					Some("settings-appearance-settings-logo-glow-color-detail"),
+					|ui| {
+						if self.logo_glow_color.is_some()
+							&& design::text_action(
+								ui,
+								&crate::i18n::translate("settings-appearance-settings-reset"),
+							)
+							.clicked()
+						{
+							self.logo_glow_color = None;
+							self.logo_glow_preset = design::LOGO_GLOW_PRESET_CUSTOM;
+						}
+						let mut color = self
+							.logo_glow_color
+							.unwrap_or(design::DEFAULT_LOGO_GLOW_COLOR);
+						if design::color_edit(ui, &mut color).changed() {
+							self.logo_glow_color = Some(color);
+							self.logo_glow_preset = design::LOGO_GLOW_PRESET_CUSTOM;
+						}
 					},
 				);
 			},
