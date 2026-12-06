@@ -9,6 +9,7 @@ use egui::{Color32, ColorImage, Rect, Response, Sense, TextureHandle, Vec2};
 use std::sync::OnceLock;
 
 const ATLAS: &[u8] = include_bytes!("../../../assets/icons/atlas.png");
+const CAT_MARK: &[u8] = include_bytes!("../../../assets/brand/catcord-logo-256.png");
 const INDEX: &str = include_str!("../../../assets/icons/index.tsv");
 const COLUMNS: usize = 8;
 const CELL: f32 = 64.0;
@@ -396,6 +397,58 @@ fn decoded() -> egui::ColorImage {
 		.into_rgba8();
 	let size = [image.width() as usize, image.height() as usize];
 	egui::ColorImage::from_rgba_unmultiplied(size, &image)
+}
+
+fn cat_image() -> &'static ColorImage {
+	static SOURCE: OnceLock<ColorImage> = OnceLock::new();
+	SOURCE.get_or_init(|| {
+		let image = image::load_from_memory_with_format(CAT_MARK, image::ImageFormat::Png)
+			.expect("bundled Cat-Cord mark")
+			.into_rgba8();
+		let size = [image.width() as usize, image.height() as usize];
+		ColorImage::from_rgba_unmultiplied(size, &image)
+	})
+}
+
+fn cat_texture(ctx: &egui::Context) -> TextureHandle {
+	let id = egui::Id::unique("catcord-mark");
+	if let Some(texture) = ctx.data(|data| data.get_temp::<TextureHandle>(id)) {
+		return texture;
+	}
+	let texture = ctx.load_texture(
+		"Cat-Cord mark",
+		cat_image().clone(),
+		egui::TextureOptions::LINEAR,
+	);
+	ctx.data_mut(|data| data.insert_temp(id, texture.clone()));
+	texture
+}
+
+/// Paint the high-resolution Cat-Cord mark directly, bypassing the 56px icon atlas cell.
+pub fn paint_cat(painter: &egui::Painter, rect: Rect, color: Color32) {
+	let texture = cat_texture(painter.ctx());
+	let size = rect.width().min(rect.height());
+	let rect = Rect::from_center_size(rect.center(), Vec2::splat(size));
+	painter.image(
+		texture.id(),
+		rect,
+		Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)),
+		color,
+	);
+}
+
+/// Same breathing halo as the atlas glyph, but around the high-resolution mark.
+pub fn paint_cat_glow(painter: &egui::Painter, rect: Rect, color: [u8; 3], pulse: f32) {
+	let spread = |base: f32| base + 2.5 * pulse;
+	for (index, base) in [1.0_f32, 2.5, 4.5].into_iter().enumerate() {
+		let strength = 1.0 - index as f32 / 3.0;
+		let alpha = ((55.0 + 165.0 * pulse) * strength) as u8;
+		paint_cat(
+			painter,
+			rect.expand(spread(base)),
+			Color32::from_rgba_unmultiplied(color[0], color[1], color[2], alpha),
+		);
+	}
 }
 
 /// Upload the atlas for `ctx` during application creation, outside the render callback.

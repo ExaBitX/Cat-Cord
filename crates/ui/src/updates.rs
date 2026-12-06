@@ -338,17 +338,11 @@ impl MessagingUi {
 				};
 				let color = design::logo_glow_color().unwrap_or(design::DEFAULT_LOGO_GLOW_COLOR);
 				let glyph = badge.shrink(1.1);
-				crate::icons::paint_glow(
-					ui.painter(),
-					crate::icons::Icon::Serein,
-					glyph,
+				crate::icons::paint_cat_glow(ui.painter(), glyph,
 					color,
 					pulse,
 				);
-				crate::icons::paint(
-					ui.painter(),
-					crate::icons::Icon::Serein,
-					glyph,
+				crate::icons::paint_cat(ui.painter(), glyph,
 					colors.accent,
 				);
 				ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {

@@ -344,17 +344,11 @@ impl MessagingUi {
 				let [r, g, b] =
 					design::logo_glow_color().unwrap_or(design::DEFAULT_LOGO_GLOW_COLOR);
 				let glyph = rect.shrink(1.0);
-				crate::icons::paint_glow(
-					ui.painter(),
-					crate::icons::Icon::Serein,
-					glyph,
+				crate::icons::paint_cat_glow(ui.painter(), glyph,
 					[r, g, b],
 					pulse,
 				);
-				crate::icons::paint(
-					ui.painter(),
-					crate::icons::Icon::Serein,
-					glyph,
+				crate::icons::paint_cat(ui.painter(), glyph,
 					egui::Color32::from_rgb(r, g, b),
 				);
 				rail_indicator(ui, response.id, rect, home, hovered, false);

@@ -7361,17 +7361,11 @@ impl eframe::App for Desktop {
 							egui::StrokeKind::Inside,
 						);
 						let glyph = rect.shrink(0.8);
-						ui::icons::paint_glow(
-							ui.painter(),
-							ui::icons::Icon::Serein,
-							glyph,
+						ui::icons::paint_cat_glow(ui.painter(), glyph,
 							[r, g, b],
 							pulse,
 						);
-						ui::icons::paint(
-							ui.painter(),
-							ui::icons::Icon::Serein,
-							glyph,
+						ui::icons::paint_cat(ui.painter(), glyph,
 							p.accent_text,
 						);
 						ui.add_space(4.0);

@@ -1276,12 +1276,9 @@ fn app_mark(ui: &mut egui::Ui, size: f32) {
 		egui::Stroke::new(1.0, p.border),
 		egui::StrokeKind::Inside,
 	);
-	ui::icons::paint_glow(
-		ui.painter(),
-		ui::icons::Icon::Serein,
-		glyph,
+	ui::icons::paint_cat_glow(ui.painter(), glyph,
 		[r, g, b],
 		pulse,
 	);
-	ui::icons::paint(ui.painter(), ui::icons::Icon::Serein, glyph, p.accent_text);
+	ui::icons::paint_cat(ui.painter(), glyph, p.accent_text);
 }
