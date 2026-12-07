@@ -52,7 +52,7 @@ def build(root, version):
         stage_payload(root, appdir)
         shutil.copyfile("packaging/appimage/AppRun", appdir / "AppRun")
         (appdir / "AppRun").chmod(0o755)
-        shutil.copyfile("packaging/linux/serein.desktop", appdir / "cat-cord.desktop")
+        shutil.copyfile("packaging/linux/cat-cord.desktop", appdir / "cat-cord.desktop")
         shutil.copyfile("packaging/linux/hicolor/256x256/apps/cat-cord.png", appdir / "cat-cord.png")
         doc = appdir / "usr/share/doc/serein"
         shutil.copyfile("packaging/appimage/README.md", doc / "AppImage-README.md")

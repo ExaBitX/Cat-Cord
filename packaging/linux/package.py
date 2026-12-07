@@ -51,7 +51,7 @@ def stage_payload(root, stage, prefix="usr"):
     copy(root / "serein", stage / prefix / "bin/serein")
     desktop = stage / prefix / "share/applications/cat-cord.desktop"
     desktop.parent.mkdir(parents=True)
-    desktop.write_text(Path("packaging/linux/serein.desktop").read_text(), encoding="utf-8")
+    desktop.write_text(Path("packaging/linux/cat-cord.desktop").read_text(), encoding="utf-8")
     copy(Path("packaging/linux/hicolor"), stage / prefix / "share/icons/hicolor")
     for name in ["README.md", "LICENSE-MIT", "LICENSE-APACHE", "THIRD_PARTY_NOTICES.md"]:
         copy(root / name, doc / name)

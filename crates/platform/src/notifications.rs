@@ -610,7 +610,7 @@ mod tests {
 	#[cfg(target_os = "linux")]
 	#[test]
 	fn linux_alert_identity_matches_packaged_launcher() {
-		let desktop = include_str!("../../../packaging/linux/serein.desktop");
+		let desktop = include_str!("../../../packaging/linux/cat-cord.desktop");
 		let app_id = desktop
 			.lines()
 			.find_map(|line| line.strip_prefix("StartupWMClass="))

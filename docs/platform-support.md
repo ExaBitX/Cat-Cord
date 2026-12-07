@@ -354,7 +354,7 @@ registered. Demo setting changes are session-only.
 
 **Hyprland / native Wayland:** winit cannot hide, unhide, focus or unminimize a native
 Wayland window. On Hyprland, Close and tray Minimize instead park Serein on
-`special:serein-tray` through the compositor socket; Show moves it to the active
+`special:catcord-tray` through the compositor socket; Show moves it to the active
 workspace. This first uses `movetoworkspacesilent` with the numeric workspace `id`
 for restoration or the named special workspace for hiding. A compositor rejection
 falls back to `hl.dsp.window.move` with `follow = false`, preserving the workspace

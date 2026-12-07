@@ -186,7 +186,7 @@ in
                 cp -R vendor/hpke-rs "$docs/source/"
             ''
             + lib.optionalString isLinux ''
-                install -Dm444 packaging/linux/serein.desktop \
+                install -Dm444 packaging/linux/cat-cord.desktop \
                   $out/share/applications/cz.viceverse.serein.desktop
                 substituteInPlace $out/share/applications/cz.viceverse.serein.desktop \
                   --replace-fail "Exec=serein" "Exec=$out/bin/serein"
@@ -197,7 +197,7 @@ in
             # (privacy usage descriptions, identifier and icon) from the launched binary.
             + lib.optionalString isDarwin ''
                 install -Dm444 packaging/macos/Info.plist "$app/Info.plist"
-                install -Dm444 packaging/macos/Serein.icns "$app/Resources/Serein.icns"
+                install -Dm444 packaging/macos/Cat-Cord.icns "$app/Resources/Cat-Cord.icns"
                 mkdir -p "$app/MacOS" "$out/share/doc"
                 mv "$out/bin/serein" "$app/MacOS/serein"
                 ln -s "$app/MacOS/serein" "$out/bin/serein"

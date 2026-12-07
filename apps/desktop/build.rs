@@ -22,8 +22,8 @@ fn main() {
 
 fn windows_icon() {
 	use std::{path::PathBuf, process::Command};
-	println!("cargo:rerun-if-changed=../../packaging/windows/Serein.ico");
-	println!("cargo:rerun-if-changed=../../packaging/windows/serein.rc");
+	println!("cargo:rerun-if-changed=../../packaging/windows/Cat-Cord.ico");
+	println!("cargo:rerun-if-changed=../../packaging/windows/cat-cord.rc");
 	let root = PathBuf::from(std::env::var_os("CARGO_MANIFEST_DIR").unwrap())
 		.join("../../packaging/windows");
 	let out = PathBuf::from(std::env::var_os("OUT_DIR").unwrap());
@@ -43,12 +43,12 @@ fn windows_icon() {
 			.arg("/nologo")
 			.arg("/fo")
 			.arg(&resource)
-			.arg("serein.rc");
+			.arg("cat-cord.rc");
 		(compiler, resource)
 	} else {
 		let resource = out.join("serein-icon.o");
 		let mut compiler = Command::new("windres");
-		compiler.args(["-i", "serein.rc", "-o"]).arg(&resource);
+		compiler.args(["-i", "cat-cord.rc", "-o"]).arg(&resource);
 		(compiler, resource)
 	};
 	assert!(

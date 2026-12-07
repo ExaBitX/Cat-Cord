@@ -5,8 +5,8 @@
 <key>CFBundleDisplayName</key><string>Cat-Cord</string>
 <key>CFBundleIdentifier</key><string>cz.viceverse.serein</string>
 <key>CFBundleExecutable</key><string>serein</string>
-<key>CFBundleIconFile</key><string>Serein.icns</string>
-<key>CFBundleIconName</key><string>Serein</string>
+<key>CFBundleIconFile</key><string>Cat-Cord.icns</string>
+<key>CFBundleIconName</key><string>Cat-Cord</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleShortVersionString</key><string>0.1.0</string>
 <key>NSMicrophoneUsageDescription</key><string>Cat-Cord uses your microphone when you join a Discord server voice channel or start or answer a DM call.</string>
