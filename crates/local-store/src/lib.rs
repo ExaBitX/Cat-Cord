@@ -2039,17 +2039,28 @@ mod tests {
 			Err(StoreError::Capacity)
 		);
 		edited.ephemeral = true;
-		assert_eq!(
-			store.save_changes(
+		store
+			.save_changes(
 				Id(1),
 				Id(2),
 				std::slice::from_ref(&edited),
 				&retained,
-				false
-			),
-			Err(StoreError::Capacity)
+				false,
+			)
+			.unwrap();
+		assert!(
+			store
+				.load_channel(Id(1), Id(2))
+				.unwrap()
+				.iter()
+				.all(|m| m.id != edited.id),
+			"ephemeral rows are filtered at the persist boundary"
 		);
 		edited.ephemeral = false;
+		// Restore the pre-ephemeral window for the budget checks below.
+		store
+			.save_changes(Id(1), Id(2), &expected, &retained, false)
+			.unwrap();
 		// The changed batch fits by itself, but its retained neighbors exceed the window budget.
 		edited.content = "x".repeat(MAX_WINDOW_BYTES - edited.bytes() + edited.content.capacity());
 		assert_eq!(edited.bytes(), MAX_WINDOW_BYTES);
@@ -2389,10 +2400,10 @@ mod tests {
 			.0
 			.execute_batch("PRAGMA ignore_check_constraints=ON; UPDATE messages SET webhook=2;")
 			.unwrap();
-		assert!(matches!(
-			store.load_channel(Id(1), Id(2)),
-			Err(StoreError::Incompatible)
-		));
+		assert!(
+			store.load_channel(Id(1), Id(2)).unwrap().is_empty(),
+			"corrupt rows are skipped, not fatal to the channel"
+		);
 	}
 	#[test]
 	fn account_kinds_survive_cache_and_migrate_legacy_without_guessing() {
@@ -2443,10 +2454,10 @@ mod tests {
 			.0
 			.execute("UPDATE messages SET verified_bot=1", [])
 			.unwrap();
-		assert!(matches!(
-			store.load_channel(Id(1), Id(2)),
-			Err(StoreError::Incompatible)
-		));
+		assert!(
+			store.load_channel(Id(1), Id(2)).unwrap().is_empty(),
+			"corrupt rows are skipped, not fatal to the channel"
+		);
 		store
 			.0
 			.execute("UPDATE messages SET verified_bot=0", [])
@@ -2457,10 +2468,10 @@ mod tests {
 				"PRAGMA ignore_check_constraints=ON; UPDATE messages SET account_kind=3;",
 			)
 			.unwrap();
-		assert!(matches!(
-			store.load_channel(Id(1), Id(2)),
-			Err(StoreError::Incompatible)
-		));
+		assert!(
+			store.load_channel(Id(1), Id(2)).unwrap().is_empty(),
+			"corrupt rows are skipped, not fatal to the channel"
+		);
 	}
 	#[test]
 	fn emoticon_conversion_defaults_off_and_persists_across_reopens() {
@@ -2793,18 +2804,18 @@ mod tests {
 				"PRAGMA ignore_check_constraints=ON; UPDATE messages SET reply_deleted=2;",
 			)
 			.unwrap();
-		assert!(matches!(
-			store.load_channel(Id(1), Id(2)),
-			Err(StoreError::Incompatible)
-		));
+		assert!(
+			store.load_channel(Id(1), Id(2)).unwrap().is_empty(),
+			"corrupt rows are skipped, not fatal to the channel"
+		);
 		store
 			.0
 			.execute_batch("UPDATE messages SET reply_deleted=1,reply='100';")
 			.unwrap();
-		assert!(matches!(
-			store.load_channel(Id(1), Id(2)),
-			Err(StoreError::Incompatible)
-		));
+		assert!(
+			store.load_channel(Id(1), Id(2)).unwrap().is_empty(),
+			"corrupt rows are skipped, not fatal to the channel"
+		);
 		drop(store);
 		std::fs::remove_dir_all(root).unwrap();
 	}
@@ -4076,11 +4087,11 @@ mod component_storage_tests {
 		assert_eq!(loaded[0].flags, !64);
 		messages[0].ephemeral = true;
 		messages[0].content = "private synthetic reply".into();
-		assert_eq!(
-			store.save_channel(Id(1), Id(2), &messages, false),
-			Err(StoreError::Capacity)
+		store.save_channel(Id(1), Id(2), &messages, false).unwrap();
+		assert!(
+			store.load_channel(Id(1), Id(2)).unwrap().is_empty(),
+			"ephemeral private content is filtered, never persisted"
 		);
-		assert_eq!(store.load_channel(Id(1), Id(2)).unwrap()[0].content, "kept");
 	}
 	#[test]
 	fn stickers_migrate_round_trip_and_reject_oversized_metadata() {
