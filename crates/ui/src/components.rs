@@ -1153,7 +1153,7 @@ fn show_media(
 			attachment.id,
 		))
 		.value();
-		if attachment.spoiler && !revealed.contains(&reveal_id) {
+		if crate::embeds::attachment_spoiler(attachment) && !revealed.contains(&reveal_id) {
 			if ui
 				.button(crate::i18n::translate(
 					"components-show-media-reveal-spoiler-attachment",
@@ -1161,7 +1161,7 @@ fn show_media(
 				.clicked()
 			{
 				if revealed.len() >= 256 {
-					revealed.clear();
+					revealed.pop_first();
 				}
 				revealed.insert(reveal_id);
 			}
