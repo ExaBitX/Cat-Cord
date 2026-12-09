@@ -539,6 +539,20 @@ fn show(alert: &Alert, activation: Activation) -> Result<NotificationHandle, ()>
 	}
 }
 
+/// Desktop-entry ID for Linux notifications/portals: the Flatpak app ID inside
+/// the sandbox, otherwise the native `cat-cord.desktop` launcher ID.
+#[cfg(target_os = "linux")]
+pub(crate) fn desktop_entry_id() -> String {
+	if let Ok(id) = std::env::var("FLATPAK_ID")
+		&& !id.is_empty()
+		&& id.bytes()
+			.all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'-'))
+	{
+		return id;
+	}
+	"cat-cord".to_owned()
+}
+
 #[cfg(any(not(target_os = "windows"), test))]
 fn notification(alert: &Alert) -> notify_rust::Notification {
 	let mut notification = notify_rust::Notification::new();
@@ -558,7 +572,7 @@ fn notification(alert: &Alert) -> notify_rust::Notification {
 	#[cfg(target_os = "linux")]
 	notification
 		.hint(notify_rust::Hint::DesktopEntry(
-			"cz.viceverse.serein".into(),
+			desktop_entry_id(),
 		))
 		.hint(notify_rust::Hint::SuppressSound(true));
 	notification

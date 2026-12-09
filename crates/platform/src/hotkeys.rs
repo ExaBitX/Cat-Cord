@@ -580,8 +580,9 @@ async fn portal(
 		.await?;
 	// A host install has no portal app ID until this connection registers one; Flatpak skips
 	// it. Portals without the Registry interface, or without an installed
-	// cz.viceverse.serein.desktop entry, reject it, so the session request still proceeds.
-	if let Ok(app_id) = "cz.viceverse.serein".parse() {
+	// desktop entry for this packaging identity, reject it, so the session
+	// request still proceeds.
+	if let Ok(app_id) = crate::notifications::desktop_entry_id().parse() {
 		match tokio::time::timeout(
 			std::time::Duration::from_secs(5),
 			ashpd::register_host_app_with_connection(connection.clone(), app_id),
