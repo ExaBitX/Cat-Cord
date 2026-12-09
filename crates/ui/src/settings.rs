@@ -1521,9 +1521,14 @@ impl MessagingUi {
 							self.logo_glow_core_color = None;
 							self.logo_glow_preset = design::LOGO_GLOW_PRESET_CUSTOM;
 						}
+						let halo = self
+							.logo_glow_color
+							.unwrap_or(design::DEFAULT_LOGO_GLOW_COLOR);
+						let derived = egui::Color32::from_rgb(halo[0], halo[1], halo[2])
+							.lerp_to_gamma(egui::Color32::WHITE, 0.55);
 						let mut color = self
 							.logo_glow_core_color
-							.unwrap_or(design::DEFAULT_LOGO_GLOW_COLOR);
+							.unwrap_or([derived[0], derived[1], derived[2]]);
 						if design::color_edit(ui, &mut color).changed() {
 							self.logo_glow_core_color = Some(color);
 							self.logo_glow_preset = design::LOGO_GLOW_PRESET_CUSTOM;

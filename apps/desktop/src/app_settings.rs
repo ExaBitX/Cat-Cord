@@ -142,12 +142,16 @@ impl Settings {
 		ui.steady_refresh_prompted = !self.loaded || value.steady_refresh_prompted;
 		ui.primary_color = value.primary_color;
 		ui.logo_glow_color = value.logo_glow_color;
-		ui.logo_glow_mode = value.logo_glow_mode;
-		ui.logo_glow_speed = value.logo_glow_speed;
-		ui.logo_glow_intensity = value.logo_glow_intensity;
-		ui.logo_glow_radius = value.logo_glow_radius;
+		ui.logo_glow_mode = value.logo_glow_mode.min(5);
+		ui.logo_glow_speed = value.logo_glow_speed.min(200);
+		ui.logo_glow_intensity = value.logo_glow_intensity.min(200);
+		ui.logo_glow_radius = value.logo_glow_radius.min(12);
 		ui.logo_glow_core_color = value.logo_glow_core_color;
-		ui.logo_glow_preset = value.logo_glow_preset;
+		ui.logo_glow_preset = if value.logo_glow_preset <= 4 || value.logo_glow_preset == 255 {
+			value.logo_glow_preset
+		} else {
+			255
+		};
 		ui.transparency_blur = value.transparency_blur;
 		ui.transparency = value.transparency;
 		ui.blur = value.blur;

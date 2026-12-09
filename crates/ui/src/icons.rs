@@ -472,30 +472,40 @@ pub fn paint_cat_glow(painter: &egui::Painter, rect: Rect, glow: design::LogoGlo
 		| design::LOGO_GLOW_HEARTBEAT => {
 			let pulse = match glow.mode {
 				design::LOGO_GLOW_BREATH => {
-					ctx.request_repaint();
+					if speed > 0.0 {
+						ctx.request_repaint_after_secs(0.033);
+					}
 					((ctx.input(|input| input.time) * 1.8 * f64::from(speed)).sin() * 0.5 + 0.5)
 						as f32
 				}
 				design::LOGO_GLOW_SHIMMER => {
-					ctx.request_repaint();
+					if speed > 0.0 {
+						ctx.request_repaint_after_secs(0.033);
+					}
 					0.62 + 0.25
 						* ((ctx.input(|input| input.time) * 9.0 * f64::from(speed)).sin() * 0.5
 							+ 0.5) as f32
 				}
 				design::LOGO_GLOW_REACTIVE => {
 					let rise = ctx.animate_bool_with_time_and_easing(
-						egui::Id::new("catcord-glow-reactive"),
+						egui::Id::new((
+							"catcord-glow-reactive",
+							rect.min.x.to_bits(),
+							rect.min.y.to_bits(),
+						)),
 						active,
 						0.3,
 						egui::emath::easing::cubic_out,
 					);
 					if rise < 0.999 {
-						ctx.request_repaint();
+						ctx.request_repaint_after_secs(0.033);
 					}
 					rise
 				}
 				design::LOGO_GLOW_HEARTBEAT => {
-					ctx.request_repaint();
+					if speed > 0.0 {
+						ctx.request_repaint_after_secs(0.033);
+					}
 					let phase = (ctx.input(|input| input.time) as f32 * 0.7 * speed).fract();
 					let beat = |at: f32| (-((phase - at) * 9.0).powi(2)).exp();
 					(beat(0.12) + 0.6 * beat(0.3)).min(1.0)
@@ -513,7 +523,9 @@ pub fn paint_cat_glow(painter: &egui::Painter, rect: Rect, glow: design::LogoGlo
 			}
 		}
 		design::LOGO_GLOW_RIPPLE => {
-			ctx.request_repaint();
+			if speed > 0.0 {
+				ctx.request_repaint_after_secs(0.033);
+			}
 			let phase = (ctx.input(|input| input.time) as f32 * 0.6 * speed).fract();
 			for i in 0..6 {
 				let t = i as f32 / 5.0;
