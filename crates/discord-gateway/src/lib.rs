@@ -1295,9 +1295,7 @@ impl ActiveMembers {
 		}
 		let capped =
 			self.pending_presence.len() == 100 && !self.pending_presence.contains_key(&update.user);
-		if capped && matches!(update.avatar, model::Patch::Absent) {
-			return;
-		}
+
 		let projected = self
 			.slots
 			.iter()
@@ -1311,7 +1309,7 @@ impl ActiveMembers {
 						_ => 0,
 					};
 					let presence_bytes = if capped {
-						row.bytes()
+						client_core::presence::projected_row_bytes(row, &resolved)
 					} else {
 						client_core::presence::projected_row_bytes(row, &resolved)
 					};
@@ -2528,8 +2526,15 @@ async fn run_session(
 										emit(Event::ReadState(client_core::read_state::Event::Latest(latest)))?;
 										match envelope.voice() {
 											Ok(update) => {
-												if calls.passive(update,owner_id,&emit).is_err() {
-													gateway_diagnostics.record("passive voice update rejected");
+												match calls.passive(update,owner_id,&emit) {
+													Ok(()) => {}
+													// Payload rejection drops this update only;
+													// sink failures still stop signaling.
+													Err(e @ (Failure::Protocol | Failure::ProtocolAt(_) | Failure::Capacity | Failure::CapacityAt(_))) => {
+														let _ = e;
+														gateway_diagnostics.record("passive voice update rejected");
+													}
+													Err(e) => return Err(e),
 												}
 											}
 											Err(_) => gateway_diagnostics.record("passive voice update rejected"),
@@ -4034,7 +4039,7 @@ mod member_tests {
 		list.presence(update(1101, model::Patch::Null, model::Patch::Absent), now);
 		assert_eq!(list.pending_presence.len(), 100);
 		assert!(!list.pending_presence.contains_key(&Id(1100)));
-		assert_eq!(person(&list, 100).status.as_deref(), Some("online"));
+		assert_eq!(person(&list, 100).status.as_deref(), Some("dnd"));
 		assert_eq!(list.presence_deadline, deadline);
 		let Some(Event::Members(snapshot)) = list.take_presence() else {
 			panic!("avatar changes require a full snapshot")
@@ -4044,6 +4049,7 @@ mod member_tests {
 			Some(hash)
 		);
 		assert!(person_snap(&snapshot, 101).user.avatar.is_none());
+		assert_eq!(person_snap(&snapshot, 100).status.as_deref(), Some("dnd"));
 		assert!(list.pending_presence.is_empty());
 		assert!(list.take_presence().is_none());
 		// A snapshot does not exempt the avatar patch from the retained-row byte budget.
