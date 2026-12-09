@@ -30,7 +30,7 @@ Use `cargo xtask check` for application changes outside `!fast`; avoid rebuildin
 for documentation delivery. Record evidence and limitations in the PR, never in `docs/progress.md`
 or `docs/adr/`.
 
-Stage explicit task paths, review the staged diff, commit and push normally to the existing origin.
+Stage explicit task paths, review the staged diff, commit and push normally to this fork's `catcord` remote (never the upstream `origin`).
 Use `.github/pull_request_template.md` and a Markdown body file. Reuse this task's open PR or create
 one with explicit base/head. Completed implementation is ready for review; draft is reserved for
 unfinished requested implementation. Pending/failed CI or unavailable evidence alone never forces
