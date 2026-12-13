@@ -1,0 +1,54 @@
+name: Build Cat-Cord Patcher
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "patcher/**"
+      - ".github/workflows/patcher.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  patcher:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            artifact: catcord-patch-linux-x64
+            bin: catcord-patch
+          - os: windows-latest
+            artifact: catcord-patch-windows-x64
+            bin: catcord-patch.exe
+          - os: macos-latest
+            artifact: catcord-patch-macos-arm64
+            bin: catcord-patch
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.1
+
+      - name: Test patcher
+        shell: bash
+        run: cargo test --manifest-path patcher/Cargo.toml
+
+      - name: Build patcher
+        shell: bash
+        run: cargo build --release --manifest-path patcher/Cargo.toml
+
+      - name: Smoke test --help
+        shell: bash
+        run: ./patcher/target/release/${{ matrix.bin }} --help
+
+      - name: Upload patcher binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: patcher/target/release/${{ matrix.bin }}
+          if-no-files-found: error

@@ -1,0 +1,1391 @@
+//! Cat-Cord Patcher: downloads Discord's official Phoenix (Rust) build from
+//! Discord's own update CDN, verifies it, and applies Cat-Cord's binary
+//! patches locally. Discord's files are never redistributed by Cat-Cord;
+//! everything is fetched from Discord at install time.
+
+use std::collections::{BTreeMap, BTreeSet, HashSet};
+use std::error::Error;
+use std::fs;
+use std::io::Read;
+#[cfg(unix)]
+use std::os::unix::fs::FileExt;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+use sha2::{Digest, Sha256};
+
+type Result<T> = std::result::Result<T, Box<dyn Error>>;
+
+// Access-gate patch: overwrite the gate evaluator function's prologue
+// `55 41 57` (push rbp; push r15) with `b0 01 c3` (mov al,1; ret),
+// i.e. the check unconditionally returns "allowed". Evaluators are
+// located structurally (code references to the phoenix-app-access
+// experiment definitions, function boundaries from .eh_frame_hdr) —
+// the same approach as Vendicated's patcher, simplified for ELF x86-64.
+// Verified on development 2.0.101497 and canary 2.0.101583/101584.
+// The byte pattern below (mapped from canary 2.0.101583) is kept as a
+// fallback for builds where the structural search finds nothing.
+const GATE_ORIGINAL: [u8; 67] = [
+    0x60, 0xbc, 0x00, 0x00, 0xff, 0x74, 0x18, 0x80, 0xbf, 0x05, 0x8a, 0x00, 0x00, 0x00, 0x75, 0x0f,
+    0x50, 0xe8, 0x0a, 0x00, 0x00, 0x00, 0x3c, 0x01, 0x0f, 0x94, 0xc0, 0x48, 0x83, 0xc4, 0x08, 0xc3,
+    0x55, 0x41, 0x57, // <-- patch site
+    0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x53, 0x48, 0x81, 0xec, 0xc8, 0x00, 0x00, 0x00, 0xb3, 0x02,
+    0x83, 0xbf, 0x70, 0x34, 0x00, 0x00, 0x02, 0x0f, 0x84, 0x68, 0x01, 0x00, 0x00, 0x48, 0x83, 0xbf,
+];
+const GATE_SITE: usize = 32;
+const GATE_PATCHED: [u8; 3] = [0xb0, 0x01, 0xc3];
+const GATE_EXPERIMENTS: [&[u8]; 9] = [
+    b"2026-11-phoenix-app-access",
+    b"2026-12-phoenix-app-access",
+    b"2026-12-phoenix-app-access-desktop",
+    b"2027-01-phoenix-app-access",
+    b"2027-01-phoenix-app-access-desktop",
+    b"2027-02-phoenix-app-access",
+    b"2027-02-phoenix-app-access-desktop",
+    b"2027-03-phoenix-app-access",
+    b"2027-03-phoenix-app-access-desktop",
+];
+
+// Experiments patch (mapped from development 2.0.101497 and canary
+// 2.0.101583): the settings-panel visibility function tests a flag bit
+// per panel through a jump table in .rodata placed right after the
+// panel-title jump table. Panels 22 (DESKTOP_EXPERIMENTS), 23 (Build
+// Overrides) and 24 (Developer Options) share one entry target, a
+// `shr rsi, imm8` flag-test stub (bit 56 on dev/canary/ptb, bit 48
+// on stable). Copying any return-true entry
+// (`mov al,1; ret`) over the Experiments entry makes that panel
+// visible; the other two stay restricted. Vendicated's older matcher
+// (which expects `mov al,1` before the dispatch) no longer matches
+// either build, so the table is located structurally instead: title
+// strings -> references grouped by function (.eh_frame_hdr) -> title
+// table -> nearby visibility dispatch. Any failed check just skips
+// this patch (the gate patch still applies).
+const RET_TRUE: [u8; 3] = [0xb0, 0x01, 0xc3];
+// Restricted stub: `shr rsi, imm8` (48 c1 ee xx) — imm8 is the flag
+// bit position, which differs per channel (56 on dev/canary/ptb,
+// 48 on stable), so match the first 3 bytes + a sane shift amount.
+fn is_restricted_stub(b: Option<&[u8]>) -> bool {
+    matches!(b, Some([0x48, 0xC1, 0xEE, shift]) if *shift < 64)
+}
+const PANEL_TITLES: [&[u8]; 3] = [b"DESKTOP_EXPERIMENTS", b"Build Overrides", b"Developer Options"];
+
+// Telemetry block (on by default; --allow-telemetry opts out):
+// neutralize every automatic telemetry upload at its string literal
+// in .rodata by overwriting it with NUL bytes (same length, so no
+// offsets move). URL/DSN parsers reject NULs, so sending fails
+// closed no matter what in-app settings or environment variables
+// say — the env var *names* themselves are blanked so a set
+// SENTRY_DSN cannot override the hardcoded DSN either. Targets,
+// each required to appear exactly once in .rodata (mapped on
+// development 2.0.101497 and canary 2.0.101583/101584):
+//   - Sentry ingest host in the hardcoded DSN (crash reports funnel
+//     through it; unparseable DSN logs "crash reports: the DSN
+//     didn't parse" and disables the reporter)
+//   - dc-telemetry.net (analytics upload host, single build site)
+//   - datadog.discord.tools (APM trace upload host)
+//   - "/science" route segment (analytics upload path on the
+//     essential discord.com API host; the route file path
+//     "routes/science.rs" is excluded by the following-byte check)
+//   - SENTRY_DSN / HOOK_SENTRY_DSN / CRASH_REPORTS env names
+// Staff bug-report uploads (vibeyard.tools, manual only) and all
+// essential hosts (gateway, CDN, API) are left alone.
+
+const CHANNELS: [&str; 4] = ["canary", "ptb", "development", "stable"];
+const EXE_CANDIDATES: [&str; 4] = ["DiscordCanary", "DiscordDevelopment", "DiscordPTB", "Discord"];
+const ICON: &[u8] = include_bytes!("../../assets/brand/catcord-halo-256.png");
+
+const USAGE: &str = "\
+catcord-patch - install Discord Phoenix (official Rust build) patched by Cat-Cord
+
+USAGE:
+    catcord-patch [--channel canary|ptb|development|stable]
+                  [--install-dir DIR]
+                  [--distro PATH]        use a local full.distro instead of downloading
+                  [--no-experiments]     do not unlock the Experiments settings page
+                  [--allow-telemetry]    do not block telemetry/crash-reporting uploads
+                  [--no-cef]             also remove the embedded Chromium (~366 MB; breaks webview features like payments/apps)
+    catcord-patch --uninstall [--install-dir DIR]
+    catcord-patch --help
+
+Defaults: --channel canary (nightly), --install-dir ~/.local/share/catcord-phoenix
+          Experiments unlock on (the page, not every test feature inside it)
+          Telemetry blocking on (strict: overrides in-app settings and env vars)
+";
+
+struct Opts {
+    channel: String,
+    install_dir: PathBuf,
+    distro: Option<PathBuf>,
+    uninstall: bool,
+    experiments: bool,
+    telemetry: bool,
+    cef: bool,
+}
+
+struct Manifest {
+    version: String,
+    sha256: String,
+    size: u64,
+    url: String,
+}
+
+fn main() {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    if args.iter().any(|a| a == "--help" || a == "-h") {
+        print!("{USAGE}");
+        return;
+    }
+    match parse_args(&args).and_then(run) {
+        Ok(()) => {}
+        Err(e) => {
+            eprintln!("catcord-patch: {e}");
+            std::process::exit(1);
+        }
+    }
+}
+
+fn parse_args(args: &[String]) -> Result<Opts> {
+    let mut opts = Opts {
+        channel: "canary".to_string(),
+        install_dir: default_install_dir()?,
+        distro: None,
+        uninstall: false,
+        experiments: true,
+        telemetry: true,
+        cef: true,
+    };
+    let mut i = 0;
+    while i < args.len() {
+        match args[i].as_str() {
+            "--channel" => {
+                i += 1;
+                let v = args.get(i).ok_or("--channel needs a value")?;
+                if !CHANNELS.contains(&v.as_str()) {
+                    return Err(format!("unknown channel '{v}' (expected one of {})", CHANNELS.join(", ")).into());
+                }
+                opts.channel = v.clone();
+            }
+            "--install-dir" => {
+                i += 1;
+                opts.install_dir = PathBuf::from(args.get(i).ok_or("--install-dir needs a value")?);
+            }
+            "--distro" => {
+                i += 1;
+                opts.distro = Some(PathBuf::from(args.get(i).ok_or("--distro needs a value")?));
+            }
+            "--uninstall" => opts.uninstall = true,
+            "--no-experiments" => opts.experiments = false,
+            "--allow-telemetry" => opts.telemetry = false,
+            "--no-cef" => opts.cef = false,
+            other => return Err(format!("unknown argument '{other}'\n\n{USAGE}").into()),
+        }
+        i += 1;
+    }
+    Ok(opts)
+}
+
+fn run(opts: Opts) -> Result<()> {
+    if opts.uninstall {
+        return uninstall(&opts.install_dir);
+    }
+
+    let cache_dir = home()?.join(".cache/catcord-phoenix");
+    fs::create_dir_all(&cache_dir)?;
+
+    let (version, distro_path) = match &opts.distro {
+        Some(p) => (String::from("local file"), p.clone()),
+        None => {
+            let m = fetch_manifest(&opts.channel)?;
+            println!("Phoenix {} channel {} ({})", opts.channel, m.version, m.url);
+            check_url_allowed(&m.url)?;
+            let path = cache_dir.join(format!("{}-{}.distro", opts.channel, m.version));
+            if !path.exists() || sha256_file(&path)? != m.sha256 {
+                download(&m.url, &path)?;
+            } else {
+                println!("cached distro already present and verified");
+            }
+            let sha = sha256_file(&path)?;
+            if sha != m.sha256 {
+                return Err(format!("SHA-256 mismatch for {}: got {sha}, manifest says {}; refusing to use it", path.display(), m.sha256).into());
+            }
+            if m.size > 0 && fs::metadata(&path)?.len() != m.size {
+                return Err("size mismatch against manifest; refusing to use it".into());
+            }
+            println!("verified SHA-256 {sha}");
+            (m.version, path)
+        }
+    };
+
+    let staging = fresh_dir(&opts.install_dir.with_extension("staging"))?;
+    unpack(&distro_path, &staging)?;
+    let app_root = find_app_root(&staging)?;
+    if opts.install_dir.exists() {
+        println!("replacing existing install at {}", opts.install_dir.display());
+        fs::remove_dir_all(&opts.install_dir)?;
+    }
+    fs::rename(&app_root, &opts.install_dir)?;
+    let _ = fs::remove_dir_all(&staging);
+
+    let exe_rel = find_main_exe_rel(&opts.install_dir)
+        .ok_or_else(|| format!("{} does not contain a recognizable Phoenix executable", opts.install_dir.display()))?;
+    let bin = opts.install_dir.join(&exe_rel);
+    // Stream the binary in chunks (Bin) instead of loading it into
+    // RAM: peak memory stays at chunk size, not file size.
+    let bin_file = fs::OpenOptions::new().read(true).write(true).open(&bin)?;
+    let mut magic = [0u8; 4];
+    if read_exact_at(&bin_file, 0, &mut magic).is_some() && &magic == b"\x7fELF" {
+        let Some(bin_data) = Bin::open(bin_file) else {
+            return Err(format!("{} does not look like an ELF binary; refusing to patch", bin.display()).into());
+        };
+        apply_gate_patch_data(&bin_data, &version)?;
+        if opts.experiments {
+            apply_experiments_patch_data(&bin_data);
+        } else {
+            println!("skipping experiments patch (--no-experiments)");
+        }
+        if opts.telemetry {
+            apply_telemetry_patch_data(&bin_data);
+        } else {
+            println!("skipping telemetry block (--allow-telemetry)");
+        }
+        drop(bin_data);
+    } else {
+        // Windows (PE) / macOS (Mach-O) build: structural ELF
+        // finders cannot run; try the byte-pattern gate patch only.
+        println!("warning: binary is not ELF (Windows/macOS build); structural patches unavailable, trying byte-pattern gate patch only");
+        let len = bin_file.metadata()?.len();
+        apply_gate_pattern(&bin_file, len, &version)?;
+        println!("warning: experiments patch skipped (non-ELF build)");
+        println!("warning: telemetry block skipped (non-ELF build)");
+        drop(bin_file);
+    }
+    if !opts.cef {
+        remove_cef_module(&opts.install_dir);
+    }
+    let exe = make_executable(&opts.install_dir, &exe_rel)?;
+    write_desktop_entry(&opts.install_dir, &exe)?;
+    // Install receipt for the Cat-Cord Installer UI: what version,
+    // which channel, which options were applied, and when.
+    let installed_at = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0);
+    let receipt = serde_json::json!({
+        "version": version,
+        "channel": opts.channel,
+        "experiments": opts.experiments,
+        "telemetry_blocked": opts.telemetry,
+        "cef_removed": !opts.cef,
+        "exe": exe.to_string_lossy(),
+        "installed_at": installed_at,
+    });
+    if let Err(e) = fs::write(
+        opts.install_dir.join(".catcord-install.json"),
+        serde_json::to_string_pretty(&receipt).unwrap() + "\n",
+    ) {
+        println!("warning: could not write install receipt: {e}");
+    }
+
+    println!("\nInstalled patched Phoenix {version} to {}", opts.install_dir.display());
+    println!("Launch it with: {}", opts.install_dir.join(&exe).display());
+    Ok(())
+}
+
+fn home() -> Result<PathBuf> {
+    std::env::var_os("HOME")
+        .or_else(|| std::env::var_os("USERPROFILE"))
+        .map(PathBuf::from)
+        .ok_or_else(|| "HOME is not set".into())
+}
+
+fn default_install_dir() -> Result<PathBuf> {
+    Ok(home()?.join(".local/share/catcord-phoenix"))
+}
+
+fn fetch_manifest(channel: &str) -> Result<Manifest> {
+    let platform = if cfg!(target_os = "windows") {
+        "win"
+    } else if cfg!(target_os = "macos") {
+        "osx"
+    } else {
+        "linux"
+    };
+    let arch = match std::env::consts::ARCH {
+        "x86_64" => "x64",
+        "aarch64" => "arm64",
+        other => other,
+    };
+    let url = format!(
+        "https://discord.com/api/updates/distributions/phoenix/manifests/latest?channel={channel}&platform={platform}&arch={arch}"
+    );
+    let out = Command::new("curl")
+        .args(["-fsSL", "--retry", "3", &url])
+        .output()
+        .map_err(|e| format!("could not run curl (install curl?): {e}"))?;
+    if !out.status.success() {
+        return Err(format!("fetching the {} manifest failed (curl exit {})", channel, out.status).into());
+    }
+    let v: serde_json::Value = serde_json::from_slice(&out.stdout)?;
+    let full = &v["full"];
+    let host_version = full["host_version"]
+        .as_array()
+        .ok_or("manifest has no full.host_version array")?;
+    let version = host_version
+        .iter()
+        .filter_map(|n| n.as_u64())
+        .map(|n| n.to_string())
+        .collect::<Vec<_>>()
+        .join(".");
+    if version.is_empty() {
+        return Err("manifest host_version is empty".into());
+    }
+    Ok(Manifest {
+        version,
+        sha256: full["package_sha256"].as_str().ok_or("manifest has no package_sha256")?.to_string(),
+        size: full["package_size"].as_u64().unwrap_or(0),
+        url: full["url"].as_str().ok_or("manifest has no download url")?.to_string(),
+    })
+}
+
+/// Only Discord's own package CDN may serve the build; a hostile or broken
+/// manifest must not be able to point the download anywhere else.
+fn check_url_allowed(url: &str) -> Result<()> {
+    let rest = url.strip_prefix("https://").ok_or("download url is not https")?;
+    let (host, path) = rest.split_once('/').ok_or("download url has no path")?;
+    if host.ends_with(".dl2.discordapp.net") && path.starts_with("distro/phoenix/") {
+        Ok(())
+    } else {
+        Err(format!("refusing download url outside Discord's package CDN: {url}").into())
+    }
+}
+
+fn download(url: &str, dest: &Path) -> Result<()> {
+    println!("downloading {url}\n  -> {}", dest.display());
+    let status = Command::new("curl")
+        .args(["-fSL", "--retry", "3", "--retry-delay", "2", "-o"])
+        .arg(dest)
+        .arg(url)
+        .status()?;
+    if !status.success() {
+        return Err(format!("download failed (curl exit {status})").into());
+    }
+    Ok(())
+}
+
+fn sha256_file(path: &Path) -> Result<String> {
+    let mut hasher = Sha256::new();
+    let mut f = fs::File::open(path)?;
+    let mut buf = [0u8; 1 << 20];
+    loop {
+        let n = f.read(&mut buf)?;
+        if n == 0 {
+            break;
+        }
+        hasher.update(&buf[..n]);
+    }
+    Ok(hasher.finalize().iter().map(|b| format!("{b:02x}")).collect())
+}
+
+fn fresh_dir(path: &Path) -> Result<PathBuf> {
+    if path.exists() {
+        fs::remove_dir_all(path)?;
+    }
+    fs::create_dir_all(path)?;
+    Ok(path.to_path_buf())
+}
+
+fn unpack(distro: &Path, staging: &Path) -> Result<()> {
+    println!("unpacking {} (brotli tar)...", distro.display());
+    let file = fs::File::open(distro)?;
+    let decoder = brotli::Decompressor::new(file, 1 << 20);
+    let mut archive = tar::Archive::new(decoder);
+    archive.unpack(staging)?;
+    Ok(())
+}
+
+// Main Phoenix executable relative to an install root, per
+// platform layout (Linux: bin/discord-phoenix, Windows:
+// Discord.exe at root, macOS: <App>.app/Contents/MacOS/<exe>).
+fn find_main_exe_rel(base: &Path) -> Option<PathBuf> {
+    for rel in ["bin/discord-phoenix", "Discord.exe", "DiscordDevelopment.exe", "DiscordPTB.exe"] {
+        if base.join(rel).is_file() {
+            return Some(PathBuf::from(rel));
+        }
+    }
+    if let Ok(entries) = fs::read_dir(base) {
+        for entry in entries.flatten() {
+            let p = entry.path();
+            if p.extension().map(|e| e == "app").unwrap_or(false) {
+                for name in ["Discord", "Discord Development", "Discord Canary", "Discord PTB"] {
+                    let exe = p.join("Contents/MacOS").join(name);
+                    if exe.is_file() {
+                        if let Ok(rel) = exe.strip_prefix(base) {
+                            return Some(rel.to_path_buf());
+                        }
+                    }
+                }
+            }
+        }
+    }
+    None
+}
+
+fn find_app_root(staging: &Path) -> Result<PathBuf> {
+    for cand in [staging.join("files"), staging.to_path_buf()] {
+        if find_main_exe_rel(&cand).is_some() {
+            return Ok(cand);
+        }
+    }
+    Err(format!("{} does not look like a Phoenix build (no recognizable Phoenix executable)", staging.display()).into())
+}
+
+// Locate gate evaluator function starts: RELATIVE relocations whose
+// addend is a phoenix-app-access experiment string give the
+// definition slots ({ptr,len} slices in .data.rel.ro); code
+// references those slots (or a struct field just before them, or a
+// GOT slot pointing at them); the containing function's start (via
+// .eh_frame_hdr) beginning with `push rbp` is an evaluator.
+fn find_gate_evaluators(bin: &Bin) -> Option<Vec<u64>> {
+    let secs = &bin.secs;
+    let text = section_by_name(secs, ".text")?;
+    let rodata = section_by_name(secs, ".rodata")?;
+    let rela = section_by_name(secs, ".rela.dyn")?;
+    // All 9 names share "phoenix-app-access" at offset 8, so one
+    // search finds every candidate name start (pos - 8). Slot
+    // validation below checks the full name bytes at each addend,
+    // so stray substring occurrences are harmless.
+    let mut str_vas: HashSet<u64> = HashSet::new();
+    for pos in bin.find_all_in_range(rodata.off, rodata.size, b"phoenix-app-access") {
+        if pos >= 8 {
+            str_vas.insert(rodata.addr + (pos - 8) as u64);
+        }
+    }
+    if str_vas.is_empty() {
+        return None;
+    }
+    // Definition slots: RELATIVE relocations to an experiment string
+    // whose length field matches a known experiment name at the
+    // addend. Streamed in one rela pass; only the few matching
+    // slots are kept. (Rust rodata strings are not NUL-terminated,
+    // so match the stored length against the name bytes instead.)
+    let mut slots: HashSet<u64> = HashSet::new();
+    bin.scan_rela(rela, &mut |slot, info, add| {
+        if info & 0xFFFF_FFFF != 8 || add < 0 {
+            return true;
+        }
+        let addend = add as u64;
+        if !str_vas.contains(&addend) {
+            return true;
+        }
+        if let Some(len) = bin.qword_at_va(slot.wrapping_add(8)) {
+            if GATE_EXPERIMENTS.iter().any(|name| {
+                name.len() as u64 == len && bin.va_starts_with(addend, name)
+            }) {
+                slots.insert(slot);
+            }
+        }
+        true
+    });
+    if slots.is_empty() {
+        return None;
+    }
+    let image_end = secs.iter().filter(|s| s.flags & 2 != 0)
+        .map(|s| s.addr.saturating_add(s.size)).max().unwrap_or(0);
+    let is_data_ptr = |p: u64| (rodata.addr..image_end).contains(&p);
+    // Struct fields just before a definition slot (16/32 bytes back
+    // with a small length field and a data pointer), walking a chain.
+    let mut targets: HashSet<u64> = slots.clone();
+    for &slot in &slots {
+        for step in [16u64, 32] {
+            let Some(prev) = slot.checked_sub(step) else { break };
+            let Some(len) = bin.qword_at_va(prev + 8) else { break };
+            if !(1..=256).contains(&len) {
+                break;
+            }
+            let ptr = bin.rela_addend_at(rela, prev)
+                .or_else(|| bin.qword_at_va(prev)).unwrap_or(0);
+            if !is_data_ptr(ptr) {
+                break;
+            }
+            targets.insert(prev);
+        }
+    }
+    // One GOT indirection level: relocation slots holding a
+    // definition (or preceding-field) address.
+    let mut got_targets: Vec<u64> = Vec::new();
+    bin.scan_rela(rela, &mut |off_, info, add| {
+        if info & 0xFFFF_FFFF == 8 && add >= 0 && targets.contains(&(add as u64)) {
+            got_targets.push(off_);
+        }
+        true
+    });
+    targets.extend(got_targets);
+    let eh = EhHdr::new(bin)?;
+    let mut starts: BTreeSet<u64> = BTreeSet::new();
+    for (pc, _) in bin.lea_refs(text, &targets) {
+        let Some((start, _)) = eh.find(bin, pc) else { continue };
+        if bin.va_starts_with(start, &[0x55, 0x41, 0x57]) || bin.va_starts_with(start, &RET_TRUE) {
+            starts.insert(start);
+        }
+    }
+    if starts.is_empty() { None } else { Some(starts.into_iter().collect()) }
+}
+
+fn apply_gate_patch_data(bin: &Bin, version: &str) -> Result<()> {
+    // Structural search first (survives rebuilds); byte pattern below
+    // is the fallback.
+    if let Some(starts) = find_gate_evaluators(bin) {
+        let mut applied = 0usize;
+        for start in &starts {
+            if let Some(off) = va_to_off(&bin.secs, *start) {
+                if !bin.va_starts_with(*start, &RET_TRUE) {
+                    bin.write_at(off as u64, &RET_TRUE)?;
+                    applied += 1;
+                }
+            }
+        }
+        if applied > 0 {
+            println!("gate patch applied to bin/discord-phoenix ({applied} evaluator(s))");
+        } else {
+            println!("gate patch already present");
+        }
+        return Ok(());
+    }
+    apply_gate_pattern(&bin.file, bin.len, version)
+}
+
+// Byte-pattern gate patch (fallback when structural search fails,
+// and the only gate path for non-ELF Windows/macOS binaries).
+fn apply_gate_pattern(file: &std::fs::File, len: u64, version: &str) -> Result<()> {
+    let hits = find_all_in_range(file, 0, len, &GATE_ORIGINAL, 8 << 20);
+    match hits.len() {
+        1 => {
+            let at = hits[0] + GATE_SITE;
+            write_at_file(file, at as u64, &GATE_PATCHED)?;
+            println!("gate patch applied to bin/discord-phoenix");
+            Ok(())
+        }
+        0 => {
+            // Already patched? The expected window with the patched bytes.
+            let mut patched = GATE_ORIGINAL;
+            patched[GATE_SITE..GATE_SITE + 3].copy_from_slice(&GATE_PATCHED);
+            if find_all_in_range(file, 0, len, &patched, 8 << 20).len() == 1 {
+                println!("gate patch already present");
+                Ok(())
+            } else {
+                Err(format!(
+                    "gate patch pattern not found in build {version}. Discord likely rebuilt this function; \
+                     try another channel (--channel ptb/stable) or report the version."
+                )
+                .into())
+            }
+        }
+        n => Err(format!("gate patch pattern matches {n} places in build {version}; ambiguous, refusing to patch").into()),
+    }
+}
+
+struct Section {
+    name: String,
+    addr: u64,
+    off: u64,
+    size: u64,
+    flags: u64,
+}
+
+fn read_exact_at(file: &std::fs::File, off: u64, buf: &mut [u8]) -> Option<()> {
+    let mut done = 0usize;
+    while done < buf.len() {
+        #[cfg(unix)]
+        let r = file.read_at(&mut buf[done..], off + done as u64);
+        #[cfg(windows)]
+        let r = {
+            use std::os::windows::fs::FileExt as _;
+            file.seek_read(&mut buf[done..], off + done as u64)
+        };
+        match r {
+            Ok(0) => return None,
+            Ok(n) => done += n,
+            Err(_) => return None,
+        }
+    }
+    Some(())
+}
+
+fn write_at_file(file: &std::fs::File, off: u64, bytes: &[u8]) -> std::io::Result<()> {
+    #[cfg(unix)]
+    {
+        file.write_all_at(bytes, off)
+    }
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::FileExt as _;
+        let mut done = 0usize;
+        while done < bytes.len() {
+            let n = file.seek_write(&bytes[done..], off + done as u64)?;
+            if n == 0 {
+                return Err(std::io::Error::new(std::io::ErrorKind::WriteZero, "seek_write wrote 0 bytes"));
+            }
+            done += n;
+        }
+        Ok(())
+    }
+}
+
+// Streaming substring search over a file range (positions relative
+// to `start`). Reads in `chunk`-sized blocks with a needle-overlap
+// carry between blocks, so peak memory stays at chunk size instead
+// of the whole range. memmem is non-overlapping; none of our
+// needles can overlap themselves.
+fn find_all_in_range(
+    file: &std::fs::File,
+    start: u64,
+    size: u64,
+    needle: &[u8],
+    chunk: usize,
+) -> Vec<usize> {
+    if needle.is_empty() || size < needle.len() as u64 || chunk == 0 {
+        return Vec::new();
+    }
+    let mut out = Vec::new();
+    let carry_len = needle.len() - 1;
+    let mut tail: Vec<u8> = Vec::new();
+    let mut pos = start;
+    let end = start + size;
+    while pos < end {
+        let want = std::cmp::min(chunk as u64, end - pos) as usize;
+        let mut buf = Vec::with_capacity(tail.len() + want);
+        buf.extend_from_slice(&tail);
+        let base_len = buf.len();
+        buf.resize(base_len + want, 0);
+        if read_exact_at(file, pos, &mut buf[base_len..]).is_none() {
+            break;
+        }
+        let buf_abs_start = pos - tail.len() as u64;
+        for m in memchr::memmem::find_iter(&buf, needle) {
+            let abs = buf_abs_start + m as u64;
+            // Report matches that extend into this chunk (they were
+            // not yet complete in the previous chunk's buffer);
+            // matches ending at or before `pos` were already reported.
+            if abs + needle.len() as u64 > pos {
+                out.push((abs - start) as usize);
+            }
+        }
+        if carry_len > 0 {
+            let keep = std::cmp::min(carry_len, buf.len());
+            tail = buf[buf.len() - keep..].to_vec();
+        } else {
+            tail.clear();
+        }
+        pos += want as u64;
+    }
+    out
+}
+
+// The target binary on disk, accessed in chunks. Finders never hold
+// the whole ~450 MB file in RAM: scans stream in `chunk`-sized
+// blocks and random lookups are small pread()s. Peak RSS during
+// install is then dominated by the unpack phase, not the patching.
+struct Bin {
+    file: std::fs::File,
+    secs: Vec<Section>,
+    len: u64,
+    chunk: usize,
+}
+
+impl Bin {
+    fn open(file: std::fs::File) -> Option<Bin> {
+        let len = file.metadata().ok()?.len();
+        let mut hdr = [0u8; 64];
+        read_exact_at(&file, 0, &mut hdr)?;
+        if &hdr[0..4] != b"\x7fELF" || hdr[4] != 2 || hdr[5] != 1 {
+            return None;
+        }
+        let u16_at = |at: usize| -> Option<u16> {
+            Some(u16::from_le_bytes(hdr.get(at..at + 2)?.try_into().ok()?))
+        };
+        let u64_at = |at: usize| -> Option<u64> {
+            Some(u64::from_le_bytes(hdr.get(at..at + 8)?.try_into().ok()?))
+        };
+        let shoff = u64_at(0x28)? as usize;
+        let (entsize, shnum, shstrndx) =
+            (u16_at(0x3A)? as usize, u16_at(0x3C)? as usize, u16_at(0x3E)? as usize);
+        if entsize < 64 || shoff.checked_add(shnum.checked_mul(entsize)?)? > len as usize || shstrndx >= shnum {
+            return None;
+        }
+        let mut shbytes = vec![0u8; shnum * entsize];
+        read_exact_at(&file, shoff as u64, &mut shbytes)?;
+        let mut raw = Vec::with_capacity(shnum);
+        for n in 0..shnum {
+            let o = n * entsize;
+            let f = |rel: usize, l: usize| shbytes.get(o + rel..o + rel + l);
+            let nameoff = u32::from_le_bytes(f(0, 4)?.try_into().ok()?);
+            let flags = u64::from_le_bytes(f(8, 8)?.try_into().ok()?);
+            let addr = u64::from_le_bytes(f(16, 8)?.try_into().ok()?);
+            let off = u64::from_le_bytes(f(24, 8)?.try_into().ok()?);
+            let size = u64::from_le_bytes(f(32, 8)?.try_into().ok()?);
+            raw.push((nameoff, flags, addr, off, size));
+        }
+        let (_, _, _, shstr_off, shstr_size) = raw[shstrndx];
+        if shstr_size > (1 << 20) {
+            return None;
+        }
+        let mut shstr = vec![0u8; shstr_size as usize];
+        read_exact_at(&file, shstr_off, &mut shstr)?;
+        let secs = raw.into_iter().map(|(nameoff, flags, addr, off, size)| {
+            let name = shstr.get(nameoff as usize..).map(|s| {
+                let end = s.iter().position(|&c| c == 0).unwrap_or(s.len());
+                String::from_utf8_lossy(&s[..end]).into_owned()
+            }).unwrap_or_default();
+            Section { name, addr, off, size, flags }
+        }).collect();
+        Some(Bin { file, secs, len, chunk: 8 << 20 })
+    }
+
+    fn read_at(&self, off: u64, buf: &mut [u8]) -> Option<()> {
+        read_exact_at(&self.file, off, buf)
+    }
+
+    fn read_range(&self, off: u64, len: usize) -> Option<Vec<u8>> {
+        let mut v = vec![0u8; len];
+        self.read_at(off, &mut v)?;
+        Some(v)
+    }
+
+    fn read_va(&self, va: u64, n: usize) -> Option<Vec<u8>> {
+        let o = va_to_off(&self.secs, va)?;
+        self.read_range(o as u64, n)
+    }
+
+    fn i32_at_va(&self, va: u64) -> Option<i32> {
+        let o = va_to_off(&self.secs, va)?;
+        let mut b = [0u8; 4];
+        self.read_at(o as u64, &mut b)?;
+        Some(i32::from_le_bytes(b))
+    }
+
+    fn qword_at_va(&self, va: u64) -> Option<u64> {
+        let o = va_to_off(&self.secs, va)?;
+        let mut b = [0u8; 8];
+        self.read_at(o as u64, &mut b)?;
+        Some(u64::from_le_bytes(b))
+    }
+
+    fn va_starts_with(&self, va: u64, prefix: &[u8]) -> bool {
+        self.read_va(va, prefix.len()).map(|v| v.as_slice() == prefix).unwrap_or(false)
+    }
+
+    fn write_at(&self, off: u64, bytes: &[u8]) -> std::io::Result<()> {
+        write_at_file(&self.file, off, bytes)
+    }
+
+    fn find_all_in_range(&self, start: u64, size: u64, needle: &[u8]) -> Vec<usize> {
+        find_all_in_range(&self.file, start, size, needle, self.chunk)
+    }
+
+    // Streaming scan_rela(task): visit (r_offset, r_info, r_addend)
+    // for each 24-byte RELA record; closure returns false to stop.
+    fn scan_rela(&self, rela: &Section, f: &mut dyn FnMut(u64, u64, i64) -> bool) {
+        let chunk = (self.chunk / 24).max(1) * 24;
+        let mut pos = rela.off;
+        let end = rela.off + rela.size;
+        while pos < end {
+            let want = std::cmp::min(chunk as u64, end - pos) as usize;
+            let Some(buf) = self.read_range(pos, want) else { return };
+            for e in buf.chunks_exact(24) {
+                let r_off = u64::from_le_bytes(e[0..8].try_into().unwrap());
+                let r_info = u64::from_le_bytes(e[8..16].try_into().unwrap());
+                let r_add = i64::from_le_bytes(e[16..24].try_into().unwrap());
+                if !f(r_off, r_info, r_add) {
+                    return;
+                }
+            }
+            pos += want as u64;
+        }
+    }
+
+    fn rela_addend_at(&self, rela: &Section, want_off: u64) -> Option<u64> {
+        let mut found = None;
+        self.scan_rela(rela, &mut |o, info, add| {
+            if info & 0xFFFF_FFFF == 8 && o == want_off && add >= 0 {
+                found = Some(add as u64);
+                false
+            } else {
+                true
+            }
+        });
+        found
+    }
+}
+
+fn section_by_name<'a>(secs: &'a [Section], name: &str) -> Option<&'a Section> {
+    secs.iter().find(|s| s.name == name)
+}
+
+fn va_to_off(secs: &[Section], va: u64) -> Option<usize> {
+    secs.iter()
+        .filter(|s| s.flags & 2 != 0)
+        .find(|s| va >= s.addr && va < s.addr + s.size)
+        .map(|s| (s.off + (va - s.addr)) as usize)
+}
+
+// (i32/byte VA reads now live on Bin: i32_at_va/qword_at_va/va_starts_with.)
+
+// Function boundaries from .eh_frame_hdr: a sorted table of FDE start
+// addresses (datarel i32 offsets from the section address). The
+// function containing an address runs to the next FDE start.
+struct EhHdr {
+    addr: u64,
+    table_off: usize,
+    count: usize,
+}
+
+impl EhHdr {
+    fn new(bin: &Bin) -> Option<Self> {
+        let s = section_by_name(&bin.secs, ".eh_frame_hdr")?;
+        let off = s.off as usize;
+        let mut hdr = [0u8; 12];
+        bin.read_at(s.off, &mut hdr)?;
+        if hdr[0] != 1 || hdr[2] != 0x03 || hdr[3] != 0x3B {
+            return None; // not udata4 count + datarel/sdata4 table
+        }
+        let count = u32::from_le_bytes(hdr[8..12].try_into().ok()?) as usize;
+        Some(Self { addr: s.addr, table_off: off + 12, count })
+    }
+
+    fn init_at(&self, bin: &Bin, idx: usize) -> Option<u64> {
+        let mut b = [0u8; 4];
+        bin.read_at((self.table_off + idx * 8) as u64, &mut b)?;
+        let raw = i32::from_le_bytes(b);
+        Some(self.addr.wrapping_add(raw as i64 as u64))
+    }
+
+    fn find(&self, bin: &Bin, va: u64) -> Option<(u64, u64)> {
+        let (mut lo, mut hi) = (0usize, self.count);
+        while lo < hi {
+            let mid = (lo + hi) / 2;
+            if self.init_at(bin, mid)? <= va { lo = mid + 1; } else { hi = mid; }
+        }
+        if lo == 0 { return None; }
+        let start = self.init_at(bin, lo - 1)?;
+        let end = if lo < self.count { self.init_at(bin, lo)? } else { start + 0x100000 };
+        Some((start, end))
+    }
+}
+
+impl Bin {
+    // RIP-relative LEA/MOV references in .text to any address in
+    // `targets`, streaming .text in chunks (one SIMD pass over REX
+    // bytes per chunk, with a 7-byte overlap into the next chunk so
+    // instructions crossing chunk boundaries are still decoded).
+    fn lea_refs(&self, text: &Section, targets: &HashSet<u64>) -> Vec<(u64, u64)> {
+        let mut out = Vec::new();
+        let mut base = text.off;
+        let end = text.off + text.size;
+        while base < end {
+            let want = std::cmp::min(self.chunk as u64, end - base) as usize;
+            let ext = std::cmp::min(want + 7, (self.len - base) as usize);
+            let Some(code) = self.read_range(base, ext) else { break };
+            for i in memchr::memchr2_iter(0x48, 0x4C, &code) {
+                if i >= want || i + 7 > code.len() {
+                    break;
+                }
+                let opcode = code[i + 1];
+                if (opcode != 0x8D && opcode != 0x8B) || code[i + 2] & 0xC7 != 5 {
+                    continue;
+                }
+                let pc = text.addr + (base - text.off) + i as u64;
+                let disp = i32::from_le_bytes(code[i + 3..i + 7].try_into().unwrap()) as i64;
+                let Some(target) = pc.checked_add_signed(7 + disp) else { continue };
+                if targets.contains(&target) {
+                    out.push((pc, target));
+                }
+            }
+            base += want as u64;
+        }
+        out
+    }
+
+    fn read_jump_table(&self, pc: u64) -> Option<u64> {
+        let off = va_to_off(&self.secs, pc)?;
+        let mut b = [0u8; 20];
+        self.read_at(off as u64, &mut b)?;
+        decode_jump_table(&b, pc)
+    }
+}
+
+// Decode `lea tab,[rip+disp]; movslq tgt,[tab+idx*4]; add tgt,tab; jmp tgt`
+// at `pc` (port of Vendicated's readX64JumpTable). `b` holds the 20
+// bytes starting at `pc`. Returns the table address in .rodata.
+fn decode_jump_table(b: &[u8], pc: u64) -> Option<u64> {
+    if b.len() < 20 {
+        return None;
+    }
+    if b[0] & 0xFB != 0x48 || b[1] != 0x8D {
+        return None;
+    }
+    let lea = b[2];
+    let table = ((b[0] & 4) << 1) | ((lea >> 3) & 7);
+    let (rex, operand, sib) = (b[7], b[9], b[10]);
+    let target = ((rex & 4) << 1) | ((operand >> 3) & 7);
+    let index = ((rex & 2) << 2) | ((sib >> 3) & 7);
+    let move_rex = 0x48 | ((target >> 3) << 2) | ((index >> 3) << 1) | (table >> 3);
+    let move_operand = 4 | ((target & 7) << 3);
+    let move_sib = 0x80 | ((index & 7) << 3) | (table & 7);
+    if lea & 0xC7 != 5 || b[7] != move_rex || b[8] != 0x63 || b[9] != move_operand || b[10] != move_sib
+        || (table & 7) == 5 || table == 4 || index == 4 || target == 4
+        || table == index || target == table
+    {
+        return None;
+    }
+    let add = 11;
+    let opcode = b[add + 1];
+    if opcode != 0x01 && opcode != 0x03 {
+        return None;
+    }
+    let (reg, rm) = if opcode == 0x01 { (table, target) } else { (target, table) };
+    let add_rex = 0x48 | ((reg >> 3) << 2) | (rm >> 3);
+    let add_operand = 0xC0 | ((reg & 7) << 3) | (rm & 7);
+    let jump: &[u8] = if target < 8 { &[0xFF, 0xE0 | target] } else { &[0x41, 0xFF, 0xE0 | (target & 7)] };
+    if b[add] != add_rex || b[add + 2] != add_operand || &b[add + 3..add + 3 + jump.len()] != jump {
+        return None;
+    }
+    let disp = i32::from_le_bytes(b[3..7].try_into().ok()?) as i64;
+    pc.checked_add_signed(7 + disp)
+}
+
+// Locate the panel-title jump table and the panel indices of the
+// three restricted panels. Returns (table addr, [exp, build, dev]).
+fn find_title_table(bin: &Bin) -> Option<(u64, [usize; 3])> {
+    let secs = &bin.secs;
+    let text = section_by_name(secs, ".text")?;
+    let rodata = section_by_name(secs, ".rodata")?;
+    let mut targets: HashSet<u64> = HashSet::new();
+    let mut title_of: BTreeMap<u64, usize> = BTreeMap::new();
+    for (ti, title) in PANEL_TITLES.iter().enumerate() {
+        for pos in bin.find_all_in_range(rodata.off, rodata.size, title) {
+            let va = rodata.addr + pos as u64;
+            targets.insert(va);
+            title_of.insert(va, ti);
+        }
+    }
+    let eh = EhHdr::new(bin)?;
+    let mut groups: BTreeMap<(u64, u64), Vec<(u64, usize)>> = BTreeMap::new();
+    for (pc, t) in bin.lea_refs(text, &targets) {
+        if let (Some(ti), Some(range)) = (title_of.get(&t), eh.find(bin, pc)) {
+            groups.entry(range).or_default().push((pc, *ti));
+        }
+    }
+    let mut found: Vec<((u64, u64), Vec<(u64, usize)>)> = groups.into_iter()
+        .filter(|(_, refs)| refs.iter().map(|r| r.1).collect::<HashSet<_>>() == HashSet::from([0, 1, 2]))
+        .collect();
+    if found.len() != 1 {
+        return None;
+    }
+    let ((fn_start, fn_end), trefs) = found.pop()?;
+    let first_ref = trefs.iter().map(|r| r.0).min()?;
+    // Scan this function (before the first title reference) for the
+    // jump-table dispatch that serves all three panels.
+    let win_off = va_to_off(secs, fn_start)?;
+    let win_end = va_to_off(secs, first_ref)?;
+    if win_end - win_off > (16 << 20) {
+        return None; // sanity bound; real title functions are a few KB here
+    }
+    let window = bin.read_range(win_off as u64, win_end - win_off)?;
+    let mut result: Option<(u64, [usize; 3])> = None;
+    for i in 1..window.len().saturating_sub(6) {
+        if window[i] != 0x8D || (window[i - 1] != 0x48 && window[i - 1] != 0x4C) {
+            continue;
+        }
+        let pc = fn_start + (i - 1) as u64;
+        let Some(table) = bin.read_jump_table(pc) else { continue };
+        let mut entries = Vec::new();
+        for idx in 0..256 {
+            let Some(d) = bin.i32_at_va(table + idx * 4) else { break };
+            let Some(e) = table.checked_add_signed(d as i64) else { break };
+            if !(fn_start..fn_end).contains(&e) { break; }
+            entries.push(e);
+        }
+        if entries.len() < 10 {
+            continue;
+        }
+        let sorted: BTreeSet<u64> = entries.iter().copied().collect();
+        let mut panels: [Option<usize>; 3] = [None, None, None];
+        let mut ok = true;
+        for (rpc, ti) in &trefs {
+            let Some(tgt) = sorted.iter().rev().find(|&&e| e <= *rpc && *rpc < e + 0x140) else { ok = false; break };
+            let Some(idx) = entries.iter().position(|&e| e == *tgt) else { ok = false; break };
+            match panels[*ti] {
+                Some(prev) if prev != idx => { ok = false; break; }
+                _ => panels[*ti] = Some(idx),
+            }
+        }
+        let panels = match panels { [Some(a), Some(b), Some(c)] => [a, b, c], _ => continue };
+        if !ok || panels.iter().collect::<HashSet<_>>().len() != 3 {
+            continue;
+        }
+        if result.is_some() {
+            return None; // ambiguous
+        }
+        result = Some((table, panels));
+    }
+    result
+}
+
+// Find the Experiments visibility entry to overwrite. Returns
+// (entry file offset, replacement entry bytes, already patched?).
+fn find_experiments_entry(bin: &Bin) -> Option<(usize, [u8; 4], bool)> {
+    let secs = &bin.secs;
+    let text = section_by_name(secs, ".text")?;
+    let (title_table, panels) = find_title_table(bin)?;
+    if panels.iter().max().copied().unwrap_or(usize::MAX) >= 64 {
+        return None; // visibility tables we read hold 64 entries
+    }
+    let nearby: HashSet<u64> = (20..256u64).map(|k| title_table + k * 4).collect();
+    let mut candidates: BTreeSet<(usize, [u8; 4], bool)> = BTreeSet::new();
+    let mut already: BTreeSet<(usize, [u8; 4], bool)> = BTreeSet::new();
+    for (pc, taddr) in bin.lea_refs(text, &nearby) {
+        let Some(table) = bin.read_jump_table(pc) else { continue };
+        if table != taddr {
+            continue;
+        }
+        let Some(table_off) = va_to_off(secs, table) else { continue };
+        let entries: Vec<u64> = (0..64).map(|k| {
+            bin.i32_at_va(table + k * 4)
+                .and_then(|d| table.checked_add_signed(d as i64))
+                .unwrap_or(u64::MAX)
+        }).collect();
+        let Some(src_idx) = entries.iter().position(|&e| bin.va_starts_with(e, &RET_TRUE)) else { continue };
+        if entries.iter().filter(|&&e| bin.va_starts_with(e, &RET_TRUE)).count() < 3 {
+            continue;
+        }
+        let src: [u8; 4] = bin.read_va(table + (src_idx * 4) as u64, 4)?.try_into().ok()?;
+        let first_max = panels.iter().min().copied()?;
+        for first in 0..=first_max {
+            let (ie, ib, id) = (panels[0] - first, panels[1] - first, panels[2] - first);
+            let (te, tb, td) = (entries[ie], entries[ib], entries[id]);
+            let near = entries[..=ie.max(ib).max(id)]
+                .iter().filter(|&&e| e.abs_diff(pc) <= 0x400).count();
+            if near < 10 {
+                continue;
+            }
+            if te == tb && tb == td && is_restricted_stub(bin.read_va(te, 4).as_deref())
+                && te.abs_diff(pc) <= 0x400
+            {
+                candidates.insert((table_off + ie * 4, src, false));
+            } else if bin.va_starts_with(te, &RET_TRUE)
+                && tb == td && is_restricted_stub(bin.read_va(tb, 4).as_deref())
+            {
+                // Possibly already patched. A shifted window on a stock
+                // binary matches this too, so only honour it when no
+                // real patch candidate exists (handled below).
+                let cur: [u8; 4] = bin.read_va(table + (ie * 4) as u64, 4)?.try_into().ok()?;
+                already.insert((table_off + ie * 4, cur, true));
+            }
+        }
+    }
+    if candidates.len() == 1 {
+        candidates.into_iter().next()
+    } else if candidates.is_empty() && already.len() == 1 {
+        already.into_iter().next()
+    } else {
+        None
+    }
+}
+
+fn apply_experiments_patch_data(bin: &Bin) {
+    match find_experiments_entry(bin) {
+        Some((off, src, already)) => {
+            if let Err(e) = bin.write_at(off as u64, &src) {
+                println!("warning: could not write experiments patch: {e}; skipping it");
+                return;
+            }
+            if already {
+                println!("experiments patch already present in bin/discord-phoenix");
+            } else {
+                println!("experiments patch applied to bin/discord-phoenix (settings page unlocked by default)");
+            }
+        }
+        None => println!(
+            "warning: experiments patch pattern not found in this build; skipping it (gate patch still applied). \
+             Use --no-experiments to silence this, or report the build version."
+        ),
+    }
+}
+
+// Expand a "sentry.io" occurrence in `s` to its full host span.
+fn sentry_host_span(s: &[u8], at: usize) -> Option<(usize, usize)> {
+    let is_host = |c: u8| c.is_ascii_alphanumeric() || c == b'.' || c == b'-';
+    let mut start = at;
+    while start > 0 && is_host(s[start - 1]) {
+        start -= 1;
+    }
+    let mut end = at + "sentry.io".len();
+    while end < s.len() && is_host(s[end]) {
+        end += 1;
+    }
+    let span = &s[start..end];
+    if !(10..=64).contains(&span.len())
+        || start == 0 || s[start - 1] != b'@'
+        || s.get(end) != Some(&b'/')
+        || !span.windows(8).any(|w| w == b".ingest.")
+    {
+        return None;
+    }
+    Some((start, end - start))
+}
+
+fn apply_telemetry_patch_data(bin: &Bin) {
+    let Some(rodata) = section_by_name(&bin.secs, ".rodata") else {
+        println!("warning: no .rodata section; skipping telemetry block");
+        return;
+    };
+    let ro_off = rodata.off as usize;
+    let ro_addr = rodata.addr;
+    let ro_size = rodata.size;
+    // Collect (rodata offset, len, label) spans on the original
+    // bytes first, then apply — overlapping spans are skipped.
+    let mut spans: Vec<(usize, usize, &'static str)> = Vec::new();
+    let mut skipped: Vec<&str> = Vec::new();
+    // Sentry ingest host (expanded from the sentry.io occurrence).
+    // Read a small window around the occurrence to expand the span.
+    let sentry_hits = bin.find_all_in_range(rodata.off, rodata.size, b"sentry.io");
+    match sentry_hits.len() {
+        1 => {
+            let occ = sentry_hits[0];
+            let win_start = occ.saturating_sub(64);
+            let win_len = std::cmp::min(ro_size as usize - win_start, 160);
+            let span = bin.read_range(rodata.off + win_start as u64, win_len)
+                .and_then(|w| sentry_host_span(&w, occ - win_start).map(|(s, l)| (win_start + s, l)));
+            match span {
+                Some((start, len)) => spans.push((start, len, "sentry ingest host")),
+                None => {
+                    skipped.push("sentry ingest host");
+                    println!("warning: telemetry target 'sentry ingest host' failed DSN shape check; skipping it");
+                }
+            }
+        }
+        n => {
+            skipped.push("sentry ingest host");
+            println!("warning: telemetry target 'sentry ingest host' found {n} time(s) (expected exactly 1); skipping it");
+        }
+    }
+    let mut push_exact = |needle: &[u8], label: &'static str, filter: &dyn Fn(usize) -> bool| {
+        let hits: Vec<usize> = bin.find_all_in_range(rodata.off, rodata.size, needle)
+            .into_iter().filter(|&p| filter(p)).collect();
+        if hits.len() == 1 {
+            spans.push((hits[0], needle.len(), label));
+        } else {
+            skipped.push(label);
+            println!("warning: telemetry target '{label}' found {} time(s) (expected exactly 1); skipping it", hits.len());
+        }
+    };
+    push_exact(b"dc-telemetry.net", "dc-telemetry.net", &|_| true);
+    push_exact(b"datadog.discord.tools", "datadog.discord.tools", &|_| true);
+    // "/science" route, excluding the "routes/science.rs" file path.
+    push_exact(b"/science", "/science route", &|p| {
+        bin.read_va(ro_addr + (p + 8) as u64, 1).map(|v| v[0]) != Some(b'.')
+    });
+    // Env names. SENTRY_DSN also occurs inside HOOK_SENTRY_DSN
+    // (preceded by '_'); the standalone name is the one to blank.
+    push_exact(b"HOOK_SENTRY_DSN", "HOOK_SENTRY_DSN env name", &|_| true);
+    push_exact(b"SENTRY_DSN", "SENTRY_DSN env name", &|p| {
+        p == 0 || bin.read_va(ro_addr + (p - 1) as u64, 1).map(|v| v[0]) != Some(b'_')
+    });
+    push_exact(b"CRASH_REPORTS", "CRASH_REPORTS env name", &|_| true);
+
+    spans.sort();
+    let mut blocked = 0usize;
+    let mut last_end = 0usize;
+    for (start, len, label) in spans {
+        if start < last_end {
+            skipped.push(label);
+            println!("warning: telemetry target '{label}' overlaps another target; skipping it");
+            continue;
+        }
+        match bin.write_at((ro_off + start) as u64, &vec![0u8; len]) {
+            Ok(()) => {
+                println!("telemetry block: {label} neutralized");
+                blocked += 1;
+                last_end = start + len;
+            }
+            Err(e) => {
+                skipped.push(label);
+                println!("warning: could not neutralize telemetry target '{label}': {e}");
+                last_end = start + len;
+            }
+        }
+    }
+    if skipped.is_empty() {
+        println!("telemetry patch applied ({blocked} targets blocked)");
+    } else {
+        println!(
+            "warning: telemetry NOT fully blocked (skipped: {}); {} target(s) blocked",
+            skipped.join(", "),
+            blocked
+        );
+    }
+}
+
+// Remove the embedded Chromium module (discord_cef-* under
+// lib/discord-phoenix/modules). Login is a native GPUI view and
+// voice/video use the media engine, so the app runs without it;
+// webview features (payments, apps/activities, captcha challenges,
+// possibly Go Live) will not work. Opt-in only (--no-cef).
+fn remove_cef_module(install_dir: &Path) {
+    let modules = install_dir.join("lib/discord-phoenix/modules");
+    let Ok(entries) = fs::read_dir(&modules) else {
+        println!("cef: no modules dir at {}; nothing to remove", modules.display());
+        return;
+    };
+    let mut removed = 0usize;
+    for entry in entries.flatten() {
+        let name = entry.file_name().to_string_lossy().into_owned();
+        if name.starts_with("discord_cef") {
+            match fs::remove_dir_all(entry.path()) {
+                Ok(()) => {
+                    removed += 1;
+                    println!("cef: removed {}", entry.path().display());
+                }
+                Err(e) => println!("warning: could not remove {}: {e}", entry.path().display()),
+            }
+        }
+    }
+    if removed == 0 {
+        println!("cef: no discord_cef module found under {}", modules.display());
+    }
+}
+
+fn make_executable(install_dir: &Path, exe_rel: &Path) -> Result<PathBuf> {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let mut rels: Vec<&str> = EXE_CANDIDATES.to_vec();
+        rels.push("bin/discord-phoenix");
+        for rel in rels {
+            let p = install_dir.join(rel);
+            if p.exists() {
+                let _ = fs::set_permissions(&p, fs::Permissions::from_mode(0o755));
+            }
+        }
+        let main_exe = install_dir.join(exe_rel);
+        if main_exe.exists() {
+            let _ = fs::set_permissions(&main_exe, fs::Permissions::from_mode(0o755));
+        }
+    }
+    Ok(exe_rel.to_path_buf())
+}
+
+fn write_desktop_entry(install_dir: &Path, exe: &Path) -> Result<()> {
+    if !cfg!(unix) {
+        println!("desktop entry skipped on this platform");
+        return Ok(());
+    }
+    let home = home()?;
+    let icons = home.join(".local/share/icons");
+    let apps = home.join(".local/share/applications");
+    fs::create_dir_all(&icons)?;
+    fs::create_dir_all(&apps)?;
+    let icon_path = icons.join("catcord-phoenix.png");
+    fs::write(&icon_path, ICON)?;
+    let desktop = format!(
+        "[Desktop Entry]\n\
+         Type=Application\n\
+         Name=Cat-Cord Phoenix\n\
+         Comment=Discord Phoenix (official Rust build), patched by Cat-Cord\n\
+         Exec={} %U\n\
+         Icon={}\n\
+         Terminal=false\n\
+         Categories=Network;InstantMessaging;\n\
+         StartupWMClass=discord\n",
+        install_dir.join(exe).display(),
+        icon_path.display()
+    );
+    fs::write(apps.join("catcord-phoenix.desktop"), desktop)?;
+    update_desktop_database(&apps);
+    Ok(())
+}
+
+fn update_desktop_database(apps_dir: &Path) {
+    let _ = Command::new("update-desktop-database").arg(apps_dir).status();
+}
+
+fn uninstall(install_dir: &Path) -> Result<()> {
+    if install_dir.exists() {
+        fs::remove_dir_all(install_dir)?;
+        println!("removed {}", install_dir.display());
+    }
+    let home = home()?;
+    let desktop = home.join(".local/share/applications/catcord-phoenix.desktop");
+    if desktop.exists() {
+        fs::remove_file(&desktop)?;
+        println!("removed {}", desktop.display());
+    }
+    let icon = home.join(".local/share/icons/catcord-phoenix.png");
+    if icon.exists() {
+        let _ = fs::remove_file(&icon);
+    }
+    println!("done");
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // lea rcx,[rip+0x100]; movslq rax,[rcx+rax*4]; add rax,rcx; jmp rax
+    #[test]
+    fn jump_table_decode() {
+        let mut b = [0u8; 20];
+        b[..16].copy_from_slice(&[
+            0x48, 0x8D, 0x0D, 0x00, 0x01, 0x00, 0x00,
+            0x48, 0x63, 0x04, 0x81, 0x48, 0x01, 0xC8, 0xFF, 0xE0,
+        ]);
+        let pc = 0x10100u64;
+        assert_eq!(decode_jump_table(&b, pc), Some(pc + 7 + 0x100));
+        // Zero bytes must not decode as a dispatch.
+        assert_eq!(decode_jump_table(&[0u8; 20], pc), None);
+    }
+
+    #[test]
+    fn sentry_host_span_expands_and_validates() {
+        let s = b"https://key@o64374.ingest.us.sentry.io/4512rest";
+        let at = s.windows(9).position(|w| w == b"sentry.io").unwrap();
+        let (start, len) = sentry_host_span(s, at).unwrap();
+        assert_eq!(&s[start..start + len], b"o64374.ingest.us.sentry.io");
+        // No '@' before the host: not a DSN, must refuse.
+        let s2 = b"https://example.com/sentry.io/1";
+        let at2 = s2.windows(9).position(|w| w == b"sentry.io").unwrap();
+        assert_eq!(sentry_host_span(s2, at2), None);
+    }
+
+    #[test]
+    fn remove_cef_module_deletes_only_cef_dirs() {
+        let root = std::env::temp_dir().join(format!("catcord-cef-test-{}", std::process::id()));
+        let modules = root.join("lib/discord-phoenix/modules");
+        let cef = modules.join("discord_cef-0");
+        let other = modules.join("other_module");
+        for d in [&cef, &other] {
+            fs::create_dir_all(d).unwrap();
+            fs::write(d.join("libcef.so"), b"x").unwrap();
+        }
+        remove_cef_module(&root);
+        assert!(!cef.exists());
+        assert!(other.exists());
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn find_all_in_range_across_chunks() {
+        let path = std::env::temp_dir().join(format!("catcord-findall-test-{}", std::process::id()));
+        let content = b"xxneedlexxneedleneedle";
+        fs::write(&path, content).unwrap();
+        let file = fs::File::open(&path).unwrap();
+        // Chunk size 4 < needle length: matches spanning chunk
+        // boundaries (at 2 and 10) and starting on a boundary (16)
+        // must all be found exactly once.
+        assert_eq!(find_all_in_range(&file, 0, content.len() as u64, b"needle", 4), vec![2, 10, 16]);
+        assert!(find_all_in_range(&file, 0, content.len() as u64, b"", 4).is_empty());
+        assert!(find_all_in_range(&file, 0, 3, b"needle", 4).is_empty());
+        let _ = fs::remove_file(&path);
+    }
+}

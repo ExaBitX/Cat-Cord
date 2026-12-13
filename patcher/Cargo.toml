@@ -1,0 +1,22 @@
+[package]
+name = "catcord-patcher"
+version = "0.5.0"
+edition = "2021"
+
+[[bin]]
+name = "catcord-patch"
+path = "src/main.rs"
+
+# Standalone crate: opt out of the parent workspace so its lockfile and
+# dependency set stay independent of the Cat-Cord app build.
+[workspace]
+
+[dependencies]
+memchr = "2"
+serde_json = "1"
+sha2 = "0.10"
+brotli = "9"
+tar = "0.4"
+
+[profile.release]
+lto = false

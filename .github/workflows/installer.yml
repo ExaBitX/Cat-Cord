@@ -1,0 +1,61 @@
+name: Build Cat-Cord Installer
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "installer/**"
+      - "patcher/**"
+      - ".github/workflows/installer.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  installer:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            artifact: catcord-installer-linux-x64
+            bin: catcord-installer
+          - os: windows-latest
+            artifact: catcord-installer-windows-x64
+            bin: catcord-installer.exe
+          - os: macos-latest
+            artifact: catcord-installer-macos-arm64
+            bin: catcord-installer
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Install GUI build dependencies (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libx11-dev libxcb1-dev libxrandr-dev libxi-dev libxcursor-dev libxkbcommon-dev libwayland-dev libgl-dev
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.1
+
+      - name: Test installer
+        shell: bash
+        run: cargo test --manifest-path installer/Cargo.toml
+
+      - name: Build installer
+        shell: bash
+        run: cargo build --release --manifest-path installer/Cargo.toml
+
+      - name: Smoke check binary exists
+        shell: bash
+        run: ls -lh installer/target/release/${{ matrix.bin }}
+
+      - name: Upload installer binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: installer/target/release/${{ matrix.bin }}
+          if-no-files-found: error
