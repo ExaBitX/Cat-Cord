@@ -20,6 +20,9 @@ jobs:
           - os: ubuntu-24.04
             artifact: catcord-installer-linux-x64
             bin: catcord-installer
+          - os: ubuntu-24.04-arm
+            artifact: catcord-installer-linux-arm64
+            bin: catcord-installer
           - os: windows-latest
             artifact: catcord-installer-windows-x64
             bin: catcord-installer.exe

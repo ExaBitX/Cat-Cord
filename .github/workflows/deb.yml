@@ -1,0 +1,94 @@
+name: Build Cat-Cord .deb
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "installer/**"
+      - "patcher/**"
+      - "assets/**"
+      - ".github/workflows/deb.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  deb:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            arch: amd64
+            artifact: catcord-deb-amd64
+          - os: ubuntu-24.04-arm
+            arch: arm64
+            artifact: catcord-deb-arm64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Install GUI build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libx11-dev libxcb1-dev libxrandr-dev libxi-dev libxcursor-dev libxkbcommon-dev libwayland-dev libgl-dev
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.1
+
+      - name: Build patcher and installer
+        shell: bash
+        run: |
+          cargo build --release --manifest-path patcher/Cargo.toml
+          cargo build --release --manifest-path installer/Cargo.toml
+
+      - name: Stage and build .deb
+        shell: bash
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          VER=$(grep -m1 '^version' patcher/Cargo.toml | sed -E 's/.*"([^"]+)".*/\1/')
+          ROOT="stage/catcord_${VER}_${ARCH}"
+          mkdir -p "$ROOT/DEBIAN" "$ROOT/usr/bin" "$ROOT/usr/share/applications" "$ROOT/usr/share/icons/hicolor/256x256/apps"
+          cp patcher/target/release/catcord-patch "$ROOT/usr/bin/"
+          cp installer/target/release/catcord-installer "$ROOT/usr/bin/"
+          cp assets/brand/catcord-halo-256.png "$ROOT/usr/share/icons/hicolor/256x256/apps/catcord.png"
+          cat > "$ROOT/usr/share/applications/catcord.desktop" <<'EOF'
+          [Desktop Entry]
+          Type=Application
+          Name=Cat-Cord
+          Comment=Install or reinstall patched Discord (Phoenix)
+          Exec=/usr/bin/catcord-installer %U
+          Icon=catcord
+          Terminal=false
+          Categories=Network;InstantMessaging;
+          StartupWMClass=catcord-installer
+          EOF
+          cat > "$ROOT/DEBIAN/control" <<EOF
+          Package: catcord
+          Version: $VER
+          Section: net
+          Priority: optional
+          Architecture: $ARCH
+          Maintainer: ExaBitX <234854139+ExaBitX@users.noreply.github.com>
+          Depends: curl, libc6 (>= 2.39)
+          Description: Cat-Cord installer for patched Discord (Phoenix)
+           Downloads Discord's official Phoenix build from Discord's CDN,
+           verifies it, and patches it locally (gate unlock, Experiments
+           unlock, strict telemetry block). Discord's files are never
+           redistributed. The patched Discord appears separately in the menu.
+          EOF
+          dpkg-deb --build --root-owner-group "$ROOT"
+          ls -lh ./*.deb
+          dpkg-deb --info ./*.deb | head -n 20
+          dpkg-deb --contents ./*.deb
+
+      - name: Upload .deb
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: "*.deb"
+          if-no-files-found: error

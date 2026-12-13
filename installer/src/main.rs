@@ -445,7 +445,7 @@ impl eframe::App for InstallerApp {
                         )).fit_to_exact_size(egui::vec2(44.0, 44.0)));
                     }
                     ui.vertical(|ui| {
-                        ui.label(egui::RichText::new("Cat-Cord Installer").size(25.0).strong().color(TEXT));
+                        ui.label(egui::RichText::new("Cat-Cord").size(25.0).strong().color(TEXT));
                         ui.label(
                             egui::RichText::new("Install or reinstall the patched Discord (Phoenix).")
                                 .size(13.0)
@@ -602,7 +602,7 @@ fn main() -> eframe::Result<()> {
     }
     let options = eframe::NativeOptions { viewport, ..Default::default() };
     eframe::run_native(
-        "Cat-Cord Installer",
+        "Cat-Cord",
         options,
         Box::new(|cc| Ok(Box::new(InstallerApp::new(cc)))),
     )

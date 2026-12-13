@@ -1290,8 +1290,8 @@ fn write_desktop_entry(install_dir: &Path, exe: &Path) -> Result<()> {
     let desktop = format!(
         "[Desktop Entry]\n\
          Type=Application\n\
-         Name=Cat-Cord Phoenix\n\
-         Comment=Discord Phoenix (official Rust build), patched by Cat-Cord\n\
+         Name=Discord\n\
+         Comment=Discord (patched by Cat-Cord)\n\
          Exec={} %U\n\
          Icon={}\n\
          Terminal=false\n\

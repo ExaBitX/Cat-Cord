@@ -19,6 +19,9 @@ jobs:
           - os: ubuntu-24.04
             artifact: catcord-patch-linux-x64
             bin: catcord-patch
+          - os: ubuntu-24.04-arm
+            artifact: catcord-patch-linux-arm64
+            bin: catcord-patch
           - os: windows-latest
             artifact: catcord-patch-windows-x64
             bin: catcord-patch.exe
