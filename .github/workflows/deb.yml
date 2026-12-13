@@ -81,7 +81,7 @@ jobs:
            unlock, strict telemetry block). Discord's files are never
            redistributed. The patched Discord appears separately in the menu.
           EOF
-          dpkg-deb --build --root-owner-group "$ROOT"
+          dpkg-deb --build --root-owner-group "$ROOT" "catcord_${VER}_${ARCH}.deb"
           ls -lh ./*.deb
           dpkg-deb --info ./*.deb | head -n 20
           dpkg-deb --contents ./*.deb
