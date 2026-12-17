@@ -136,6 +136,14 @@ if [ ! -x "$REAL" ]; then
   exit 1
 fi
 
+# glibc defaults to 8 malloc arenas per core; in a 100+ thread process
+# that fragments tens of MB of RSS away. Two arenas is plenty here and
+# keeps the heap smaller. Respect an explicit user setting.
+if [ -z "${MALLOC_ARENA_MAX:-}" ]; then
+  MALLOC_ARENA_MAX=2
+  export MALLOC_ARENA_MAX
+fi
+
 if [ "${CATCORD_SKIP_UPDATE_CHECK:-}" = "1" ]; then
   exec "$REAL" "$@"
 fi
@@ -1797,6 +1805,8 @@ mod tests {
         assert!(LAUNCHER_WRAPPER.contains("${name}-linux-${uarch}"));
         assert!(LAUNCHER_WRAPPER.contains("catcord_self_update >/dev/null 2>&1 &"));
         assert!(LAUNCHER_WRAPPER.contains("flock -n 9"));
+        // Heap fragmentation cap, only when the user hasn't set one.
+        assert!(LAUNCHER_WRAPPER.contains("MALLOC_ARENA_MAX=2"));
     }
 
     #[test]
