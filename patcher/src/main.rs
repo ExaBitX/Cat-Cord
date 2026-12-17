@@ -438,6 +438,11 @@ fn run(opts: Opts) -> Result<()> {
     }
     fs::rename(&app_root, &opts.install_dir)?;
     let _ = fs::remove_dir_all(&staging);
+    if opts.distro.is_none() {
+        // Old full distros pile up (~334 MB each); keep only the one
+        // just used once the install has succeeded.
+        prune_distro_cache(&cache_dir, &distro_path);
+    }
 
     let exe_rel = find_main_exe_rel(&opts.install_dir)
         .ok_or_else(|| format!("{} does not contain a recognizable Phoenix executable", opts.install_dir.display()))?;
@@ -619,6 +624,20 @@ fn sha256_file(path: &Path) -> Result<String> {
         hasher.update(&buf[..n]);
     }
     Ok(hasher.finalize().iter().map(|b| format!("{b:02x}")).collect())
+}
+
+fn prune_distro_cache(cache_dir: &Path, keep: &Path) {
+    let Ok(entries) = fs::read_dir(cache_dir) else { return };
+    for entry in entries.flatten() {
+        let p = entry.path();
+        if p == keep || !p.is_file() || p.extension().map(|e| e != "distro").unwrap_or(true) {
+            continue;
+        }
+        match fs::remove_file(&p) {
+            Ok(()) => println!("cache: removed old distro {}", p.display()),
+            Err(e) => println!("warning: could not remove {}: {e}", p.display()),
+        }
+    }
 }
 
 fn fresh_dir(path: &Path) -> Result<PathBuf> {
@@ -1820,6 +1839,25 @@ mod tests {
         assert_eq!(seed_pref(&mut obj, "num", &|_| 1), 0);
         assert_eq!(seed_pref(&mut obj, "missing", &|_| 1), 0);
         assert_eq!(obj["plain"], serde_json::json!("not json"));
+    }
+
+    #[test]
+    fn prune_distro_cache_keeps_only_current() {
+        let root = std::env::temp_dir().join(format!("catcord-prune-test-{}", std::process::id()));
+        fs::create_dir_all(&root).unwrap();
+        let keep = root.join("canary-2.0.101917.distro");
+        for name in ["canary-2.0.101661.distro", "stable-2.0.101652.distro"] {
+            fs::write(root.join(name), b"old").unwrap();
+        }
+        fs::write(&keep, b"new").unwrap();
+        fs::write(root.join("notes.txt"), b"not a distro").unwrap();
+        prune_distro_cache(&root, &keep);
+        assert!(keep.exists());
+        assert!(root.join("notes.txt").exists());
+        let left: Vec<String> = fs::read_dir(&root).unwrap().flatten()
+            .map(|e| e.file_name().to_string_lossy().into_owned()).collect();
+        assert_eq!(left.len(), 2, "only the current distro and the non-distro file survive: {left:?}");
+        let _ = fs::remove_dir_all(&root);
     }
 
     #[test]
