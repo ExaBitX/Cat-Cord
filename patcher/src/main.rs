@@ -1266,18 +1266,20 @@ fn find_title_table(bin: &Bin) -> Option<(u64, [usize; 3])> {
     result
 }
 
-// Find the Experiments visibility entry to overwrite. Returns
-// (entry file offset, replacement entry bytes, already patched?).
-fn find_experiments_entry(bin: &Bin) -> Option<(usize, [u8; 4], bool)> {
+// Find the visibility entries of the Experiments, Build Overrides and
+// Developer Options panels to overwrite. Returns (entry file offset,
+// replacement entry bytes) per entry. All three share one restricted
+// stub target, so a single return-true entry serves all of them.
+fn find_experiments_entries(bin: &Bin) -> Vec<(usize, [u8; 4])> {
     let secs = &bin.secs;
-    let text = section_by_name(secs, ".text")?;
-    let (title_table, panels) = find_title_table(bin)?;
+    let Some(text) = section_by_name(secs, ".text") else { return Vec::new() };
+    let Some((title_table, panels)) = find_title_table(bin) else { return Vec::new() };
     if panels.iter().max().copied().unwrap_or(usize::MAX) >= 64 {
-        return None; // visibility tables we read hold 64 entries
+        return Vec::new(); // visibility tables we read hold 64 entries
     }
     let nearby: HashSet<u64> = (20..256u64).map(|k| title_table + k * 4).collect();
-    let mut candidates: BTreeSet<(usize, [u8; 4], bool)> = BTreeSet::new();
-    let mut already: BTreeSet<(usize, [u8; 4], bool)> = BTreeSet::new();
+    let mut candidates: Vec<Vec<(usize, [u8; 4])>> = Vec::new();
+    let mut already: Vec<Vec<(usize, [u8; 4])>> = Vec::new();
     for (pc, taddr) in bin.lea_refs(text, &nearby) {
         let Some(table) = bin.read_jump_table(pc) else { continue };
         if table != taddr {
@@ -1293,8 +1295,8 @@ fn find_experiments_entry(bin: &Bin) -> Option<(usize, [u8; 4], bool)> {
         if entries.iter().filter(|&&e| bin.va_starts_with(e, &RET_TRUE)).count() < 3 {
             continue;
         }
-        let src: [u8; 4] = bin.read_va(table + (src_idx * 4) as u64, 4)?.try_into().ok()?;
-        let first_max = panels.iter().min().copied()?;
+        let Some(src) = bin.read_va(table + (src_idx * 4) as u64, 4).and_then(|v| v.try_into().ok()) else { continue };
+        let Some(first_max) = panels.iter().min().copied() else { continue };
         for first in 0..=first_max {
             let (ie, ib, id) = (panels[0] - first, panels[1] - first, panels[2] - first);
             let (te, tb, td) = (entries[ie], entries[ib], entries[id]);
@@ -1306,44 +1308,60 @@ fn find_experiments_entry(bin: &Bin) -> Option<(usize, [u8; 4], bool)> {
             if te == tb && tb == td && is_restricted_stub(bin.read_va(te, 4).as_deref())
                 && te.abs_diff(pc) <= 0x400
             {
-                candidates.insert((table_off + ie * 4, src, false));
+                candidates.push(vec![
+                    (table_off + ie * 4, src),
+                    (table_off + ib * 4, src),
+                    (table_off + id * 4, src),
+                ]);
             } else if bin.va_starts_with(te, &RET_TRUE)
                 && tb == td && is_restricted_stub(bin.read_va(tb, 4).as_deref())
             {
-                // Possibly already patched. A shifted window on a stock
-                // binary matches this too, so only honour it when no
-                // real patch candidate exists (handled below).
-                let cur: [u8; 4] = bin.read_va(table + (ie * 4) as u64, 4)?.try_into().ok()?;
-                already.insert((table_off + ie * 4, cur, true));
+                // Possibly already patched (Experiments unlocked by an
+                // older Cat-Cord, the other two still restricted). A
+                // shifted window on a stock binary matches this too, so
+                // only honour it when no real candidate exists.
+                let Some(cur) = bin.read_va(table + (ie * 4) as u64, 4).and_then(|v| v.try_into().ok()) else { continue };
+                already.push(vec![
+                    (table_off + ie * 4, cur),
+                    (table_off + ib * 4, src),
+                    (table_off + id * 4, src),
+                ]);
             }
         }
     }
     if candidates.len() == 1 {
-        candidates.into_iter().next()
+        candidates.pop().unwrap_or_default()
     } else if candidates.is_empty() && already.len() == 1 {
-        already.into_iter().next()
+        already.pop().unwrap_or_default()
     } else {
-        None
+        Vec::new()
     }
 }
 
 fn apply_experiments_patch_data(bin: &Bin) {
-    match find_experiments_entry(bin) {
-        Some((off, src, already)) => {
-            if let Err(e) = bin.write_at(off as u64, &src) {
-                println!("warning: could not write experiments patch: {e}; skipping it");
-                return;
-            }
-            if already {
-                println!("experiments patch already present in bin/discord-phoenix");
-            } else {
-                println!("experiments patch applied to bin/discord-phoenix (settings page unlocked by default)");
-            }
-        }
-        None => println!(
+    let entries = find_experiments_entries(bin);
+    if entries.is_empty() {
+        println!(
             "warning: experiments patch pattern not found in this build; skipping it (gate patch still applied). \
              Use --no-experiments to silence this, or report the build version."
-        ),
+        );
+        return;
+    }
+    let mut changed = 0usize;
+    for (off, bytes) in entries {
+        if bin.read_range(off as u64, bytes.len()).as_deref() == Some(&bytes[..]) {
+            continue;
+        }
+        if let Err(e) = bin.write_at(off as u64, &bytes) {
+            println!("warning: could not write experiments patch: {e}; skipping it");
+            return;
+        }
+        changed += 1;
+    }
+    if changed == 0 {
+        println!("experiments patch already present in bin/discord-phoenix");
+    } else {
+        println!("experiments patch applied to bin/discord-phoenix (Experiments, Build Overrides and Developer Options unlocked)");
     }
 }
 
