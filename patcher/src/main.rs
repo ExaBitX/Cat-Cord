@@ -235,8 +235,10 @@ case $raw_arch in
 esac
 url="https://discord.com/api/updates/distributions/phoenix/manifests/latest?channel=$channel&platform=linux&arch=$arch"
 latest=""
+# Short deadline, no retry: this runs before Discord starts, and a
+# slow network must never delay the launch (failure = fail open).
 if command -v curl >/dev/null 2>&1; then
-  json=$(curl -fsSL --max-time 15 --retry 1 "$url" 2>/dev/null) || json=""
+  json=$(curl -fsSL --max-time 3 "$url" 2>/dev/null) || json=""
   if [ -n "$json" ]; then
     latest=$(printf %s "$json" | tr -d ' \t\r\n' | grep -o '"host_version":\[[0-9,]*\]' | head -n 1 | sed 's/.*\[//; s/\].*//; s/,/./g')
   fi
