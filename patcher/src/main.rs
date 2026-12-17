@@ -308,6 +308,7 @@ USAGE:
                   [--allow-telemetry]    do not block telemetry/crash-reporting uploads
                   [--no-cef]             also remove the embedded Chromium (~366 MB; breaks webview features like payments/apps)
                   [--no-update-check]    do not block outdated launches (also leaves Phoenix's own updater alone)
+                  [--perf-profile]       reduce animations (reduced motion, no gif/emoji/sticker autoplay)
     catcord-patch --uninstall [--install-dir DIR]
     catcord-patch --help
 
@@ -327,6 +328,7 @@ struct Opts {
     telemetry: bool,
     cef: bool,
     update_check: bool,
+    perf_profile: bool,
 }
 
 struct Manifest {
@@ -361,6 +363,7 @@ fn parse_args(args: &[String]) -> Result<Opts> {
         telemetry: true,
         cef: true,
         update_check: true,
+        perf_profile: false,
     };
     let mut i = 0;
     while i < args.len() {
@@ -386,6 +389,7 @@ fn parse_args(args: &[String]) -> Result<Opts> {
             "--allow-telemetry" => opts.telemetry = false,
             "--no-cef" => opts.cef = false,
             "--no-update-check" => opts.update_check = false,
+            "--perf-profile" => opts.perf_profile = true,
             other => return Err(format!("unknown argument '{other}'\n\n{USAGE}").into()),
         }
         i += 1;
@@ -502,6 +506,7 @@ fn run(opts: Opts) -> Result<()> {
         "telemetry_blocked": opts.telemetry,
         "cef_removed": !opts.cef,
         "update_check": opts.update_check,
+        "perf_profile": opts.perf_profile,
         "exe": exe.to_string_lossy(),
         "installed_at": installed_at,
     });
@@ -510,6 +515,10 @@ fn run(opts: Opts) -> Result<()> {
         serde_json::to_string_pretty(&receipt).unwrap() + "\n",
     ) {
         println!("warning: could not write install receipt: {e}");
+    }
+
+    if opts.perf_profile {
+        apply_perf_profile();
     }
 
     println!("\nInstalled patched Phoenix {version} to {}", opts.install_dir.display());
@@ -1498,6 +1507,96 @@ fn install_launcher_wrapper(install_dir: &Path, exe_rel: &Path) -> Result<PathBu
     Ok(real_path)
 }
 
+// Optional --perf-profile: seed conservative animation-reduction
+// settings into Phoenix's device prefs (only when the file already
+// exists - never create a half-initialized prefs file). Each pref is
+// itself a JSON string inside the prefs object, so it is parsed,
+// edited and re-serialized. Reversible in Discord's appearance
+// settings.
+fn apply_perf_profile() {
+    let prefs_path = match home() {
+        Ok(h) => h.join(".local/share/discord-phoenix/device_prefs.json"),
+        Err(e) => {
+            println!("perf profile: no home dir ({e}); skipping");
+            return;
+        }
+    };
+    if !prefs_path.exists() {
+        println!(
+            "perf profile: {} not found; run Discord once first, then reinstall with --perf-profile",
+            prefs_path.display()
+        );
+        return;
+    }
+    let text = match fs::read_to_string(&prefs_path) {
+        Ok(t) => t,
+        Err(e) => {
+            println!("perf profile: could not read device prefs: {e}; skipping");
+            return;
+        }
+    };
+    let mut prefs: serde_json::Value = match serde_json::from_str(&text) {
+        Ok(v) => v,
+        Err(e) => {
+            println!("perf profile: device prefs don't parse ({e}); skipping");
+            return;
+        }
+    };
+    let Some(obj) = prefs.as_object_mut() else {
+        println!("perf profile: device prefs is not a JSON object; skipping");
+        return;
+    };
+    let mut changed = 0usize;
+    changed += seed_pref(obj, "desktop.appearance", &|m| {
+        if m.get("reduced_motion") == Some(&serde_json::json!(true)) {
+            0
+        } else {
+            m.insert("reduced_motion".into(), true.into());
+            1
+        }
+    });
+    changed += seed_pref(obj, "libdiscord.user_settings.motion_overrides", &|m| {
+        let mut n = 0;
+        for k in ["gif_auto_play", "animate_emoji", "animate_stickers"] {
+            if m.contains_key(k) && m.get(k) != Some(&serde_json::json!(false)) {
+                m.insert(k.into(), false.into());
+                n += 1;
+            }
+        }
+        n
+    });
+    if changed == 0 {
+        println!("perf profile: animation settings already reduced (or keys not present)");
+        return;
+    }
+    match fs::write(&prefs_path, serde_json::to_string(&prefs).unwrap_or(text) + "\n") {
+        Ok(()) => println!(
+            "perf profile: reduced motion and animation overrides seeded in {}",
+            prefs_path.display()
+        ),
+        Err(e) => println!("warning: perf profile could not write device prefs: {e}"),
+    }
+}
+
+// Edit one JSON-in-a-string pref; returns how many keys changed.
+fn seed_pref(
+    obj: &mut serde_json::Map<String, serde_json::Value>,
+    key: &str,
+    f: &dyn Fn(&mut serde_json::Map<String, serde_json::Value>) -> usize,
+) -> usize {
+    let Some(s) = obj.get(key).and_then(|v| v.as_str()) else { return 0 };
+    let mut inner: serde_json::Value = match serde_json::from_str(s) {
+        Ok(v) => v,
+        Err(_) => return 0,
+    };
+    let Some(m) = inner.as_object_mut() else { return 0 };
+    let n = f(m);
+    if n > 0 {
+        obj.insert(key.to_string(), serde_json::Value::String(inner.to_string()));
+    }
+    n
+}
+
 // Remove the embedded Chromium module (discord_cef-* under
 // lib/discord-phoenix/modules). Login is a native GPUI view and
 // voice/video use the media engine, so the app runs without it;
@@ -1681,6 +1780,28 @@ mod tests {
             assert_eq!(mode & 0o111, 0o111);
         }
         let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn seed_pref_edits_json_string_values_only() {
+        let mut obj = serde_json::Map::new();
+        obj.insert("k".into(), serde_json::Value::String(r#"{"a":1,"b":true}"#.into()));
+        obj.insert("plain".into(), serde_json::json!("not json"));
+        obj.insert("num".into(), serde_json::json!(5));
+        assert_eq!(
+            seed_pref(&mut obj, "k", &|m| {
+                m.insert("b".into(), false.into());
+                1
+            }),
+            1
+        );
+        let v: serde_json::Value = serde_json::from_str(obj["k"].as_str().unwrap()).unwrap();
+        assert_eq!(v, serde_json::json!({"a":1,"b":false}));
+        // Non-JSON-string, non-object and missing values are left alone.
+        assert_eq!(seed_pref(&mut obj, "plain", &|_| 1), 0);
+        assert_eq!(seed_pref(&mut obj, "num", &|_| 1), 0);
+        assert_eq!(seed_pref(&mut obj, "missing", &|_| 1), 0);
+        assert_eq!(obj["plain"], serde_json::json!("not json"));
     }
 
     #[test]

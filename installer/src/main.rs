@@ -53,6 +53,7 @@ const I_SPARKLES: &str = "\u{e412}"; // sparkles
 const I_CLOCK: &str = "\u{e087}"; // clock
 const I_INFO: &str = "\u{e0f9}"; // info
 const I_WARN: &str = "\u{e193}"; // triangle-alert
+const I_ZAP: &str = "\u{e1b4}"; // zap
 
 fn install_icon_font(ctx: &egui::Context) {
     let mut fonts = egui::FontDefinitions::default();
@@ -147,6 +148,8 @@ struct InstallInfo {
     #[allow(dead_code)]
     #[serde(default)]
     update_check: bool,
+    #[serde(default)]
+    perf_profile: bool,
     exe: String,
     installed_at: u64,
 }
@@ -169,11 +172,11 @@ fn default_install_dir() -> Option<PathBuf> {
     home_dir().map(|h| h.join(".local/share/catcord-phoenix"))
 }
 
-// Controls (channel, Experiments, telemetry, keep-CEF) matching an
-// install receipt; defaults when nothing is installed.
-fn controls_from_install(installed: &Option<InstallInfo>) -> (usize, bool, bool, bool) {
+// Controls (channel, Experiments, telemetry, keep-CEF, perf profile)
+// matching an install receipt; defaults when nothing is installed.
+fn controls_from_install(installed: &Option<InstallInfo>) -> (usize, bool, bool, bool, bool) {
     let mut channel_idx = 0;
-    let (mut experiments, mut telemetry_blocked, mut cef) = (true, true, true);
+    let (mut experiments, mut telemetry_blocked, mut cef, mut perf_profile) = (true, true, true, false);
     if let Some(info) = installed {
         if let Some(i) = CHANNELS.iter().position(|(_, c, _)| *c == info.channel) {
             channel_idx = i;
@@ -181,8 +184,9 @@ fn controls_from_install(installed: &Option<InstallInfo>) -> (usize, bool, bool,
         experiments = info.experiments;
         telemetry_blocked = info.telemetry_blocked;
         cef = !info.cef_removed;
+        perf_profile = info.perf_profile;
     }
-    (channel_idx, experiments, telemetry_blocked, cef)
+    (channel_idx, experiments, telemetry_blocked, cef, perf_profile)
 }
 
 fn load_installed() -> (Option<InstallInfo>, bool) {
@@ -242,7 +246,7 @@ fn find_patcher() -> Option<PathBuf> {
     None
 }
 
-fn build_args(channel: &str, experiments: bool, telemetry_blocked: bool, cef: bool) -> Vec<String> {
+fn build_args(channel: &str, experiments: bool, telemetry_blocked: bool, cef: bool, perf_profile: bool) -> Vec<String> {
     let mut args = vec!["--channel".to_string(), channel.to_string()];
     if !experiments {
         args.push("--no-experiments".to_string());
@@ -252,6 +256,9 @@ fn build_args(channel: &str, experiments: bool, telemetry_blocked: bool, cef: bo
     }
     if !cef {
         args.push("--no-cef".to_string());
+    }
+    if perf_profile {
+        args.push("--perf-profile".to_string());
     }
     args
 }
@@ -378,6 +385,7 @@ struct InstallerApp {
     experiments: bool,
     telemetry_blocked: bool,
     cef: bool,
+    perf_profile: bool,
     log: Vec<String>,
     last_was_progress: bool,
     running: bool,
@@ -401,12 +409,13 @@ impl InstallerApp {
         // Mirror the current install into the controls, so the
         // checkboxes show what is actually applied and an update
         // keeps the user's options unless they change them.
-        let (channel_idx, experiments, telemetry_blocked, cef) = controls_from_install(&installed);
+        let (channel_idx, experiments, telemetry_blocked, cef, perf_profile) = controls_from_install(&installed);
         let app = Self {
             channel_idx,
             experiments,
             telemetry_blocked,
             cef,
+            perf_profile,
             log: Vec::new(),
             last_was_progress: false,
             running: false,
@@ -444,7 +453,7 @@ impl InstallerApp {
 
     fn start_install(&mut self) {
         let channel = CHANNELS[self.channel_idx].1.to_string();
-        let args = build_args(&channel, self.experiments, self.telemetry_blocked, self.cef);
+        let args = build_args(&channel, self.experiments, self.telemetry_blocked, self.cef, self.perf_profile);
         self.start_patch(args, format!("Installing Phoenix ({channel})"));
     }
 
@@ -452,7 +461,7 @@ impl InstallerApp {
     // the install receipt, so updating never silently changes them.
     fn start_update(&mut self) {
         let Some(info) = self.installed.clone() else { return };
-        let args = build_args(&info.channel, info.experiments, info.telemetry_blocked, !info.cef_removed);
+        let args = build_args(&info.channel, info.experiments, info.telemetry_blocked, !info.cef_removed, info.perf_profile);
         self.start_patch(args, format!("Updating Phoenix ({})", info.channel));
     }
 
@@ -755,6 +764,10 @@ impl eframe::App for InstallerApp {
                 egui::RichText::new(format!("{I_GLOBE} Keep embedded browser engine (Chromium)")).size(14.0)));
             ui.label(egui::RichText::new("Uncheck the browser engine to save ~366 MB — breaks payments/apps/captcha webviews.")
                 .size(12.0).color(TEXT_DIM));
+            ui.add(egui::Checkbox::new(&mut self.perf_profile,
+                egui::RichText::new(format!("{I_ZAP} Reduce animations (performance profile)")).size(14.0)));
+            ui.label(egui::RichText::new("Turns on reduced motion and disables GIF/emoji/sticker autoplay in Discord. Reversible in Discord's appearance settings.")
+                .size(12.0).color(TEXT_DIM));
             ui.add_space(12.0);
             section_heading(ui, I_DOWNLOAD, "3 · Install");
             ui.horizontal_wrapped(|ui| {
@@ -839,11 +852,12 @@ mod tests {
 
     #[test]
     fn args_reflect_options() {
-        assert_eq!(build_args("canary", true, true, true),
+        assert_eq!(build_args("canary", true, true, true, false),
             vec!["--channel".to_string(), "canary".to_string()]);
-        assert_eq!(build_args("stable", false, false, false),
+        assert_eq!(build_args("stable", false, false, false, true),
             vec!["--channel".to_string(), "stable".to_string(),
-                 "--no-experiments".to_string(), "--allow-telemetry".to_string(), "--no-cef".to_string()]);
+                 "--no-experiments".to_string(), "--allow-telemetry".to_string(), "--no-cef".to_string(),
+                 "--perf-profile".to_string()]);
     }
 
     #[test]
