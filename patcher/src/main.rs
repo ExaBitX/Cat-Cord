@@ -90,6 +90,131 @@ const PANEL_TITLES: [&[u8]; 3] = [b"DESKTOP_EXPERIMENTS", b"Build Overrides", b"
 // Staff bug-report uploads (vibeyard.tools, manual only) and all
 // essential hosts (gateway, CDN, API) are left alone.
 
+// Update check (on by default; --no-update-check opts out): Phoenix's
+// built-in updater would silently replace this install with a stock
+// build (wiping every patch), so its feed host is neutralized the
+// same fail-closed way as telemetry. Updating is instead handled by
+// Cat-Cord: patcher replaces bin/discord-phoenix with a small
+// launcher wrapper (real binary kept as
+// discord-phoenix.catcord-real) that, on every launch, compares the
+// version in .catcord-install.json against Discord's latest Phoenix
+// manifest for the install's channel. Up to date (or check failed):
+// exec the real binary. Update available: show a blocking dialog
+// telling the user to open Cat-Cord to update, and exit without
+// starting Discord. CATCORD_SKIP_UPDATE_CHECK=1 bypasses per-launch.
+const LAUNCHER_WRAPPER: &str = r##"#!/bin/sh
+# Cat-Cord launcher wrapper for patched Discord (Phoenix).
+# Compares the installed version in .catcord-install.json against
+# Discord's latest Phoenix manifest for the install's channel.
+#   - up to date / check failed: exec the real binary (fail open, so
+#     a network outage never locks the user out of Discord)
+#   - update available: blocking dialog; exit without starting
+#     Discord until the user updates through Cat-Cord
+# CATCORD_SKIP_UPDATE_CHECK=1 bypasses the check entirely.
+SELF=$0
+case $SELF in
+  */*) ;;
+  *) SELF=$(command -v -- "$SELF" 2>/dev/null || printf %s "$SELF") ;;
+esac
+if resolved=$(readlink -f -- "$SELF" 2>/dev/null); then SELF=$resolved; fi
+BIN_DIR=$(dirname -- "$SELF")
+INSTALL_DIR=$(dirname -- "$BIN_DIR")
+REAL=$BIN_DIR/discord-phoenix.catcord-real
+
+if [ ! -x "$REAL" ]; then
+  printf 'catcord: real Discord binary not found at %s\n' "$REAL" >&2
+  exit 1
+fi
+
+if [ "${CATCORD_SKIP_UPDATE_CHECK:-}" = "1" ]; then
+  exec "$REAL" "$@"
+fi
+
+RECEIPT=$INSTALL_DIR/.catcord-install.json
+installed=""
+channel="canary"
+if [ -f "$RECEIPT" ]; then
+  installed=$(sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$RECEIPT" | head -n 1)
+  ch=$(sed -n 's/.*"channel"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$RECEIPT" | head -n 1)
+  [ -n "$ch" ] && channel=$ch
+fi
+case $installed in
+  ''|*[!0-9.]*|.*.*.*.*) exec "$REAL" "$@" ;;
+esac
+
+raw_arch=$(uname -m 2>/dev/null || printf x86_64)
+case $raw_arch in
+  x86_64|amd64) arch=x64 ;;
+  aarch64|arm64) arch=arm64 ;;
+  *) arch=$raw_arch ;;
+esac
+url="https://discord.com/api/updates/distributions/phoenix/manifests/latest?channel=$channel&platform=linux&arch=$arch"
+latest=""
+if command -v curl >/dev/null 2>&1; then
+  json=$(curl -fsSL --max-time 15 --retry 1 "$url" 2>/dev/null) || json=""
+  if [ -n "$json" ]; then
+    latest=$(printf %s "$json" | tr -d ' \t\r\n' | grep -o '"host_version":\[[0-9,]*\]' | head -n 1 | sed 's/.*\[//; s/\].*//; s/,/./g')
+  fi
+fi
+case $latest in
+  ''|*[!0-9.]*) exec "$REAL" "$@" ;;
+esac
+
+version_lt() {
+  _a=$1; _b=$2
+  while [ -n "$_a" ] || [ -n "$_b" ]; do
+    case $_a in *.*) _na=${_a%%.*}; _a=${_a#*.} ;; *) _na=$_a; _a= ;; esac
+    case $_b in *.*) _nb=${_b%%.*}; _b=${_b#*.} ;; *) _nb=$_b; _b= ;; esac
+    [ -z "$_na" ] && _na=0
+    [ -z "$_nb" ] && _nb=0
+    if [ "$_na" -lt "$_nb" ] 2>/dev/null; then return 0; fi
+    if [ "$_na" -gt "$_nb" ] 2>/dev/null; then return 1; fi
+  done
+  return 1
+}
+
+if version_lt "$installed" "$latest"; then
+  msg="A new version of Discord is available.
+
+Installed: $installed
+Latest: $latest
+
+Discord is patched by Cat-Cord, so it cannot update itself.
+Open Cat-Cord and press Install to update, then relaunch Discord."
+  open_catcord() {
+    if [ -n "${CATCORD_INSTALLER:-}" ] && [ -x "${CATCORD_INSTALLER:-}" ]; then
+      nohup "$CATCORD_INSTALLER" >/dev/null 2>&1 & return 0
+    fi
+    if command -v catcord-installer >/dev/null 2>&1; then
+      nohup catcord-installer >/dev/null 2>&1 & return 0
+    fi
+    if [ -x /usr/bin/catcord-installer ]; then
+      nohup /usr/bin/catcord-installer >/dev/null 2>&1 & return 0
+    fi
+    return 1
+  }
+  if command -v zenity >/dev/null 2>&1; then
+    if zenity --question --title="Cat-Cord - update available" --text="$msg" --ok-label="Open Cat-Cord" --cancel-label="Quit" 2>/dev/null; then
+      open_catcord || zenity --error --title="Cat-Cord - update available" --text="Open Cat-Cord from your app menu, then press Install to update." 2>/dev/null
+    fi
+    exit 1
+  fi
+  if command -v kdialog >/dev/null 2>&1; then
+    if kdialog --title "Cat-Cord - update available" --yesno "$msg" --yes-label "Open Cat-Cord" --no-label "Quit" 2>/dev/null; then
+      open_catcord || kdialog --sorry "Open Cat-Cord from your app menu, then press Install to update." 2>/dev/null
+    fi
+    exit 1
+  fi
+  if command -v notify-send >/dev/null 2>&1; then
+    notify-send -u critical "Cat-Cord - Discord update available" "Installed $installed, latest is $latest. Open Cat-Cord to update." 2>/dev/null
+  fi
+  printf 'catcord: %s\n' "$msg" >&2
+  exit 1
+fi
+
+exec "$REAL" "$@"
+"##;
+
 const CHANNELS: [&str; 4] = ["canary", "ptb", "development", "stable"];
 const EXE_CANDIDATES: [&str; 4] = ["DiscordCanary", "DiscordDevelopment", "DiscordPTB", "Discord"];
 const ICON: &[u8] = include_bytes!("../../assets/brand/catcord-halo-256.png");
@@ -104,12 +229,15 @@ USAGE:
                   [--no-experiments]     do not unlock the Experiments settings page
                   [--allow-telemetry]    do not block telemetry/crash-reporting uploads
                   [--no-cef]             also remove the embedded Chromium (~366 MB; breaks webview features like payments/apps)
+                  [--no-update-check]    do not block outdated launches (also leaves Phoenix's own updater alone)
     catcord-patch --uninstall [--install-dir DIR]
     catcord-patch --help
 
 Defaults: --channel canary (nightly), --install-dir ~/.local/share/catcord-phoenix
           Experiments unlock on (the page, not every test feature inside it)
           Telemetry blocking on (strict: overrides in-app settings and env vars)
+          Update check on launch on (outdated builds are blocked with a dialog
+          telling the user to open Cat-Cord; CATCORD_SKIP_UPDATE_CHECK=1 bypasses)
 ";
 
 struct Opts {
@@ -120,6 +248,7 @@ struct Opts {
     experiments: bool,
     telemetry: bool,
     cef: bool,
+    update_check: bool,
 }
 
 struct Manifest {
@@ -153,6 +282,7 @@ fn parse_args(args: &[String]) -> Result<Opts> {
         experiments: true,
         telemetry: true,
         cef: true,
+        update_check: true,
     };
     let mut i = 0;
     while i < args.len() {
@@ -177,6 +307,7 @@ fn parse_args(args: &[String]) -> Result<Opts> {
             "--no-experiments" => opts.experiments = false,
             "--allow-telemetry" => opts.telemetry = false,
             "--no-cef" => opts.cef = false,
+            "--no-update-check" => opts.update_check = false,
             other => return Err(format!("unknown argument '{other}'\n\n{USAGE}").into()),
         }
         i += 1;
@@ -248,6 +379,11 @@ fn run(opts: Opts) -> Result<()> {
         } else {
             println!("skipping telemetry block (--allow-telemetry)");
         }
+        if opts.update_check {
+            apply_updater_block_data(&bin_data);
+        } else {
+            println!("skipping updater block (--no-update-check)");
+        }
         drop(bin_data);
     } else {
         // Windows (PE) / macOS (Mach-O) build: structural ELF
@@ -257,12 +393,23 @@ fn run(opts: Opts) -> Result<()> {
         apply_gate_pattern(&bin_file, len, &version)?;
         println!("warning: experiments patch skipped (non-ELF build)");
         println!("warning: telemetry block skipped (non-ELF build)");
+        println!("warning: update check skipped (non-ELF build)");
         drop(bin_file);
     }
     if !opts.cef {
         remove_cef_module(&opts.install_dir);
     }
     let exe = make_executable(&opts.install_dir, &exe_rel)?;
+    // Launch wrapper (Linux layout only): keeps the real binary as
+    // discord-phoenix.catcord-real and blocks outdated launches
+    // with an "open Cat-Cord to update" dialog. The desktop entry
+    // and receipt still point at bin/discord-phoenix (the wrapper).
+    let want_wrapper = opts.update_check && exe_rel == Path::new("bin/discord-phoenix");
+    if want_wrapper {
+        install_launcher_wrapper(&opts.install_dir, &exe_rel)?;
+    } else if opts.update_check {
+        println!("warning: update-check launcher unavailable for this layout ({}); skipped", exe_rel.display());
+    }
     write_desktop_entry(&opts.install_dir, &exe)?;
     // Install receipt for the Cat-Cord Installer UI: what version,
     // which channel, which options were applied, and when.
@@ -276,6 +423,7 @@ fn run(opts: Opts) -> Result<()> {
         "experiments": opts.experiments,
         "telemetry_blocked": opts.telemetry,
         "cef_removed": !opts.cef,
+        "update_check": opts.update_check,
         "exe": exe.to_string_lossy(),
         "installed_at": installed_at,
     });
@@ -1226,6 +1374,52 @@ fn apply_telemetry_patch_data(bin: &Bin) {
     }
 }
 
+// Built-in updater block (part of the update check above): blank
+// Phoenix's signed-manifest feed host in .rodata so its splash
+// updater fails closed instead of downloading a stock build over
+// this install. Same-length overwrite, exactly one hit required.
+fn apply_updater_block_data(bin: &Bin) {
+    let Some(rodata) = section_by_name(&bin.secs, ".rodata") else {
+        println!("warning: no .rodata section; built-in updater left alone");
+        return;
+    };
+    let hits = bin.find_all_in_range(rodata.off, rodata.size, b"updates.discord.com");
+    match hits.len() {
+        1 => {
+            match bin.write_at(rodata.off + hits[0] as u64, &vec![0u8; b"updates.discord.com".len()]) {
+                Ok(()) => println!("updater block: updates.discord.com neutralized (Cat-Cord handles updates)"),
+                Err(e) => println!("warning: could not neutralize updater host: {e}"),
+            }
+        }
+        0 => println!("warning: updater host not found (already blocked?); built-in updater may still run"),
+        n => println!("warning: updater host found {n} time(s) (expected exactly 1); built-in updater left alone"),
+    }
+}
+
+// Move the real Phoenix binary aside and put the update-check
+// launcher wrapper in its place. Returns the real binary's path.
+fn install_launcher_wrapper(install_dir: &Path, exe_rel: &Path) -> Result<PathBuf> {
+    let exe_path = install_dir.join(exe_rel);
+    let real_path = exe_path.with_extension("catcord-real");
+    if real_path.exists() {
+        println!("warning: {} already exists; launcher wrapper skipped", real_path.display());
+        return Ok(real_path);
+    }
+    fs::rename(&exe_path, &real_path)?;
+    if let Err(e) = fs::write(&exe_path, LAUNCHER_WRAPPER) {
+        // Best effort: put the real binary back so the install still launches.
+        let _ = fs::rename(&real_path, &exe_path);
+        return Err(format!("could not write launcher wrapper {}: {e}", exe_path.display()).into());
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = fs::set_permissions(&exe_path, fs::Permissions::from_mode(0o755));
+    }
+    println!("update check: launcher wrapper installed at {} (real binary: {})", exe_path.display(), real_path.display());
+    Ok(real_path)
+}
+
 // Remove the embedded Chromium module (discord_cef-* under
 // lib/discord-phoenix/modules). Login is a native GPUI view and
 // voice/video use the media engine, so the app runs without it;
@@ -1371,6 +1565,35 @@ mod tests {
         remove_cef_module(&root);
         assert!(!cef.exists());
         assert!(other.exists());
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn launcher_wrapper_script_shape() {
+        assert!(LAUNCHER_WRAPPER.starts_with("#!/bin/sh\n"));
+        assert!(LAUNCHER_WRAPPER.contains("discord-phoenix.catcord-real"));
+        assert!(LAUNCHER_WRAPPER.contains("CATCORD_SKIP_UPDATE_CHECK"));
+        assert!(LAUNCHER_WRAPPER.contains("Open Cat-Cord"));
+        assert!(LAUNCHER_WRAPPER.contains(".catcord-install.json"));
+    }
+
+    #[test]
+    fn install_launcher_wrapper_keeps_real_binary() {
+        let root = std::env::temp_dir().join(format!("catcord-wrapper-test-{}", std::process::id()));
+        let bin = root.join("bin");
+        fs::create_dir_all(&bin).unwrap();
+        fs::write(bin.join("discord-phoenix"), b"real-binary").unwrap();
+        let real = install_launcher_wrapper(&root, Path::new("bin/discord-phoenix")).unwrap();
+        assert_eq!(fs::read(&real).unwrap(), b"real-binary");
+        let wrapper = fs::read_to_string(bin.join("discord-phoenix")).unwrap();
+        assert!(wrapper.starts_with("#!/bin/sh\n"));
+        assert!(wrapper.contains("discord-phoenix.catcord-real"));
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let mode = fs::metadata(bin.join("discord-phoenix")).unwrap().permissions().mode();
+            assert_eq!(mode & 0o111, 0o111);
+        }
         let _ = fs::remove_dir_all(&root);
     }
 

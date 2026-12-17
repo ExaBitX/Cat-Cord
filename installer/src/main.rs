@@ -78,6 +78,9 @@ struct InstallInfo {
     experiments: bool,
     telemetry_blocked: bool,
     cef_removed: bool,
+    #[allow(dead_code)]
+    #[serde(default)]
+    update_check: bool,
     exe: String,
     installed_at: u64,
 }
