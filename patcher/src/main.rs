@@ -1654,8 +1654,9 @@ mod tests {
         // Silent Cat-Cord self-update from the latest GitHub release.
         assert!(LAUNCHER_WRAPPER.contains("api.github.com/repos/ExaBitX/Cat-Cord/releases/latest"));
         assert!(LAUNCHER_WRAPPER.contains("catcord/tooling"));
-        assert!(LAUNCHER_WRAPPER.contains("catcord-patch-linux-"));
-        assert!(LAUNCHER_WRAPPER.contains("catcord-installer-linux-"));
+        assert!(LAUNCHER_WRAPPER.contains("catcord-patch"));
+        assert!(LAUNCHER_WRAPPER.contains("catcord-installer"));
+        assert!(LAUNCHER_WRAPPER.contains("${name}-linux-${uarch}"));
         assert!(LAUNCHER_WRAPPER.contains("catcord_self_update >/dev/null 2>&1 &"));
         assert!(LAUNCHER_WRAPPER.contains("flock -n 9"));
     }
