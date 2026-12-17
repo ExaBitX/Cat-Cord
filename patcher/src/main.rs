@@ -152,6 +152,15 @@ if [ -z "${GPUI_IMAGE_PAGE_BUDGET_MIB:-}" ]; then
   export GPUI_IMAGE_PAGE_BUDGET_MIB
 fi
 
+# The startup burst grows the glibc heap to hundreds of MB and glibc
+# then keeps it cached for the process lifetime. Trimming on free
+# hands that memory back to the OS instead. Respect an explicit user
+# setting.
+if [ -z "${MALLOC_TRIM_THRESHOLD_:-}" ]; then
+  MALLOC_TRIM_THRESHOLD_=0
+  export MALLOC_TRIM_THRESHOLD_
+fi
+
 if [ "${CATCORD_SKIP_UPDATE_CHECK:-}" = "1" ]; then
   exec "$REAL" "$@"
 fi
@@ -1815,8 +1824,10 @@ mod tests {
         assert!(LAUNCHER_WRAPPER.contains("flock -n 9"));
         // Heap fragmentation cap, only when the user hasn't set one.
         assert!(LAUNCHER_WRAPPER.contains("MALLOC_ARENA_MAX=2"));
-        // Decoded-image cache cap (binary default is 64 MiB).
+        // Decoded-image cache cap (binary default is 64 MiB) and
+        // aggressive heap trimming.
         assert!(LAUNCHER_WRAPPER.contains("GPUI_IMAGE_PAGE_BUDGET_MIB=32"));
+        assert!(LAUNCHER_WRAPPER.contains("MALLOC_TRIM_THRESHOLD_=0"));
     }
 
     #[test]
