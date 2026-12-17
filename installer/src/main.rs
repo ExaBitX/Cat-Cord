@@ -21,28 +21,86 @@ const CHANNELS: [(&str, &str, &str); 4] = [
 
 // Cat-Cord palette: deep violet-black surfaces, violet accent (from
 // the halo brand art), secondary text tinted from the same hue.
-const BG: egui::Color32 = egui::Color32::from_rgb(20, 17, 29);
-const PANEL: egui::Color32 = egui::Color32::from_rgb(30, 25, 48);
-const LOG_BG: egui::Color32 = egui::Color32::from_rgb(13, 11, 20);
-const TEXT: egui::Color32 = egui::Color32::from_rgb(236, 233, 247);
-const TEXT_DIM: egui::Color32 = egui::Color32::from_rgb(179, 174, 212);
-const ACCENT: egui::Color32 = egui::Color32::from_rgb(124, 92, 255);
-const STROKE: egui::Color32 = egui::Color32::from_rgb(58, 51, 82);
+const BG: egui::Color32 = egui::Color32::from_rgb(17, 15, 24);
+const PANEL: egui::Color32 = egui::Color32::from_rgb(27, 24, 38);
+const LOG_BG: egui::Color32 = egui::Color32::from_rgb(12, 10, 18);
+const TEXT: egui::Color32 = egui::Color32::from_rgb(237, 234, 247);
+const TEXT_DIM: egui::Color32 = egui::Color32::from_rgb(166, 160, 193);
+const ACCENT: egui::Color32 = egui::Color32::from_rgb(139, 108, 255);
+const ACCENT_SOFT: egui::Color32 = egui::Color32::from_rgb(45, 37, 74);
+const STROKE: egui::Color32 = egui::Color32::from_rgb(52, 46, 72);
+// Amber for "update available" hints, so they stand out from the
+// violet primary actions.
+const UPDATE: egui::Color32 = egui::Color32::from_rgb(255, 183, 77);
+const DANGER: egui::Color32 = egui::Color32::from_rgb(255, 120, 120);
+
+// Lucide icon font (assets/fonts/lucide.ttf, ISC): appended as a
+// fallback to the proportional family, so these private-use
+// codepoints can be embedded in any label/button text.
+const LUCIDE: &[u8] = include_bytes!("../../assets/fonts/lucide.ttf");
+const I_MSG: &str = "\u{e116}"; // message-circle
+const I_DOWNLOAD: &str = "\u{e0b2}"; // download
+const I_ROTATE: &str = "\u{e149}"; // rotate-cw
+const I_PLAY: &str = "\u{e13c}"; // play
+const I_TRASH: &str = "\u{e18e}"; // trash-2
+const I_SLIDERS: &str = "\u{e29a}"; // sliders-horizontal
+const I_FLASK: &str = "\u{e0d5}"; // flask-conical
+const I_SHIELD: &str = "\u{e158}"; // shield
+const I_GLOBE: &str = "\u{e0e8}"; // globe
+const I_RADIO: &str = "\u{e142}"; // radio
+const I_TERMINAL: &str = "\u{e181}"; // terminal
+const I_SPARKLES: &str = "\u{e412}"; // sparkles
+const I_CLOCK: &str = "\u{e087}"; // clock
+const I_INFO: &str = "\u{e0f9}"; // info
+const I_WARN: &str = "\u{e193}"; // triangle-alert
+
+fn install_icon_font(ctx: &egui::Context) {
+    let mut fonts = egui::FontDefinitions::default();
+    fonts.font_data.insert("lucide".to_owned(), egui::FontData::from_static(LUCIDE));
+    for family in [egui::FontFamily::Proportional, egui::FontFamily::Monospace] {
+        fonts.families.entry(family).or_default().push("lucide".to_owned());
+    }
+    ctx.set_fonts(fonts);
+}
+
+// Numeric dotted-version compare (Discord versions are dotted u64s
+// like 2.0.101661). Unparseable input never compares as older, so a
+// weird receipt just hides the update hint instead of nagging.
+fn parse_version(v: &str) -> Option<Vec<u64>> {
+    v.split('.').map(|p| p.parse::<u64>().ok()).collect()
+}
+
+fn version_lt(a: &str, b: &str) -> bool {
+    let (Some(pa), Some(pb)) = (parse_version(a), parse_version(b)) else {
+        return false;
+    };
+    for i in 0..pa.len().max(pb.len()) {
+        let x = pa.get(i).copied().unwrap_or(0);
+        let y = pb.get(i).copied().unwrap_or(0);
+        if x != y {
+            return x < y;
+        }
+    }
+    false
+}
 
 fn apply_theme(ctx: &egui::Context) {
+    install_icon_font(ctx);
     let mut v = egui::Visuals::dark();
     v.panel_fill = BG;
     v.window_fill = BG;
     v.extreme_bg_color = LOG_BG;
+    v.faint_bg_color = PANEL;
     v.selection.bg_fill = ACCENT;
     v.selection.stroke = egui::Stroke::new(1.0, egui::Color32::WHITE);
     v.hyperlink_color = egui::Color32::from_rgb(167, 139, 255);
     v.widgets.noninteractive.bg_fill = PANEL;
+    v.widgets.noninteractive.bg_stroke = egui::Stroke::new(1.0, STROKE);
     v.widgets.noninteractive.fg_stroke = egui::Stroke::new(1.0, TEXT);
     v.widgets.inactive.bg_fill = PANEL;
     v.widgets.inactive.bg_stroke = egui::Stroke::new(1.0, STROKE);
     v.widgets.inactive.fg_stroke = egui::Stroke::new(1.0, TEXT);
-    v.widgets.hovered.bg_fill = egui::Color32::from_rgb(42, 35, 66);
+    v.widgets.hovered.bg_fill = egui::Color32::from_rgb(38, 33, 54);
     v.widgets.hovered.bg_stroke = egui::Stroke::new(1.0, egui::Color32::from_rgb(109, 91, 208));
     v.widgets.hovered.fg_stroke = egui::Stroke::new(1.0, TEXT);
     v.widgets.active.bg_fill = ACCENT;
@@ -50,7 +108,16 @@ fn apply_theme(ctx: &egui::Context) {
     v.widgets.open.bg_fill = PANEL;
     v.widgets.open.bg_stroke = egui::Stroke::new(1.0, STROKE);
     v.widgets.open.fg_stroke = egui::Stroke::new(1.0, TEXT);
+    v.window_rounding = 12.0.into();
+    v.menu_rounding = 8.0.into();
+    v.window_shadow = egui::epaint::Shadow { offset: egui::vec2(0.0, 6.0), blur: 24.0, spread: 0.0, color: egui::Color32::from_black_alpha(120) };
+    v.popup_shadow = v.window_shadow;
     ctx.set_visuals(v);
+    let mut style = (*ctx.style()).clone();
+    style.spacing.scroll.bar_width = 8.0;
+    style.spacing.scroll.floating = false;
+    style.spacing.button_padding = egui::vec2(12.0, 7.0);
+    ctx.set_style(style);
 }
 
 const HALO_PNG: &[u8] = include_bytes!("../../assets/brand/catcord-halo-256.png");
@@ -74,7 +141,6 @@ fn window_icon() -> Option<egui::IconData> {
 struct InstallInfo {
     version: String,
     channel: String,
-    #[allow(dead_code)]
     experiments: bool,
     telemetry_blocked: bool,
     cef_removed: bool,
@@ -101,6 +167,22 @@ fn home_dir() -> Option<PathBuf> {
 
 fn default_install_dir() -> Option<PathBuf> {
     home_dir().map(|h| h.join(".local/share/catcord-phoenix"))
+}
+
+// Controls (channel, Experiments, telemetry, keep-CEF) matching an
+// install receipt; defaults when nothing is installed.
+fn controls_from_install(installed: &Option<InstallInfo>) -> (usize, bool, bool, bool) {
+    let mut channel_idx = 0;
+    let (mut experiments, mut telemetry_blocked, mut cef) = (true, true, true);
+    if let Some(info) = installed {
+        if let Some(i) = CHANNELS.iter().position(|(_, c, _)| *c == info.channel) {
+            channel_idx = i;
+        }
+        experiments = info.experiments;
+        telemetry_blocked = info.telemetry_blocked;
+        cef = !info.cef_removed;
+    }
+    (channel_idx, experiments, telemetry_blocked, cef)
 }
 
 fn load_installed() -> (Option<InstallInfo>, bool) {
@@ -305,11 +387,15 @@ impl InstallerApp {
         });
         let (tx, rx) = channel();
         let (installed, installed_legacy) = load_installed();
+        // Mirror the current install into the controls, so the
+        // checkboxes show what is actually applied and an update
+        // keeps the user's options unless they change them.
+        let (channel_idx, experiments, telemetry_blocked, cef) = controls_from_install(&installed);
         let app = Self {
-            channel_idx: 0,
-            experiments: true,
-            telemetry_blocked: true,
-            cef: true,
+            channel_idx,
+            experiments,
+            telemetry_blocked,
+            cef,
             log: Vec::new(),
             last_was_progress: false,
             running: false,
@@ -346,6 +432,20 @@ impl InstallerApp {
     }
 
     fn start_install(&mut self) {
+        let channel = CHANNELS[self.channel_idx].1.to_string();
+        let args = build_args(&channel, self.experiments, self.telemetry_blocked, self.cef);
+        self.start_patch(args, format!("Installing Phoenix ({channel})"));
+    }
+
+    // Update = reinstall the installed channel with the options from
+    // the install receipt, so updating never silently changes them.
+    fn start_update(&mut self) {
+        let Some(info) = self.installed.clone() else { return };
+        let args = build_args(&info.channel, info.experiments, info.telemetry_blocked, !info.cef_removed);
+        self.start_patch(args, format!("Updating Phoenix ({})", info.channel));
+    }
+
+    fn start_patch(&mut self, args: Vec<String>, what: String) {
         let Some(patcher) = find_patcher() else {
             self.push_log("ERROR: catcord-patch binary not found.".to_string());
             self.push_log("Put catcord-patch in the same folder as this installer, or set CATCORD_PATCHER to its path.".to_string());
@@ -353,16 +453,26 @@ impl InstallerApp {
         };
         if discord_running() {
             self.push_log("ERROR: Cat-Cord (Discord) is currently running.".to_string());
-            self.push_log("Close it first, then install/reinstall.".to_string());
+            self.push_log("Close it first, then install/update.".to_string());
             return;
         }
-        let channel = CHANNELS[self.channel_idx].1.to_string();
-        let args = build_args(&channel, self.experiments, self.telemetry_blocked, self.cef);
         self.log.clear();
         self.last_was_progress = false;
         self.running = true;
-        self.push_log(format!("Installing Phoenix ({channel}) with catcord-patch {}...", patcher.display()));
+        self.push_log(format!("{what} with catcord-patch {}...", patcher.display()));
         spawn_child(patcher, args, self.tx.clone());
+    }
+
+    // Newest version of the installed channel, when it is newer than
+    // what is installed. Drives the "update available" hint/button.
+    fn update_target(&self) -> Option<String> {
+        let info = self.installed.as_ref()?;
+        let latest = self.versions.iter().find(|(c, _)| c == &info.channel)?.1.clone();
+        if version_lt(&info.version, &latest) {
+            Some(latest)
+        } else {
+            None
+        }
     }
 
     fn start_uninstall(&mut self) {
@@ -426,8 +536,23 @@ impl InstallerApp {
     }
 }
 
-fn section_heading(ui: &mut egui::Ui, text: &str) {
-    ui.label(egui::RichText::new(text).size(16.0).strong().color(TEXT));
+fn section_heading(ui: &mut egui::Ui, icon: &str, text: &str) {
+    ui.add_space(2.0);
+    ui.label(egui::RichText::new(format!("{icon}  {text}")).size(15.5).strong().color(TEXT));
+}
+
+fn pill(ui: &mut egui::Ui, text: impl Into<String>, color: egui::Color32) {
+    egui::Frame::none()
+        .fill(color.gamma_multiply(0.16))
+        .rounding(egui::Rounding::same(20.0))
+        .inner_margin(egui::Margin { left: 9.0, right: 9.0, top: 3.0, bottom: 3.0 })
+        .show(ui, |ui| {
+            ui.label(egui::RichText::new(text.into()).size(12.0).strong().color(color));
+        });
+}
+
+fn meta(ui: &mut egui::Ui, icon: &str, text: &str) {
+    ui.label(egui::RichText::new(format!("{icon} {text}")).size(12.5).color(TEXT_DIM));
 }
 
 impl eframe::App for InstallerApp {
@@ -445,17 +570,20 @@ impl eframe::App for InstallerApp {
                     if let Some(tex) = &self.icon_tex {
                         ui.add(egui::Image::new(egui::ImageSource::Texture(
                             egui::load::SizedTexture::from_handle(tex),
-                        )).fit_to_exact_size(egui::vec2(44.0, 44.0)));
+                        )).fit_to_exact_size(egui::vec2(46.0, 46.0)));
+                        ui.add_space(4.0);
                     }
                     ui.vertical(|ui| {
-                        ui.label(egui::RichText::new("Cat-Cord").size(25.0).strong().color(TEXT));
+                        ui.add_space(2.0);
+                        ui.label(egui::RichText::new("Cat-Cord").size(26.0).strong().color(TEXT));
                         ui.label(
-                            egui::RichText::new("Install or reinstall the patched Discord (Phoenix).")
-                                .size(13.0)
+                            egui::RichText::new(format!("{I_MSG}  Patched Discord (Phoenix) installer"))
+                                .size(12.5)
                                 .color(TEXT_DIM),
                         );
                     });
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        pill(ui, format!("v{}", env!("CARGO_PKG_VERSION")), ACCENT);
                         if self.running {
                             ui.spinner();
                             ui.label(egui::RichText::new("Working…").size(13.0).color(TEXT_DIM));
@@ -465,13 +593,52 @@ impl eframe::App for InstallerApp {
             });
         let central_frame = egui::Frame::central_panel(&ctx.style())
             .inner_margin(egui::Margin::same(20.0));
+        // Log lives in its own bottom panel: it is always visible and
+        // resizable, instead of being clipped off the end of the page.
+        egui::TopBottomPanel::bottom("log_panel")
+            .resizable(true)
+            .default_height(200.0)
+            .min_height(110.0)
+            .frame(egui::Frame::none().inner_margin(egui::Margin {
+                left: 20.0, right: 20.0, top: 6.0, bottom: 12.0,
+            }))
+            .show(ctx, |ui| {
+                section_heading(ui, I_TERMINAL, "Log");
+                ui.add_space(4.0);
+                egui::Frame::group(ui.style())
+                    .fill(LOG_BG)
+                    .rounding(10.0)
+                    .inner_margin(12.0)
+                    .stroke(egui::Stroke::new(1.0, STROKE))
+                    .show(ui, |ui| {
+                        ui.set_width(ui.available_width());
+                        egui::ScrollArea::vertical()
+                            .id_source("log")
+                            .auto_shrink([false, false])
+                            .stick_to_bottom(true)
+                            .show(ui, |ui| {
+                                if self.log.is_empty() {
+                                    ui.label(egui::RichText::new(format!("{I_TERMINAL} Install output will appear here."))
+                                        .size(12.5).color(TEXT_DIM));
+                                }
+                                for line in &self.log {
+                                    ui.label(egui::RichText::new(line).monospace().size(12.5).color(TEXT));
+                                }
+                            });
+                    });
+            });
+        let update = self.update_target();
         egui::CentralPanel::default().frame(central_frame).show(ctx, |ui| {
+            egui::ScrollArea::vertical()
+                .id_source("main")
+                .auto_shrink([false, false])
+                .show(ui, |ui| {
             ui.spacing_mut().item_spacing = egui::vec2(8.0, 10.0);
             // Current install status card.
             egui::Frame::group(ui.style())
                 .fill(PANEL)
-                .rounding(10.0)
-                .inner_margin(14.0)
+                .rounding(12.0)
+                .inner_margin(16.0)
                 .stroke(egui::Stroke::new(1.0, STROKE))
                 .show(ui, |ui| {
                     ui.set_width(ui.available_width());
@@ -480,118 +647,162 @@ impl eframe::App for InstallerApp {
                             let when = chrono::DateTime::from_timestamp(info.installed_at as i64, 0)
                                 .map(|dt| dt.format("%Y-%m-%d %H:%M UTC").to_string())
                                 .unwrap_or_default();
-                            ui.label(egui::RichText::new("Currently installed").size(15.0).strong().color(TEXT));
-                            ui.label(egui::RichText::new(format!(
-                                "{} {} · installed {} · Experiments {} · Telemetry {} · Browser engine {}",
-                                info.channel, info.version, when,
-                                if info.experiments { "on" } else { "off" },
-                                if info.telemetry_blocked { "blocked" } else { "allowed" },
-                                if info.cef_removed { "removed" } else { "kept" },
-                            )).size(13.5).color(TEXT_DIM));
+                            ui.horizontal(|ui| {
+                                ui.label(egui::RichText::new(I_MSG).size(17.0).color(ACCENT));
+                                ui.label(egui::RichText::new("Currently installed").size(15.0).strong().color(TEXT));
+                                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                                    pill(ui, format!("{} {}", info.channel, info.version), ACCENT);
+                                });
+                            });
+                            ui.add_space(6.0);
+                            ui.horizontal_wrapped(|ui| {
+                                ui.spacing_mut().item_spacing.x = 14.0;
+                                meta(ui, I_CLOCK, &when);
+                                meta(ui, I_FLASK, if info.experiments { "Experiments on" } else { "Experiments off" });
+                                meta(ui, I_SHIELD, if info.telemetry_blocked { "Telemetry blocked" } else { "Telemetry allowed" });
+                                meta(ui, I_GLOBE, if info.cef_removed { "Browser engine removed" } else { "Browser engine kept" });
+                            });
+                            if let Some(latest) = &update {
+                                ui.add_space(10.0);
+                                egui::Frame::none()
+                                    .fill(UPDATE.gamma_multiply(0.12))
+                                    .rounding(8.0)
+                                    .inner_margin(egui::Margin { left: 10.0, right: 10.0, top: 6.0, bottom: 6.0 })
+                                    .show(ui, |ui| {
+                                        ui.set_width(ui.available_width());
+                                        ui.label(egui::RichText::new(format!("{I_SPARKLES}  Update available: {latest}"))
+                                            .size(13.0).strong().color(UPDATE));
+                                    });
+                            }
                         }
                         None if self.installed_legacy => {
-                            ui.label(egui::RichText::new("Currently installed (older install, no details)").size(15.0).strong().color(TEXT));
+                            ui.horizontal(|ui| {
+                                ui.label(egui::RichText::new(I_WARN).size(17.0).color(UPDATE));
+                                ui.label(egui::RichText::new("Currently installed (older install, no details)").size(15.0).strong().color(TEXT));
+                            });
+                            ui.add_space(4.0);
                             ui.label(egui::RichText::new("Reinstall to record version and options here.")
-                                .size(13.5).color(TEXT_DIM));
+                                .size(13.0).color(TEXT_DIM));
                         }
                         None => {
-                            ui.label(egui::RichText::new("Not installed yet").size(15.0).strong().color(TEXT));
+                            ui.horizontal(|ui| {
+                                ui.label(egui::RichText::new(I_DOWNLOAD).size(17.0).color(TEXT_DIM));
+                                ui.label(egui::RichText::new("Not installed yet").size(15.0).strong().color(TEXT));
+                            });
+                            ui.add_space(4.0);
                             ui.label(egui::RichText::new("Choose a build below, then press Install.")
-                                .size(13.5).color(TEXT_DIM));
+                                .size(13.0).color(TEXT_DIM));
                         }
                     }
                 });
             ui.add_space(14.0);
-            section_heading(ui, "1 · Choose a Discord build");
+            section_heading(ui, I_MSG, "1 · Choose a Discord build");
             if let Some(err) = &self.version_error {
-                ui.colored_label(egui::Color32::from_rgb(255, 120, 120), err.clone());
+                ui.colored_label(DANGER, format!("{I_WARN} {err}"));
             }
             for (i, (label, _channel, note)) in CHANNELS.iter().enumerate() {
+                let selected = self.channel_idx == i;
                 let version = self.versions.iter()
                     .find(|(c, _)| c == &CHANNELS[i].1)
                     .map(|(_, v)| v.clone())
                     .unwrap_or_else(|| "…".to_string());
-                let text = if note.is_empty() {
-                    format!("{label} — {version}")
-                } else {
-                    format!("{label} — {version} ({note})")
-                };
-                if ui.selectable_label(self.channel_idx == i, egui::RichText::new(text).size(15.0)).clicked() {
+                let frame = egui::Frame::none()
+                    .fill(if selected { ACCENT_SOFT } else { PANEL })
+                    .rounding(10.0)
+                    .inner_margin(egui::Margin { left: 12.0, right: 12.0, top: 8.0, bottom: 8.0 })
+                    .stroke(egui::Stroke::new(1.0, if selected { ACCENT } else { STROKE }));
+                let resp = frame
+                    .show(ui, |ui| {
+                        ui.set_width(ui.available_width());
+                        ui.horizontal(|ui| {
+                            ui.label(egui::RichText::new(I_RADIO).size(15.0)
+                                .color(if selected { ACCENT } else { TEXT_DIM }));
+                            ui.label(egui::RichText::new(*label).size(14.5).strong().color(TEXT));
+                            if !note.is_empty() {
+                                ui.label(egui::RichText::new(format!("({note})")).size(12.0).color(TEXT_DIM));
+                            }
+                            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                                ui.label(egui::RichText::new(&version).size(13.0)
+                                    .color(if selected { ACCENT } else { TEXT_DIM }));
+                            });
+                        });
+                    })
+                    .response
+                    .interact(egui::Sense::click())
+                    .on_hover_cursor(egui::CursorIcon::PointingHand);
+                if resp.clicked() {
                     self.channel_idx = i;
                 }
             }
-            ui.add_space(10.0);
-            section_heading(ui, "2 · Options");
+            ui.add_space(12.0);
+            section_heading(ui, I_SLIDERS, "2 · Options");
             ui.add(egui::Checkbox::new(&mut self.experiments,
-                egui::RichText::new("Unlock Experiments settings page").size(14.0)));
+                egui::RichText::new(format!("{I_FLASK} Unlock Experiments settings page")).size(14.0)));
             ui.add(egui::Checkbox::new(&mut self.telemetry_blocked,
-                egui::RichText::new("Block telemetry strictly (overrides Discord settings)").size(14.0)));
+                egui::RichText::new(format!("{I_SHIELD} Block telemetry strictly (overrides Discord settings)")).size(14.0)));
             ui.add(egui::Checkbox::new(&mut self.cef,
-                egui::RichText::new("Keep embedded browser engine (Chromium)").size(14.0)));
+                egui::RichText::new(format!("{I_GLOBE} Keep embedded browser engine (Chromium)")).size(14.0)));
             ui.label(egui::RichText::new("Uncheck the browser engine to save ~366 MB — breaks payments/apps/captcha webviews.")
                 .size(12.0).color(TEXT_DIM));
-            ui.add_space(10.0);
-            section_heading(ui, "3 · Install");
-            ui.horizontal(|ui| {
-                ui.spacing_mut().item_spacing = egui::vec2(10.0, 8.0);
+            ui.add_space(12.0);
+            section_heading(ui, I_DOWNLOAD, "3 · Install");
+            ui.horizontal_wrapped(|ui| {
+                ui.spacing_mut().item_spacing = egui::vec2(8.0, 8.0);
+                let ghost = |text: String, color: egui::Color32| {
+                    egui::Button::new(egui::RichText::new(text).size(14.0).color(color))
+                        .fill(PANEL)
+                        .stroke(egui::Stroke::new(1.0, STROKE))
+                        .rounding(10.0)
+                        .min_size(egui::vec2(0.0, 42.0))
+                };
+                if let Some(latest) = &update {
+                    let btn = egui::Button::new(
+                        egui::RichText::new(format!("{I_DOWNLOAD} Update to {latest}")).strong().size(15.0)
+                            .color(egui::Color32::from_rgb(28, 22, 10)),
+                    )
+                    .fill(UPDATE)
+                    .rounding(10.0)
+                    .min_size(egui::vec2(190.0, 42.0));
+                    if ui.add_enabled(!self.running, btn).clicked() {
+                        self.start_update();
+                    }
+                }
                 let install_text = if self.running {
-                    "Installing…"
+                    format!("{I_ROTATE} Installing…")
                 } else if self.installed.is_some() || self.installed_legacy {
-                    "Reinstall"
+                    format!("{I_ROTATE} Reinstall")
                 } else {
-                    "Install"
+                    format!("{I_DOWNLOAD} Install")
                 };
                 let btn = egui::Button::new(
-                    egui::RichText::new(install_text).strong().size(16.0).color(egui::Color32::WHITE),
+                    egui::RichText::new(install_text).strong().size(15.0).color(egui::Color32::WHITE),
                 )
                 .fill(ACCENT)
                 .rounding(10.0)
-                .min_size(egui::vec2(200.0, 46.0));
+                .min_size(egui::vec2(150.0, 42.0));
                 if ui.add_enabled(!self.running, btn).clicked() {
                     self.start_install();
                 }
                 let has_install = self.installed.is_some() || self.installed_legacy;
                 if ui.add_enabled(!self.running && has_install,
-                    egui::Button::new(egui::RichText::new("Launch Cat-Cord").size(14.0)).min_size(egui::vec2(140.0, 46.0))).clicked() {
+                    ghost(format!("{I_PLAY} Launch"), TEXT)).clicked() {
                     self.launch();
                 }
                 if ui.add_enabled(!self.running && has_install,
-                    egui::Button::new(egui::RichText::new("Uninstall").size(14.0)).min_size(egui::vec2(110.0, 46.0))).clicked() {
+                    ghost(format!("{I_TRASH} Uninstall"), DANGER)).clicked() {
                     self.start_uninstall();
                 }
             });
-            ui.label(egui::RichText::new("Tip: close Discord before reinstalling. You can switch channels anytime — reinstalling replaces the current install.")
+            ui.label(egui::RichText::new("Tip: close Discord before installing or updating. You can switch channels anytime — installing replaces the current install.")
                 .size(12.0).color(TEXT_DIM));
             if self.running {
                 ui.add_space(4.0);
                 ui.add(egui::ProgressBar::new(0.0).animate(true));
             }
-            ui.add_space(10.0);
-            section_heading(ui, "Log");
-            egui::Frame::group(ui.style())
-                .fill(LOG_BG)
-                .rounding(10.0)
-                .inner_margin(12.0)
-                .stroke(egui::Stroke::new(1.0, STROKE))
-                .show(ui, |ui| {
-                    ui.set_width(ui.available_width());
-                    egui::ScrollArea::vertical()
-                        .id_source("log")
-                        .max_height(210.0)
-                        .stick_to_bottom(true)
-                        .show(ui, |ui| {
-                            if self.log.is_empty() {
-                                ui.label(egui::RichText::new("Install output will appear here.")
-                                    .size(12.5).color(TEXT_DIM));
-                            }
-                            for line in &self.log {
-                                ui.label(egui::RichText::new(line).monospace().size(12.5).color(TEXT));
-                            }
-                        });
-                });
             ui.add_space(6.0);
-            ui.label(egui::RichText::new("Discord is downloaded from discord.com and patched locally. Cat-Cord never redistributes Discord's files.")
+            ui.label(egui::RichText::new(format!("{I_INFO} Discord is downloaded from discord.com and patched locally. Cat-Cord never redistributes Discord's files."))
                 .size(12.0).color(TEXT_DIM));
+                });
         });
     }
 }
@@ -622,6 +833,21 @@ mod tests {
         assert_eq!(build_args("stable", false, false, false),
             vec!["--channel".to_string(), "stable".to_string(),
                  "--no-experiments".to_string(), "--allow-telemetry".to_string(), "--no-cef".to_string()]);
+    }
+
+    #[test]
+    fn version_comparison_is_numeric() {
+        assert!(version_lt("2.0.101661", "2.0.101917"));
+        assert!(!version_lt("2.0.101917", "2.0.101661"));
+        assert!(!version_lt("2.0.101917", "2.0.101917"));
+        // Numeric, not lexicographic: 9 < 101917.
+        assert!(version_lt("2.0.9", "2.0.101917"));
+        // Missing components count as 0.
+        assert!(version_lt("2.0", "2.0.1"));
+        assert!(!version_lt("2.0.1019170", "2.0.101917"));
+        // Unparseable input never claims an update.
+        assert!(!version_lt("local file", "2.0.101917"));
+        assert!(!version_lt("2.0.101661", ""));
     }
 
     #[test]
