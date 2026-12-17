@@ -96,21 +96,31 @@ const PANEL_TITLES: [&[u8]; 3] = [b"DESKTOP_EXPERIMENTS", b"Build Overrides", b"
 // same fail-closed way as telemetry. Updating is instead handled by
 // Cat-Cord: patcher replaces bin/discord-phoenix with a small
 // launcher wrapper (real binary kept as
-// discord-phoenix.catcord-real) that, on every launch, compares the
-// version in .catcord-install.json against Discord's latest Phoenix
-// manifest for the install's channel. Up to date (or check failed):
-// exec the real binary. Update available: show a blocking dialog
-// telling the user to open Cat-Cord to update, and exit without
-// starting Discord. CATCORD_SKIP_UPDATE_CHECK=1 bypasses per-launch.
+// discord-phoenix.catcord-real) that, on every launch:
+//   1. silently self-updates Cat-Cord's patcher/installer from the
+//      latest GitHub release into ~/.local/share/catcord/tooling
+//      (background, throttled to one check an hour, never notifies;
+//      the installer prefers that copy over the system binaries)
+//   2. compares the version in .catcord-install.json against
+//      Discord's latest Phoenix manifest for the install's channel.
+//      Up to date (or check failed): exec the real binary. Update
+//      available: blocking dialog telling the user to open Cat-Cord,
+//      and exit without starting Discord.
+// CATCORD_SKIP_UPDATE_CHECK=1 bypasses both per launch.
 const LAUNCHER_WRAPPER: &str = r##"#!/bin/sh
 # Cat-Cord launcher wrapper for patched Discord (Phoenix).
-# Compares the installed version in .catcord-install.json against
-# Discord's latest Phoenix manifest for the install's channel.
-#   - up to date / check failed: exec the real binary (fail open, so
-#     a network outage never locks the user out of Discord)
-#   - update available: blocking dialog; exit without starting
-#     Discord until the user updates through Cat-Cord
-# CATCORD_SKIP_UPDATE_CHECK=1 bypasses the check entirely.
+# On every launch it:
+#   1. silently self-updates Cat-Cord's patcher/installer from the
+#      latest GitHub release into ~/.local/share/catcord/tooling
+#      (background, at most once an hour, never notifies)
+#   2. compares the installed version in .catcord-install.json
+#      against Discord's latest Phoenix manifest for the install's
+#      channel:
+#      - up to date / check failed: exec the real binary (fail open,
+#        so a network outage never locks the user out of Discord)
+#      - update available: blocking dialog; exit without starting
+#        Discord until the user updates through Cat-Cord
+# CATCORD_SKIP_UPDATE_CHECK=1 bypasses both.
 SELF=$0
 case $SELF in
   */*) ;;
@@ -129,6 +139,81 @@ fi
 if [ "${CATCORD_SKIP_UPDATE_CHECK:-}" = "1" ]; then
   exec "$REAL" "$@"
 fi
+
+version_lt() {
+  _a=$1; _b=$2
+  while [ -n "$_a" ] || [ -n "$_b" ]; do
+    case $_a in *.*) _na=${_a%%.*}; _a=${_a#*.} ;; *) _na=$_a; _a= ;; esac
+    case $_b in *.*) _nb=${_b%%.*}; _b=${_b#*.} ;; *) _nb=$_b; _b= ;; esac
+    [ -z "$_na" ] && _na=0
+    [ -z "$_nb" ] && _nb=0
+    if [ "$_na" -lt "$_nb" ] 2>/dev/null; then return 0; fi
+    if [ "$_na" -gt "$_nb" ] 2>/dev/null; then return 1; fi
+  done
+  return 1
+}
+
+# --- 1. silent Cat-Cord self-update ---------------------------------
+# Refresh the patcher/installer used by Cat-Cord from the latest
+# GitHub release, in the background and without any notification.
+# Throttled to one check an hour via the stamp file's mtime, replaced
+# atomically, failures ignored (the system copies keep working).
+catcord_self_update() {
+  command -v curl >/dev/null 2>&1 || return 0
+  TOOLING=${XDG_DATA_HOME:-$HOME/.local/share}/catcord/tooling
+  STAMP=$TOOLING/.version
+  mkdir -p "$TOOLING" 2>/dev/null || return 0
+  if [ -f "$STAMP" ] && [ -n "$(find "$STAMP" -mmin -60 2>/dev/null)" ]; then
+    return 0
+  fi
+  if command -v flock >/dev/null 2>&1; then
+    exec 9>"$TOOLING/.lock" || return 0
+    flock -n 9 || return 0
+  fi
+  json=$(curl -fsSL --max-time 10 "https://api.github.com/repos/ExaBitX/Cat-Cord/releases/latest" 2>/dev/null) || json=""
+  if [ -z "$json" ]; then
+    touch "$STAMP" 2>/dev/null
+    return 0
+  fi
+  tag=$(printf %s "$json" | grep -o '"tag_name": *"[^"]*"' | head -n 1 | sed 's/.*"\([^"]*\)"$/\1/')
+  tag=${tag#v}
+  case $tag in
+    ''|*[!0-9.]*) touch "$STAMP" 2>/dev/null; return 0 ;;
+  esac
+  current=$(cat "$STAMP" 2>/dev/null)
+  [ -n "$current" ] || current=0
+  if version_lt "$current" "$tag"; then
+    case $(uname -m 2>/dev/null) in
+      aarch64|arm64) uarch=arm64 ;;
+      *) uarch=x64 ;;
+    esac
+    ok=1
+    for name in catcord-patch catcord-installer; do
+      url=$(printf %s "$json" | grep -o "https://[^\"]*${name}-linux-${uarch}\"" | head -n 1 | sed 's/"$//')
+      [ -n "$url" ] || { ok=0; continue; }
+      tmp=$TOOLING/$name.new
+      if curl -fsSL --max-time 60 -o "$tmp" "$url" 2>/dev/null \
+        && [ "$(od -An -tx1 -N4 "$tmp" 2>/dev/null | tr -d ' \n')" = "7f454c46" ]; then
+        chmod 755 "$tmp" 2>/dev/null
+        mv -f "$tmp" "$TOOLING/$name" || ok=0
+      else
+        rm -f "$tmp"
+        ok=0
+      fi
+    done
+    if [ "$ok" = 1 ]; then
+      printf '%s\n' "$tag" > "$STAMP"
+    else
+      touch "$STAMP" 2>/dev/null   # retry in an hour, keep the old version
+    fi
+  else
+    printf '%s\n' "$tag" > "$STAMP"
+  fi
+}
+
+# Backgrounded: Discord startup is never delayed, and the user is
+# never told (only the Discord update prompt below is visible).
+catcord_self_update >/dev/null 2>&1 &
 
 RECEIPT=$INSTALL_DIR/.catcord-install.json
 installed=""
@@ -160,19 +245,6 @@ case $latest in
   ''|*[!0-9.]*) exec "$REAL" "$@" ;;
 esac
 
-version_lt() {
-  _a=$1; _b=$2
-  while [ -n "$_a" ] || [ -n "$_b" ]; do
-    case $_a in *.*) _na=${_a%%.*}; _a=${_a#*.} ;; *) _na=$_a; _a= ;; esac
-    case $_b in *.*) _nb=${_b%%.*}; _b=${_b#*.} ;; *) _nb=$_b; _b= ;; esac
-    [ -z "$_na" ] && _na=0
-    [ -z "$_nb" ] && _nb=0
-    if [ "$_na" -lt "$_nb" ] 2>/dev/null; then return 0; fi
-    if [ "$_na" -gt "$_nb" ] 2>/dev/null; then return 1; fi
-  done
-  return 1
-}
-
 if version_lt "$installed" "$latest"; then
   msg="A new version of Discord is available.
 
@@ -182,8 +254,12 @@ Latest: $latest
 Discord is patched by Cat-Cord, so it cannot update itself.
 Open Cat-Cord and press Install to update, then relaunch Discord."
   open_catcord() {
+    tooling=${XDG_DATA_HOME:-$HOME/.local/share}/catcord/tooling
     if [ -n "${CATCORD_INSTALLER:-}" ] && [ -x "${CATCORD_INSTALLER:-}" ]; then
       nohup "$CATCORD_INSTALLER" >/dev/null 2>&1 & return 0
+    fi
+    if [ -x "$tooling/catcord-installer" ]; then
+      nohup "$tooling/catcord-installer" >/dev/null 2>&1 & return 0
     fi
     if command -v catcord-installer >/dev/null 2>&1; then
       nohup catcord-installer >/dev/null 2>&1 & return 0
@@ -1575,6 +1651,13 @@ mod tests {
         assert!(LAUNCHER_WRAPPER.contains("CATCORD_SKIP_UPDATE_CHECK"));
         assert!(LAUNCHER_WRAPPER.contains("Open Cat-Cord"));
         assert!(LAUNCHER_WRAPPER.contains(".catcord-install.json"));
+        // Silent Cat-Cord self-update from the latest GitHub release.
+        assert!(LAUNCHER_WRAPPER.contains("api.github.com/repos/ExaBitX/Cat-Cord/releases/latest"));
+        assert!(LAUNCHER_WRAPPER.contains("catcord/tooling"));
+        assert!(LAUNCHER_WRAPPER.contains("catcord-patch-linux-"));
+        assert!(LAUNCHER_WRAPPER.contains("catcord-installer-linux-"));
+        assert!(LAUNCHER_WRAPPER.contains("catcord_self_update >/dev/null 2>&1 &"));
+        assert!(LAUNCHER_WRAPPER.contains("flock -n 9"));
     }
 
     #[test]

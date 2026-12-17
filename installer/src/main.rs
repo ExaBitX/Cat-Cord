@@ -208,6 +208,17 @@ fn find_patcher() -> Option<PathBuf> {
             return Some(p);
         }
     }
+    // Copy kept up to date silently by the Discord launcher wrapper;
+    // fresher than whatever the package manager installed.
+    if let Some(home) = home_dir() {
+        let data = std::env::var_os("XDG_DATA_HOME")
+            .map(PathBuf::from)
+            .unwrap_or_else(|| home.join(".local/share"));
+        let p = data.join("catcord/tooling/catcord-patch");
+        if p.exists() {
+            return Some(p);
+        }
+    }
     if let Ok(exe) = std::env::current_exe() {
         if let Some(dir) = exe.parent() {
             for name in ["catcord-patch.exe", "catcord-patch"] {
