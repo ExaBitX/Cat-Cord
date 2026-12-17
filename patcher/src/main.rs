@@ -144,6 +144,14 @@ if [ -z "${MALLOC_ARENA_MAX:-}" ]; then
   export MALLOC_ARENA_MAX
 fi
 
+# Decoded-image cache: the binary's default is 64 MiB. Cap it lower
+# on this memory-tight setup; it also shrinks the startup RSS spike.
+# Respect an explicit user setting.
+if [ -z "${GPUI_IMAGE_PAGE_BUDGET_MIB:-}" ]; then
+  GPUI_IMAGE_PAGE_BUDGET_MIB=32
+  export GPUI_IMAGE_PAGE_BUDGET_MIB
+fi
+
 if [ "${CATCORD_SKIP_UPDATE_CHECK:-}" = "1" ]; then
   exec "$REAL" "$@"
 fi
@@ -1807,6 +1815,8 @@ mod tests {
         assert!(LAUNCHER_WRAPPER.contains("flock -n 9"));
         // Heap fragmentation cap, only when the user hasn't set one.
         assert!(LAUNCHER_WRAPPER.contains("MALLOC_ARENA_MAX=2"));
+        // Decoded-image cache cap (binary default is 64 MiB).
+        assert!(LAUNCHER_WRAPPER.contains("GPUI_IMAGE_PAGE_BUDGET_MIB=32"));
     }
 
     #[test]
