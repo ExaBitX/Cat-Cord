@@ -426,6 +426,8 @@ const BUILTIN_PLUGINS: &[BuiltinPlugin] = &[
     BuiltinPlugin { id: "no-overlay", name: "No Overlay", description: "Turns Discord's game overlay off.", kind: "prefs", default_enabled: false },
     BuiltinPlugin { id: "no-stream-attenuation", name: "No Stream Attenuation", description: "Keeps other audio at full volume while streaming.", kind: "prefs", default_enabled: false },
     BuiltinPlugin { id: "keep-stream-preview", name: "Keep Stream Preview", description: "Keeps your own stream preview running when Discord is unfocused.", kind: "prefs", default_enabled: false },
+    BuiltinPlugin { id: "start-minimized", name: "Start Minimized", description: "Starts Discord minimized to the tray (key created if missing).", kind: "prefs", default_enabled: false },
+    BuiltinPlugin { id: "minimize-to-tray", name: "Minimize to Tray", description: "Minimizing hides Discord to the tray (key created if missing).", kind: "prefs", default_enabled: false },
 ];
 
 const EXE_CANDIDATES: [&str; 4] = ["DiscordCanary", "DiscordDevelopment", "DiscordPTB", "Discord"];
@@ -2008,6 +2010,12 @@ fn with_pref_object(key: &str, f: &dyn Fn(&mut serde_json::Map<String, serde_jso
 // Sets a top-level scalar pref, but only when the key already exists
 // (never creates a half-initialized prefs file).
 fn set_scalar_pref(key: &str, value: serde_json::Value) {
+    set_scalar_pref_opts(key, value, false)
+}
+
+// `create` is only for prefs that are known to be booleans: the key is
+// absent from device_prefs.json until the user touches that setting.
+fn set_scalar_pref_opts(key: &str, value: serde_json::Value, create: bool) {
     let prefs_path = match home() {
         Ok(h) => h.join(".local/share/discord-phoenix/device_prefs.json"),
         Err(e) => {
@@ -2034,10 +2042,11 @@ fn set_scalar_pref(key: &str, value: serde_json::Value) {
         return;
     };
     match obj.get(key) {
-        None => {
+        None if !create => {
             println!("prefs: {key} not present; skipping");
             return;
         }
+        None => {}
         Some(cur) if *cur == value => {
             println!("prefs: {key} already set");
             return;
@@ -2099,6 +2108,15 @@ fn apply_named_pref_plugin(id: &str) {
                     1
                 }
             });
+        }
+        // Cat-Cord original: start minimized / minimize to tray. The keys
+        // are absent from device_prefs.json until the setting is touched,
+        // so they are created as booleans (in-app effect unverified).
+        "start-minimized" => {
+            set_scalar_pref_opts("desktop.system.start_minimized", serde_json::json!(true), true)
+        }
+        "minimize-to-tray" => {
+            set_scalar_pref_opts("desktop.system.minimize_to_tray", serde_json::json!(true), true)
         }
         // Cat-Cord original: don't duck other audio while streaming.
         "no-stream-attenuation" => {

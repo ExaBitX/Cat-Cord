@@ -243,6 +243,40 @@
     "defaultEnabled": false
   },
   {
+    "id": "minimize-to-tray",
+    "name": "Minimize to Tray",
+    "description": "Minimizing hides Discord in the tray instead of the taskbar.",
+    "status": "partial",
+    "type": "plugin",
+    "source": "catcord",
+    "portedFrom": null,
+    "notes": "Pref port: creates desktop.system.minimize_to_tray = true (verified on a prefs copy). In-app effect unverified.",
+    "mechanism": "prefs",
+    "category": "other",
+    "tags": [
+      "prefs",
+      "startup"
+    ],
+    "defaultEnabled": false
+  },
+  {
+    "id": "start-minimized",
+    "name": "Start Minimized",
+    "description": "Starts Discord minimized to the tray.",
+    "status": "partial",
+    "type": "plugin",
+    "source": "catcord",
+    "portedFrom": null,
+    "notes": "Pref port: creates desktop.system.start_minimized = true (verified on a prefs copy). In-app effect unverified.",
+    "mechanism": "prefs",
+    "category": "other",
+    "tags": [
+      "prefs",
+      "startup"
+    ],
+    "defaultEnabled": false
+  },
+  {
     "id": "eq-always-expand-profiles",
     "name": "alwaysExpandProfiles",
     "description": "Always expands profile popouts to the full modal",
