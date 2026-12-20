@@ -279,7 +279,7 @@ if [ -f "$RECEIPT" ]; then
   bu=$(sed -n 's/.*"background-updates"[[:space:]]*:[[:space:]]*\([^,}]*\).*/\1/p' "$RECEIPT" | head -n 1 | tr -d ' ')
   [ -n "$su" ] && plugin_self_update=$su
   [ -n "$bu" ] && plugin_background_updates=$bu
-  pref_plugins=$(tr -d '\n' < "$RECEIPT" 2>/dev/null | sed -n 's/.*"pref_plugins"[[:space:]]*:[[:space:]]*\[\([^]]*\)\].*/\1/p' | tr ',' ' ' | tr -d '" ')
+  pref_plugins=$(tr -d '\n' < "$RECEIPT" 2>/dev/null | sed -n 's/.*"pref_plugins"[[:space:]]*:[[:space:]]*\[\([^]]*\)\].*/\1/p' | tr ',' ' ' | tr -d '"')
 fi
 case $installed in
   ''|*[!0-9.]*|.*.*.*.*) exec "$REAL" "$@" ;;
@@ -2297,6 +2297,9 @@ mod tests {
         // Plugin switches from the install receipt.
         assert!(LAUNCHER_WRAPPER.contains("plugin_background_updates"));
         assert!(LAUNCHER_WRAPPER.contains("plugin_self_update"));
+        // Pref plugins enabled in the receipt survive background updates.
+        assert!(LAUNCHER_WRAPPER.contains("pref_plugins"));
+        assert!(LAUNCHER_WRAPPER.contains("--enable-plugin"));
         // Silent Cat-Cord self-update from the latest GitHub release.
         assert!(LAUNCHER_WRAPPER.contains("api.github.com/repos/ExaBitX/Cat-Cord/releases/latest"));
         assert!(LAUNCHER_WRAPPER.contains("catcord/tooling"));
