@@ -455,6 +455,7 @@ struct Opts {
     telemetry: bool,
     cef: bool,
     update_check: bool,
+    self_update: bool,
     perf_profile: bool,
 }
 
@@ -613,6 +614,7 @@ fn parse_args(args: &[String]) -> Result<Opts> {
         telemetry: true,
         cef: true,
         update_check: true,
+        self_update: true,
         perf_profile: false,
     };
     let mut i = 0;
@@ -675,7 +677,7 @@ fn apply_plugin_toggle(opts: &mut Opts, id: &str, enabled: bool) -> Result<()> {
         "experiments-unlock" => opts.experiments = enabled,
         "telemetry-block" => opts.telemetry = enabled,
         "background-updates" => opts.update_check = enabled,
-        "catcord-self-update" => { /* controlled by launcher; kept enabled by default */ }
+        "catcord-self-update" => opts.self_update = enabled,
         "perf-profile" => opts.perf_profile = enabled,
         "no-cef" => opts.cef = !enabled, // plugin enabled => remove cef
         _ => {}
@@ -808,7 +810,7 @@ fn run(opts: Opts) -> Result<()> {
         "experiments-unlock": opts.experiments,
         "telemetry-block": opts.telemetry,
         "background-updates": opts.update_check,
-        "catcord-self-update": true,
+        "catcord-self-update": opts.self_update,
         "perf-profile": opts.perf_profile,
         "no-cef": !opts.cef,
     });
