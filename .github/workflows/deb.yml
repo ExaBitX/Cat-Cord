@@ -119,9 +119,9 @@ jobs:
           mkdir -p %{buildroot}/usr/bin
           mkdir -p %{buildroot}/usr/share/applications
           mkdir -p %{buildroot}/usr/share/icons/hicolor/256x256/apps
-          cp patcher/target/release/catcord-patch %{buildroot}/usr/bin/
-          cp installer/target/release/catcord-installer %{buildroot}/usr/bin/
-          cp assets/brand/catcord-halo-256.png %{buildroot}/usr/share/icons/hicolor/256x256/apps/catcord.png
+          cp %{srcdir}/patcher/target/release/catcord-patch %{buildroot}/usr/bin/
+          cp %{srcdir}/installer/target/release/catcord-installer %{buildroot}/usr/bin/
+          cp %{srcdir}/assets/brand/catcord-halo-256.png %{buildroot}/usr/share/icons/hicolor/256x256/apps/catcord.png
           cat > %{buildroot}/usr/share/applications/catcord.desktop <<DESK
           [Desktop Entry]
           Type=Application
@@ -140,7 +140,7 @@ jobs:
           /usr/share/applications/catcord.desktop
           /usr/share/icons/hicolor/256x256/apps/catcord.png
           EOF
-          rpmbuild -bb --define "_topdir $TOP" "$TOP/SPECS/catcord.spec"
+          rpmbuild -bb --define "_topdir $TOP" --define "srcdir $PWD" "$TOP/SPECS/catcord.spec"
           cp "$TOP"/RPMS/*/*.rpm ./
           ls -lh ./*.rpm
           rpm -qpi ./*.rpm | head -n 15 || true
