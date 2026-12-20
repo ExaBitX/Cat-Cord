@@ -451,6 +451,8 @@ USAGE:
                   [--disable-plugin ID]  disable a built-in plugin (can be repeated)
                   [--enable-plugin ID]   enable a built-in plugin (can be repeated)
                   [--plugin-config FILE] read plugin enable/disable map from JSON
+    catcord-patch --version
+    catcord-patch --check-update
     catcord-patch --list-plugins [--json]
     catcord-patch --install-plugin DIR
     catcord-patch --remove-plugin ID
@@ -613,6 +615,20 @@ fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.iter().any(|a| a == "--help" || a == "-h") {
         print!("{USAGE}");
+        return;
+    }
+    if args.iter().any(|a| a == "--version" || a == "-V") {
+        println!("catcord-patch {}", env!("CARGO_PKG_VERSION"));
+        return;
+    }
+    if args.iter().any(|a| a == "--check-update") {
+        match check_update() {
+            Ok(()) => {}
+            Err(e) => {
+                eprintln!("catcord-patch: {e}");
+                std::process::exit(1);
+            }
+        }
         return;
     }
     if args.iter().any(|a| a == "--list-plugins") {
@@ -950,6 +966,45 @@ fn run(opts: Opts) -> Result<()> {
 
     println!("\nInstalled patched Phoenix {version} to {}", opts.install_dir.display());
     println!("Launch it with: {}", opts.install_dir.join(&exe).display());
+    Ok(())
+}
+
+// Compares dotted numeric versions; missing components count as 0.
+fn version_lt_str(a: &str, b: &str) -> bool {
+    let pa: Vec<u64> = a.split('.').map(|x| x.parse().unwrap_or(0)).collect();
+    let pb: Vec<u64> = b.split('.').map(|x| x.parse().unwrap_or(0)).collect();
+    for i in 0..pa.len().max(pb.len()) {
+        let x = pa.get(i).copied().unwrap_or(0);
+        let y = pb.get(i).copied().unwrap_or(0);
+        if x != y {
+            return x < y;
+        }
+    }
+    false
+}
+
+// Compares this build against the latest GitHub release.
+fn check_update() -> Result<()> {
+    let url = "https://api.github.com/repos/ExaBitX/Cat-Cord/releases/latest";
+    let out = Command::new("curl")
+        .args(["-fsSL", "--max-time", "10", url])
+        .output()
+        .map_err(|e| format!("could not run curl (install curl?): {e}"))?;
+    if !out.status.success() {
+        return Err("could not fetch the latest Cat-Cord release from GitHub".into());
+    }
+    let v: serde_json::Value = serde_json::from_slice(&out.stdout)?;
+    let tag = v["tag_name"].as_str().unwrap_or("").trim().trim_start_matches('v').to_string();
+    if tag.is_empty() {
+        return Err("latest release has no tag_name".into());
+    }
+    let current = env!("CARGO_PKG_VERSION");
+    if version_lt_str(current, &tag) {
+        println!("update available: {current} -> {tag}");
+        println!("https://github.com/ExaBitX/Cat-Cord/releases/latest");
+    } else {
+        println!("up to date: {current} (latest release: {tag})");
+    }
     Ok(())
 }
 
@@ -2453,6 +2508,15 @@ mod tests {
         // aggressive heap trimming.
         assert!(LAUNCHER_WRAPPER.contains("GPUI_IMAGE_PAGE_BUDGET_MIB=32"));
         assert!(LAUNCHER_WRAPPER.contains("MALLOC_TRIM_THRESHOLD_=0"));
+    }
+
+    #[test]
+    fn version_comparison_is_numeric() {
+        assert!(version_lt_str("0.5.3", "0.5.4"));
+        assert!(version_lt_str("0.5.4", "0.6.0"));
+        assert!(version_lt_str("0.9", "0.10"));
+        assert!(!version_lt_str("0.5.4", "0.5.4"));
+        assert!(!version_lt_str("0.6.0", "0.5.4"));
     }
 
     #[test]
