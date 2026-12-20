@@ -12,7 +12,7 @@
   };
   const STATUSES = ['available', 'partial', 'planned', 'not-applicable'];
   let plugins = [];
-  let activeFilter = 'all';
+  let activeFilter = 'usable';
 
   function esc(s) {
     return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -42,7 +42,10 @@
     const terms = search.value.toLowerCase().replace(/[-_/]+/g, ' ').split(/\s+/).filter(Boolean);
     const hay = haystack(p);
     const qok = terms.every(t => hay.includes(t));
+    // "Usable" hides the web-client-only entries by default; "All"
+    // shows everything and "N/A" shows only them.
     const fok = activeFilter === 'all' ? true
+      : activeFilter === 'usable' ? statusOf(p) !== 'not-applicable'
       : activeFilter === 'equicord' ? !!p.portedFrom
       : statusOf(p) === activeFilter;
     return qok && fok;
@@ -65,6 +68,9 @@
         ? `<a href="${esc(url)}" target="_blank" rel="noreferrer">${esc(p.name)}</a>`
         : esc(p.name);
       const title = p.notes ? ` title="${esc(p.notes)}"` : '';
+      const cmd = p.mechanism === 'prefs'
+        ? `<button class="copy-cmd" data-copy="catcord-patch --apply-pref-plugin ${esc(p.id)}" title="Copy command">$ catcord-patch --apply-pref-plugin ${esc(p.id)}</button>`
+        : '';
       return `
         <article class="plugin-card"${title}>
           <div class="plugin-top">
@@ -73,6 +79,7 @@
           </div>
           <p class="plugin-desc">${esc(p.description || '')}</p>
           <div class="plugin-meta">${cat}${src}${tags}</div>
+          ${cmd}
         </article>`;
     }).join('');
   }
@@ -112,6 +119,18 @@
     activeFilter = btn.dataset.filter;
     render();
   }));
+
+  // Cards are re-rendered, so their copy buttons are handled by delegation.
+  grid.addEventListener('click', async e => {
+    const btn = e.target.closest('.copy-cmd');
+    if (!btn) return;
+    try {
+      await navigator.clipboard.writeText(btn.dataset.copy);
+      const old = btn.textContent;
+      btn.textContent = 'copied!';
+      setTimeout(() => { btn.textContent = old; }, 1200);
+    } catch (_) {}
+  });
 
   document.querySelectorAll('[data-copy]').forEach(btn => {
     btn.addEventListener('click', async () => {

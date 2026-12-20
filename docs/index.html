@@ -66,12 +66,35 @@
         </div>
         <div class="note">
           <h3>Updates</h3>
-          <p>When a new Discord build drops, Cat-Cord updates it in the background and gives you a cheerful restart prompt.</p>
+          <p>New Discord build? Cat-Cord prefetches it while you play, asks once Discord closes, and notifies you when it's ready.</p>
         </div>
         <div class="note">
           <h3>Safe by default</h3>
           <p>Network failures fail open. Update checks can be bypassed with <code>CATCORD_SKIP_UPDATE_CHECK=1</code>.</p>
         </div>
+      </div>
+
+      <div class="platforms" aria-label="Download options">
+        <a class="platform" href="https://github.com/ExaBitX/Cat-Cord/releases/latest" target="_blank" rel="noreferrer">
+          <span class="platform-icon" aria-hidden="true">🐧</span>
+          <span class="platform-name">Linux x64</span>
+          <span class="platform-note">.deb / binary</span>
+        </a>
+        <a class="platform" href="https://github.com/ExaBitX/Cat-Cord/releases/latest" target="_blank" rel="noreferrer">
+          <span class="platform-icon" aria-hidden="true">🐧</span>
+          <span class="platform-name">Linux arm64</span>
+          <span class="platform-note">.deb / binary</span>
+        </a>
+        <a class="platform" href="https://github.com/ExaBitX/Cat-Cord/releases/latest" target="_blank" rel="noreferrer">
+          <span class="platform-icon" aria-hidden="true">🍎</span>
+          <span class="platform-name">macOS arm64</span>
+          <span class="platform-note">installer / patcher</span>
+        </a>
+        <a class="platform" href="https://github.com/ExaBitX/Cat-Cord/releases/latest" target="_blank" rel="noreferrer">
+          <span class="platform-icon" aria-hidden="true">🪟</span>
+          <span class="platform-name">Windows x64</span>
+          <span class="platform-note">.exe</span>
+        </a>
       </div>
     </section>
 
@@ -151,7 +174,8 @@
       <div class="plugins-toolbar">
         <input id="plugin-search" class="search" type="search" placeholder="Search plugins..." aria-label="Search plugins">
         <div class="filters" role="group" aria-label="Filter plugins">
-          <button class="filter active" data-filter="all" aria-pressed="true">All</button>
+          <button class="filter active" data-filter="usable" aria-pressed="true">Usable</button>
+          <button class="filter" data-filter="all" aria-pressed="false">All</button>
           <button class="filter" data-filter="available" aria-pressed="false">Available</button>
           <button class="filter" data-filter="partial" aria-pressed="false">Partial</button>
           <button class="filter" data-filter="planned" aria-pressed="false">Planned</button>
@@ -183,6 +207,12 @@
       <img src="assets/catcord-mark.svg" alt="" class="footer-mark">
       <span>Cat-Cord</span>
     </div>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="https://github.com/ExaBitX/Cat-Cord" target="_blank" rel="noreferrer">GitHub</a>
+      <a href="https://github.com/ExaBitX/Cat-Cord/releases/latest" target="_blank" rel="noreferrer">Releases</a>
+      <a href="#plugins">Plugins</a>
+      <a href="#install">Install</a>
+    </nav>
     <p>Not affiliated with Discord. Made for Phoenix tinkerers.</p>
   </footer>
 
