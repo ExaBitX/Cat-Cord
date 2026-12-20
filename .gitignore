@@ -10,3 +10,4 @@ __pycache__/
 
 /.catcord-tmp/
 /installer/target/
+/installer/Cargo.lock
