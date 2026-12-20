@@ -2,15 +2,24 @@
   "id": "eq-auto-zipper",
   "name": "autoZipper",
   "description": "Comma-separated list of file extensions to auto-zip (e.g., .psd,.blend,.exe,.dmg)",
-  "status": "planned",
+  "status": "not-applicable",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "Concept port feasible: small web surface (4 React/CSS/DOM refs over 231 lines; webpack=1). Needs a native Phoenix reimplementation.",
+  "notes": "Web-client UI code in source (jsx=5 react=0 dom=4 css=0 webpack=1 vencord-api=1 lines=231); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "other",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/autoZipper"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/autoZipper",
+  "sourceStats": {
+    "lines": 231,
+    "jsx": 5,
+    "react": 0,
+    "dom": 4,
+    "css": 0,
+    "webpack": 1,
+    "vencord_api": 1
+  }
 }

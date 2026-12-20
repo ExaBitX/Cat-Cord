@@ -2,15 +2,24 @@
   "id": "eq-voice-chat-utils",
   "name": "voiceChatUtils",
   "description": "Amount of API actions to perform before waiting (to avoid rate limits)",
-  "status": "planned",
+  "status": "not-applicable",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "Concept port feasible: small web surface (1 React/CSS/DOM refs over 185 lines; webpack=1). Needs a native Phoenix reimplementation.",
+  "notes": "Web-client UI code in source (jsx=11 react=0 dom=0 css=0 webpack=1 vencord-api=2 lines=185); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "voice-media",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/voiceChatUtils"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/voiceChatUtils",
+  "sourceStats": {
+    "lines": 185,
+    "jsx": 11,
+    "react": 0,
+    "dom": 0,
+    "css": 0,
+    "webpack": 1,
+    "vencord_api": 2
+  }
 }

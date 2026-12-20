@@ -6,11 +6,20 @@
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "UI-heavy web-client plugin: 62 React/CSS/DOM refs over 1138 lines (webpack=3); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=33 react=29 dom=7 css=21 webpack=2 vencord-api=2 lines=1138); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "other",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/betterImageEditor"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/betterImageEditor",
+  "sourceStats": {
+    "lines": 1138,
+    "jsx": 33,
+    "react": 29,
+    "dom": 7,
+    "css": 21,
+    "webpack": 2,
+    "vencord_api": 2
+  }
 }

@@ -7,10 +7,19 @@
   "source": "equicord",
   "portedFrom": "Equicord",
   "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/permissionsViewer",
-  "notes": "UI-heavy web-client plugin: 41 React/CSS/DOM refs over 852 lines (webpack=11); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=43 react=10 dom=0 css=30 webpack=11 vencord-api=2 lines=852); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "category": "other",
   "tags": [
     "equicord-port"
   ],
-  "defaultEnabled": false
+  "defaultEnabled": false,
+  "sourceStats": {
+    "lines": 852,
+    "jsx": 43,
+    "react": 10,
+    "dom": 0,
+    "css": 30,
+    "webpack": 11,
+    "vencord_api": 2
+  }
 }

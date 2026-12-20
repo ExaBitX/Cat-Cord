@@ -6,11 +6,20 @@
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "UI-heavy web-client plugin: 35 React/CSS/DOM refs over 695 lines (webpack=14); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=30 react=11 dom=0 css=11 webpack=14 vencord-api=2 lines=695); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "other",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/betterActivities"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/betterActivities",
+  "sourceStats": {
+    "lines": 695,
+    "jsx": 30,
+    "react": 11,
+    "dom": 0,
+    "css": 11,
+    "webpack": 14,
+    "vencord_api": 2
+  }
 }

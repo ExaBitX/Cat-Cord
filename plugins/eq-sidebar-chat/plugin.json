@@ -6,11 +6,20 @@
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "UI-heavy web-client plugin: 29 React/CSS/DOM refs over 764 lines (webpack=17); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=21 react=17 dom=6 css=4 webpack=16 vencord-api=3 lines=764); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "chat",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/sidebarChat"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/sidebarChat",
+  "sourceStats": {
+    "lines": 764,
+    "jsx": 21,
+    "react": 17,
+    "dom": 6,
+    "css": 4,
+    "webpack": 16,
+    "vencord_api": 3
+  }
 }

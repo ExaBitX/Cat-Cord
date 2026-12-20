@@ -2,15 +2,24 @@
   "id": "vc-voice-download",
   "name": "voiceDownload",
   "description": "Adds a download to voice messages. (Opens a new browser tab)",
-  "status": "planned",
+  "status": "not-applicable",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
   "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/voiceDownload",
-  "notes": "Concept port feasible: small web surface (1 React/CSS/DOM refs over 56 lines; webpack=0). Needs a native Phoenix reimplementation.",
+  "notes": "Web-client UI code in source (jsx=0 react=0 dom=0 css=1 webpack=0 vencord-api=0 lines=56); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "category": "other",
   "tags": [
     "equicord-port"
   ],
-  "defaultEnabled": false
+  "defaultEnabled": false,
+  "sourceStats": {
+    "lines": 56,
+    "jsx": 0,
+    "react": 0,
+    "dom": 0,
+    "css": 1,
+    "webpack": 0,
+    "vencord_api": 0
+  }
 }

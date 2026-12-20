@@ -2,15 +2,24 @@
   "id": "eq-unread-badge-count",
   "name": "unreadBadgeCount",
   "description": "Show unread count on muted channels",
-  "status": "planned",
+  "status": "not-applicable",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "Concept port feasible: small web surface (2 React/CSS/DOM refs over 79 lines; webpack=4). Needs a native Phoenix reimplementation.",
+  "notes": "Web-client UI code in source (jsx=1 react=2 dom=0 css=0 webpack=4 vencord-api=1 lines=79); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "appearance",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/unreadBadgeCount"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/unreadBadgeCount",
+  "sourceStats": {
+    "lines": 79,
+    "jsx": 1,
+    "react": 2,
+    "dom": 0,
+    "css": 0,
+    "webpack": 4,
+    "vencord_api": 1
+  }
 }

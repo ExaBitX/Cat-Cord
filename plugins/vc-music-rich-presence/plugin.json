@@ -7,10 +7,19 @@
   "source": "equicord",
   "portedFrom": "Equicord",
   "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/musicRichPresence",
-  "notes": "UI-heavy web-client plugin: 14 React/CSS/DOM refs over 836 lines (webpack=3); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=32 react=0 dom=7 css=5 webpack=1 vencord-api=1 lines=836); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "category": "other",
   "tags": [
     "equicord-port"
   ],
-  "defaultEnabled": false
+  "defaultEnabled": false,
+  "sourceStats": {
+    "lines": 836,
+    "jsx": 32,
+    "react": 0,
+    "dom": 7,
+    "css": 5,
+    "webpack": 1,
+    "vencord_api": 1
+  }
 }

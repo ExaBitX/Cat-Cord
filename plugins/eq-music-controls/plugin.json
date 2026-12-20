@@ -6,11 +6,20 @@
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "UI-heavy web-client plugin: 163 React/CSS/DOM refs over 3194 lines (webpack=33); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=118 react=83 dom=2 css=62 webpack=32 vencord-api=8 lines=3194); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "other",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/musicControls"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/musicControls",
+  "sourceStats": {
+    "lines": 3194,
+    "jsx": 118,
+    "react": 83,
+    "dom": 2,
+    "css": 62,
+    "webpack": 32,
+    "vencord_api": 8
+  }
 }

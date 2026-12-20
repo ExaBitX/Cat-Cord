@@ -2,15 +2,24 @@
   "id": "vc-message-latency",
   "name": "messageLatency",
   "description": "Displays an indicator for messages that took ≥n seconds to send",
-  "status": "planned",
+  "status": "not-applicable",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
   "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/messageLatency",
-  "notes": "Concept port feasible: small web surface (1 React/CSS/DOM refs over 209 lines; webpack=1). Needs a native Phoenix reimplementation.",
+  "notes": "Web-client UI code in source (jsx=1 react=0 dom=0 css=0 webpack=1 vencord-api=1 lines=209); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "category": "other",
   "tags": [
     "equicord-port"
   ],
-  "defaultEnabled": false
+  "defaultEnabled": false,
+  "sourceStats": {
+    "lines": 209,
+    "jsx": 1,
+    "react": 0,
+    "dom": 0,
+    "css": 0,
+    "webpack": 1,
+    "vencord_api": 1
+  }
 }

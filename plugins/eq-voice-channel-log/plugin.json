@@ -6,11 +6,20 @@
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "UI-heavy web-client plugin: 35 React/CSS/DOM refs over 841 lines (webpack=11); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=16 react=5 dom=0 css=26 webpack=11 vencord-api=4 lines=841); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "voice-media",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/voiceChannelLog"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/voiceChannelLog",
+  "sourceStats": {
+    "lines": 841,
+    "jsx": 16,
+    "react": 5,
+    "dom": 0,
+    "css": 26,
+    "webpack": 11,
+    "vencord_api": 4
+  }
 }

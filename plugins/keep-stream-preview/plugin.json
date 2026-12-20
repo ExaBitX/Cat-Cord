@@ -1,0 +1,17 @@
+{
+  "id": "keep-stream-preview",
+  "name": "Keep Stream Preview",
+  "description": "Keeps your own stream preview running when Discord is unfocused.",
+  "status": "available",
+  "type": "plugin",
+  "source": "catcord",
+  "portedFrom": null,
+  "notes": "Pref port: sets desktop.voice.pause_self_stream_preview_when_unfocused = false (--apply-pref-plugin keep-stream-preview).",
+  "mechanism": "prefs",
+  "category": "voice-media",
+  "tags": [
+    "prefs",
+    "streaming"
+  ],
+  "defaultEnabled": false
+}

@@ -2,15 +2,24 @@
   "id": "vc-show-all-message-buttons",
   "name": "showAllMessageButtons",
   "description": "Remove requirement to hold shift for deleting a message.",
-  "status": "not-applicable",
+  "status": "planned",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
   "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/showAllMessageButtons",
-  "notes": "UI-heavy web-client plugin: 6 React/CSS/DOM refs over 73 lines (webpack=1); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "No UI code in source (jsx=0 react=0 dom=0 css=0 webpack=1 vencord-api=1 lines=73); logic-level plugin, so the concept can be reimplemented natively in Cat-Cord.",
   "category": "other",
   "tags": [
     "equicord-port"
   ],
-  "defaultEnabled": false
+  "defaultEnabled": false,
+  "sourceStats": {
+    "lines": 73,
+    "jsx": 0,
+    "react": 0,
+    "dom": 0,
+    "css": 0,
+    "webpack": 1,
+    "vencord_api": 1
+  }
 }

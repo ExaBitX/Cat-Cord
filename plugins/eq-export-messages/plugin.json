@@ -2,15 +2,24 @@
   "id": "eq-export-messages",
   "name": "exportMessages",
   "description": "Open the exported file in the default file handler after export",
-  "status": "planned",
+  "status": "not-applicable",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "Concept port feasible: small web surface (3 React/CSS/DOM refs over 219 lines; webpack=1). Needs a native Phoenix reimplementation.",
+  "notes": "Web-client UI code in source (jsx=2 react=1 dom=0 css=1 webpack=1 vencord-api=2 lines=219); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "chat",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/exportMessages"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/exportMessages",
+  "sourceStats": {
+    "lines": 219,
+    "jsx": 2,
+    "react": 1,
+    "dom": 0,
+    "css": 1,
+    "webpack": 1,
+    "vencord_api": 2
+  }
 }

@@ -7,10 +7,19 @@
   "source": "equicord",
   "portedFrom": "Equicord",
   "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/betterSessions",
-  "notes": "UI-heavy web-client plugin: 34 React/CSS/DOM refs over 583 lines (webpack=8); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=24 react=19 dom=0 css=11 webpack=8 vencord-api=3 lines=583); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "category": "other",
   "tags": [
     "equicord-port"
   ],
-  "defaultEnabled": false
+  "defaultEnabled": false,
+  "sourceStats": {
+    "lines": 583,
+    "jsx": 24,
+    "react": 19,
+    "dom": 0,
+    "css": 11,
+    "webpack": 8,
+    "vencord_api": 3
+  }
 }

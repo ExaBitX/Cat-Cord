@@ -7,10 +7,19 @@
   "source": "equicord",
   "portedFrom": "Equicord",
   "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/messageClickActions",
-  "notes": "UI-heavy web-client plugin: 90 React/CSS/DOM refs over 994 lines (webpack=5); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=12 react=7 dom=8 css=6 webpack=5 vencord-api=2 lines=994); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "category": "other",
   "tags": [
     "equicord-port"
   ],
-  "defaultEnabled": false
+  "defaultEnabled": false,
+  "sourceStats": {
+    "lines": 994,
+    "jsx": 12,
+    "react": 7,
+    "dom": 8,
+    "css": 6,
+    "webpack": 5,
+    "vencord_api": 2
+  }
 }

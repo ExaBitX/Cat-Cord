@@ -7,10 +7,19 @@
   "source": "equicord",
   "portedFrom": "Equicord",
   "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/betterSearch",
-  "notes": "Concept port feasible: small web surface (0 React/CSS/DOM refs over 185 lines; webpack=1). Needs a native Phoenix reimplementation.",
+  "notes": "No UI code in source (jsx=0 react=0 dom=0 css=0 webpack=0 vencord-api=0 lines=185); logic-level plugin, so the concept can be reimplemented natively in Cat-Cord.",
   "category": "other",
   "tags": [
     "equicord-port"
   ],
-  "defaultEnabled": false
+  "defaultEnabled": false,
+  "sourceStats": {
+    "lines": 185,
+    "jsx": 0,
+    "react": 0,
+    "dom": 0,
+    "css": 0,
+    "webpack": 0,
+    "vencord_api": 0
+  }
 }

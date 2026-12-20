@@ -6,11 +6,20 @@
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "UI-heavy web-client plugin: 6 React/CSS/DOM refs over 353 lines (webpack=9); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=15 react=1 dom=0 css=2 webpack=9 vencord-api=1 lines=353); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "voice-media",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/voiceButtons"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/voiceButtons",
+  "sourceStats": {
+    "lines": 353,
+    "jsx": 15,
+    "react": 1,
+    "dom": 0,
+    "css": 2,
+    "webpack": 9,
+    "vencord_api": 1
+  }
 }

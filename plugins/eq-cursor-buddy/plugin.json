@@ -6,11 +6,20 @@
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "UI-heavy web-client plugin: 9 React/CSS/DOM refs over 250 lines (webpack=2); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=8 react=0 dom=2 css=7 webpack=1 vencord-api=2 lines=250); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "other",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/cursorBuddy"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/cursorBuddy",
+  "sourceStats": {
+    "lines": 250,
+    "jsx": 8,
+    "react": 0,
+    "dom": 2,
+    "css": 7,
+    "webpack": 1,
+    "vencord_api": 2
+  }
 }

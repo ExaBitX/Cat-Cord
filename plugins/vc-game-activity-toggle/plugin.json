@@ -7,10 +7,19 @@
   "source": "equicord",
   "portedFrom": "Equicord",
   "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/gameActivityToggle",
-  "notes": "UI-heavy web-client plugin: 8 React/CSS/DOM refs over 174 lines (webpack=6); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=7 react=4 dom=0 css=4 webpack=6 vencord-api=4 lines=174); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "category": "other",
   "tags": [
     "equicord-port"
   ],
-  "defaultEnabled": false
+  "defaultEnabled": false,
+  "sourceStats": {
+    "lines": 174,
+    "jsx": 7,
+    "react": 4,
+    "dom": 0,
+    "css": 4,
+    "webpack": 6,
+    "vencord_api": 4
+  }
 }

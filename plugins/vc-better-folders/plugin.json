@@ -7,10 +7,19 @@
   "source": "equicord",
   "portedFrom": "Equicord",
   "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/betterFolders",
-  "notes": "UI-heavy web-client plugin: 18 React/CSS/DOM refs over 520 lines (webpack=8); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=4 react=5 dom=4 css=7 webpack=8 vencord-api=1 lines=520); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "category": "other",
   "tags": [
     "equicord-port"
   ],
-  "defaultEnabled": false
+  "defaultEnabled": false,
+  "sourceStats": {
+    "lines": 520,
+    "jsx": 4,
+    "react": 5,
+    "dom": 4,
+    "css": 7,
+    "webpack": 8,
+    "vencord_api": 1
+  }
 }

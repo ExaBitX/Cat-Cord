@@ -6,11 +6,20 @@
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "UI-heavy web-client plugin: 22 React/CSS/DOM refs over 1087 lines (webpack=8); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=42 react=19 dom=0 css=1 webpack=8 vencord-api=1 lines=1087); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "other",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/clipUpload.desktop"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/clipUpload.desktop",
+  "sourceStats": {
+    "lines": 1087,
+    "jsx": 42,
+    "react": 19,
+    "dom": 0,
+    "css": 1,
+    "webpack": 8,
+    "vencord_api": 1
+  }
 }

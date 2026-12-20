@@ -6,11 +6,20 @@
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "UI-heavy web-client plugin: 27 React/CSS/DOM refs over 5327 lines (webpack=7); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=23 react=23 dom=2 css=0 webpack=4 vencord-api=2 lines=5327); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "chat",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/sekaiStickers"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/sekaiStickers",
+  "sourceStats": {
+    "lines": 5327,
+    "jsx": 23,
+    "react": 23,
+    "dom": 2,
+    "css": 0,
+    "webpack": 4,
+    "vencord_api": 2
+  }
 }

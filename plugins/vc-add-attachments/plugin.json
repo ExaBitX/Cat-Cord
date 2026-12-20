@@ -2,15 +2,24 @@
   "id": "vc-add-attachments",
   "name": "addAttachments",
   "description": "Allows you to add new attachments while editing messages",
-  "status": "planned",
+  "status": "not-applicable",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
   "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/addAttachments",
-  "notes": "Concept port feasible: small web surface (4 React/CSS/DOM refs over 159 lines; webpack=4). Needs a native Phoenix reimplementation.",
+  "notes": "Web-client UI code in source (jsx=2 react=0 dom=3 css=0 webpack=4 vencord-api=1 lines=159); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "category": "other",
   "tags": [
     "equicord-port"
   ],
-  "defaultEnabled": false
+  "defaultEnabled": false,
+  "sourceStats": {
+    "lines": 159,
+    "jsx": 2,
+    "react": 0,
+    "dom": 3,
+    "css": 0,
+    "webpack": 4,
+    "vencord_api": 1
+  }
 }

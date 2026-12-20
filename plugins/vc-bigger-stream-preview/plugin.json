@@ -2,15 +2,24 @@
   "id": "vc-bigger-stream-preview",
   "name": "biggerStreamPreview",
   "description": "This plugin allows you to enlarge stream previews",
-  "status": "planned",
+  "status": "not-applicable",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
   "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/biggerStreamPreview",
-  "notes": "Concept port feasible: small web surface (2 React/CSS/DOM refs over 99 lines; webpack=1). Needs a native Phoenix reimplementation.",
+  "notes": "Web-client UI code in source (jsx=2 react=0 dom=0 css=2 webpack=1 vencord-api=1 lines=99); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "category": "other",
   "tags": [
     "equicord-port"
   ],
-  "defaultEnabled": false
+  "defaultEnabled": false,
+  "sourceStats": {
+    "lines": 99,
+    "jsx": 2,
+    "react": 0,
+    "dom": 0,
+    "css": 2,
+    "webpack": 1,
+    "vencord_api": 1
+  }
 }

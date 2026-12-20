@@ -6,11 +6,20 @@
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "Concept port feasible: small web surface (0 React/CSS/DOM refs over 285 lines; webpack=0). Needs a native Phoenix reimplementation.",
+  "notes": "No UI code in source (jsx=0 react=0 dom=0 css=0 webpack=0 vencord-api=2 lines=285); logic-level plugin, so the concept can be reimplemented natively in Cat-Cord.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "voice-media",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/equibopStreamFixes.equibop"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/equibopStreamFixes.equibop",
+  "sourceStats": {
+    "lines": 285,
+    "jsx": 0,
+    "react": 0,
+    "dom": 0,
+    "css": 0,
+    "webpack": 0,
+    "vencord_api": 2
+  }
 }

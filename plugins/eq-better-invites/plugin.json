@@ -2,15 +2,24 @@
   "id": "eq-better-invites",
   "name": "betterInvites",
   "description": "See invites expiration date, view inviter profile and preview servers before joining by clicking the name",
-  "status": "planned",
+  "status": "not-applicable",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "Concept port feasible: small web surface (5 React/CSS/DOM refs over 120 lines; webpack=4). Needs a native Phoenix reimplementation.",
+  "notes": "Web-client UI code in source (jsx=2 react=0 dom=0 css=5 webpack=4 vencord-api=0 lines=120); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "other",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/betterInvites"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/betterInvites",
+  "sourceStats": {
+    "lines": 120,
+    "jsx": 2,
+    "react": 0,
+    "dom": 0,
+    "css": 5,
+    "webpack": 4,
+    "vencord_api": 0
+  }
 }

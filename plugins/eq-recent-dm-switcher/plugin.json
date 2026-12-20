@@ -6,11 +6,20 @@
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "UI-heavy web-client plugin: 19 React/CSS/DOM refs over 369 lines (webpack=1); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=2 react=4 dom=4 css=10 webpack=1 vencord-api=2 lines=369); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "chat",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/recentDMSwitcher"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/recentDMSwitcher",
+  "sourceStats": {
+    "lines": 369,
+    "jsx": 2,
+    "react": 4,
+    "dom": 4,
+    "css": 10,
+    "webpack": 1,
+    "vencord_api": 2
+  }
 }

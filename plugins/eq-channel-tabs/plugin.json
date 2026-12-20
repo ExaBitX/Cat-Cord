@@ -6,11 +6,20 @@
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "UI-heavy web-client plugin: 190 React/CSS/DOM refs over 4359 lines (webpack=82); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=171 react=70 dom=21 css=76 webpack=33 vencord-api=6 lines=4359); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "chat",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/channelTabs"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/channelTabs",
+  "sourceStats": {
+    "lines": 4359,
+    "jsx": 171,
+    "react": 70,
+    "dom": 21,
+    "css": 76,
+    "webpack": 33,
+    "vencord_api": 6
+  }
 }

@@ -6,11 +6,20 @@
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "UI-heavy web-client plugin: 11 React/CSS/DOM refs over 1520 lines (webpack=5); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=10 react=7 dom=4 css=0 webpack=5 vencord-api=4 lines=1520); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "other",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/betterBackreading"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/betterBackreading",
+  "sourceStats": {
+    "lines": 1520,
+    "jsx": 10,
+    "react": 7,
+    "dom": 4,
+    "css": 0,
+    "webpack": 5,
+    "vencord_api": 4
+  }
 }

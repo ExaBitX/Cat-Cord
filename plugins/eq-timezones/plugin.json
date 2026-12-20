@@ -6,11 +6,20 @@
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "UI-heavy web-client plugin: 14 React/CSS/DOM refs over 682 lines (webpack=6); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=18 react=10 dom=0 css=4 webpack=6 vencord-api=5 lines=682); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "other",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/timezones"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/timezones",
+  "sourceStats": {
+    "lines": 682,
+    "jsx": 18,
+    "react": 10,
+    "dom": 0,
+    "css": 4,
+    "webpack": 6,
+    "vencord_api": 5
+  }
 }

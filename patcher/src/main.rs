@@ -423,6 +423,8 @@ const BUILTIN_PLUGINS: &[BuiltinPlugin] = &[
     BuiltinPlugin { id: "vc-streamer-mode-on-stream", name: "Streamer Mode", description: "Turns Streamer Mode on (hides personal info and invites).", kind: "prefs", default_enabled: false },
     BuiltinPlugin { id: "no-notification-sounds", name: "No Notification Sounds", description: "Mutes Discord's notification sounds (keeps visual notifications).", kind: "prefs", default_enabled: false },
     BuiltinPlugin { id: "no-overlay", name: "No Overlay", description: "Turns Discord's game overlay off.", kind: "prefs", default_enabled: false },
+    BuiltinPlugin { id: "no-stream-attenuation", name: "No Stream Attenuation", description: "Keeps other audio at full volume while streaming.", kind: "prefs", default_enabled: false },
+    BuiltinPlugin { id: "keep-stream-preview", name: "Keep Stream Preview", description: "Keeps your own stream preview running when Discord is unfocused.", kind: "prefs", default_enabled: false },
 ];
 
 const EXE_CANDIDATES: [&str; 4] = ["DiscordCanary", "DiscordDevelopment", "DiscordPTB", "Discord"];
@@ -2024,6 +2026,21 @@ fn apply_named_pref_plugin(id: &str) {
                     0
                 } else {
                     m.insert("enabled".into(), false.into());
+                    1
+                }
+            });
+        }
+        // Cat-Cord original: don't duck other audio while streaming.
+        "no-stream-attenuation" => {
+            set_scalar_pref("libdiscord.voice.stream_attenuation", serde_json::json!(false))
+        }
+        // Cat-Cord original: keep the self stream preview when unfocused.
+        "keep-stream-preview" => {
+            with_pref_object("desktop.voice", &|m| {
+                if m.get("pause_self_stream_preview_when_unfocused") == Some(&serde_json::json!(false)) {
+                    0
+                } else {
+                    m.insert("pause_self_stream_preview_when_unfocused".into(), false.into());
                     1
                 }
             });

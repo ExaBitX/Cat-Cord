@@ -6,11 +6,20 @@
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "UI-heavy web-client plugin: 166 React/CSS/DOM refs over 1265 lines (webpack=7); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=18 react=11 dom=3 css=32 webpack=7 vencord-api=4 lines=1265); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "chat",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/scheduledMessages"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/scheduledMessages",
+  "sourceStats": {
+    "lines": 1265,
+    "jsx": 18,
+    "react": 11,
+    "dom": 3,
+    "css": 32,
+    "webpack": 7,
+    "vencord_api": 4
+  }
 }

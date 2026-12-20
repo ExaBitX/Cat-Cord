@@ -2,15 +2,24 @@
   "id": "eq-trivia-ai",
   "name": "triviaAI",
   "description": "A plugin that helps you answer trivia questions using AI.",
-  "status": "planned",
+  "status": "not-applicable",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "Concept port feasible: small web surface (0 React/CSS/DOM refs over 444 lines; webpack=2). Needs a native Phoenix reimplementation.",
+  "notes": "Web-client UI code in source (jsx=5 react=0 dom=0 css=0 webpack=2 vencord-api=3 lines=444); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "other",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/triviaAI"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/triviaAI",
+  "sourceStats": {
+    "lines": 444,
+    "jsx": 5,
+    "react": 0,
+    "dom": 0,
+    "css": 0,
+    "webpack": 2,
+    "vencord_api": 3
+  }
 }

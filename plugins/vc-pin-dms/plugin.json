@@ -7,10 +7,19 @@
   "source": "equicord",
   "portedFrom": "Equicord",
   "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/pinDms",
-  "notes": "UI-heavy web-client plugin: 28 React/CSS/DOM refs over 953 lines (webpack=10); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=27 react=12 dom=0 css=11 webpack=10 vencord-api=2 lines=953); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "category": "other",
   "tags": [
     "equicord-port"
   ],
-  "defaultEnabled": false
+  "defaultEnabled": false,
+  "sourceStats": {
+    "lines": 953,
+    "jsx": 27,
+    "react": 12,
+    "dom": 0,
+    "css": 11,
+    "webpack": 10,
+    "vencord_api": 2
+  }
 }

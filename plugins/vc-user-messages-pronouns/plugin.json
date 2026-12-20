@@ -7,10 +7,19 @@
   "source": "equicord",
   "portedFrom": "Equicord",
   "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/userMessagesPronouns",
-  "notes": "UI-heavy web-client plugin: 7 React/CSS/DOM refs over 219 lines (webpack=3); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=3 react=2 dom=0 css=3 webpack=3 vencord-api=3 lines=219); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "category": "other",
   "tags": [
     "equicord-port"
   ],
-  "defaultEnabled": false
+  "defaultEnabled": false,
+  "sourceStats": {
+    "lines": 219,
+    "jsx": 3,
+    "react": 2,
+    "dom": 0,
+    "css": 3,
+    "webpack": 3,
+    "vencord_api": 3
+  }
 }

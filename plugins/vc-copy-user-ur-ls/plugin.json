@@ -2,15 +2,24 @@
   "id": "vc-copy-user-ur-ls",
   "name": "copyUserURLs",
   "description": "Adds a 'Copy User URL' option to the user context menu.",
-  "status": "planned",
+  "status": "not-applicable",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
   "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/copyUserURLs",
-  "notes": "Concept port feasible: small web surface (0 React/CSS/DOM refs over 55 lines; webpack=1). Needs a native Phoenix reimplementation.",
+  "notes": "Web-client UI code in source (jsx=1 react=0 dom=0 css=0 webpack=1 vencord-api=1 lines=55); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "category": "other",
   "tags": [
     "equicord-port"
   ],
-  "defaultEnabled": false
+  "defaultEnabled": false,
+  "sourceStats": {
+    "lines": 55,
+    "jsx": 1,
+    "react": 0,
+    "dom": 0,
+    "css": 0,
+    "webpack": 1,
+    "vencord_api": 1
+  }
 }

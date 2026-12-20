@@ -6,11 +6,20 @@
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "UI-heavy web-client plugin: 20 React/CSS/DOM refs over 187 lines (webpack=4); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=12 react=4 dom=0 css=14 webpack=4 vencord-api=1 lines=187); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "other",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/whosWatching"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/whosWatching",
+  "sourceStats": {
+    "lines": 187,
+    "jsx": 12,
+    "react": 4,
+    "dom": 0,
+    "css": 14,
+    "webpack": 4,
+    "vencord_api": 1
+  }
 }

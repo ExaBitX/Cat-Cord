@@ -7,10 +7,19 @@
   "source": "equicord",
   "portedFrom": "Equicord",
   "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/devCompanion.dev",
-  "notes": "UI-heavy web-client plugin: 6 React/CSS/DOM refs over 1052 lines (webpack=16); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=6 react=2 dom=3 css=0 webpack=6 vencord-api=6 lines=1052); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "category": "other",
   "tags": [
     "equicord-port"
   ],
-  "defaultEnabled": false
+  "defaultEnabled": false,
+  "sourceStats": {
+    "lines": 1052,
+    "jsx": 6,
+    "react": 2,
+    "dom": 3,
+    "css": 0,
+    "webpack": 6,
+    "vencord_api": 6
+  }
 }

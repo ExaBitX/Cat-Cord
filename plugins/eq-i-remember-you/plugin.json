@@ -6,11 +6,20 @@
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "UI-heavy web-client plugin: 18 React/CSS/DOM refs over 404 lines (webpack=4); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=23 react=2 dom=0 css=15 webpack=2 vencord-api=2 lines=404); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "other",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/iRememberYou"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/iRememberYou",
+  "sourceStats": {
+    "lines": 404,
+    "jsx": 23,
+    "react": 2,
+    "dom": 0,
+    "css": 15,
+    "webpack": 2,
+    "vencord_api": 2
+  }
 }

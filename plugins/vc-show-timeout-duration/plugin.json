@@ -2,15 +2,24 @@
   "id": "vc-show-timeout-duration",
   "name": "showTimeoutDuration",
   "description": "How to display the timeout duration",
-  "status": "planned",
+  "status": "not-applicable",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
   "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/showTimeoutDuration",
-  "notes": "Concept port feasible: small web surface (5 React/CSS/DOM refs over 109 lines; webpack=2). Needs a native Phoenix reimplementation.",
+  "notes": "Web-client UI code in source (jsx=4 react=1 dom=0 css=1 webpack=2 vencord-api=1 lines=109); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "category": "other",
   "tags": [
     "equicord-port"
   ],
-  "defaultEnabled": false
+  "defaultEnabled": false,
+  "sourceStats": {
+    "lines": 109,
+    "jsx": 4,
+    "react": 1,
+    "dom": 0,
+    "css": 1,
+    "webpack": 2,
+    "vencord_api": 1
+  }
 }

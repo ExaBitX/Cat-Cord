@@ -2,15 +2,24 @@
   "id": "eq-equissant",
   "name": "equissant",
   "description": "amount of clicks to trigger crossant",
-  "status": "planned",
+  "status": "not-applicable",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "Concept port feasible: small web surface (2 React/CSS/DOM refs over 48 lines; webpack=0). Needs a native Phoenix reimplementation.",
+  "notes": "Web-client UI code in source (jsx=0 react=0 dom=2 css=0 webpack=0 vencord-api=2 lines=48); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "appearance",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/equissant"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/equissant",
+  "sourceStats": {
+    "lines": 48,
+    "jsx": 0,
+    "react": 0,
+    "dom": 2,
+    "css": 0,
+    "webpack": 0,
+    "vencord_api": 2
+  }
 }

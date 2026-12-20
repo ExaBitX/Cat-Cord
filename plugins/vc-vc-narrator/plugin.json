@@ -7,10 +7,19 @@
   "source": "equicord",
   "portedFrom": "Equicord",
   "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/vcNarrator",
-  "notes": "UI-heavy web-client plugin: 14 React/CSS/DOM refs over 485 lines (webpack=2); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=16 react=3 dom=4 css=5 webpack=2 vencord-api=2 lines=485); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "category": "other",
   "tags": [
     "equicord-port"
   ],
-  "defaultEnabled": false
+  "defaultEnabled": false,
+  "sourceStats": {
+    "lines": 485,
+    "jsx": 16,
+    "react": 3,
+    "dom": 4,
+    "css": 5,
+    "webpack": 2,
+    "vencord_api": 2
+  }
 }

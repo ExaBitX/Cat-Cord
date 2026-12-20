@@ -6,11 +6,20 @@
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "UI-heavy web-client plugin: 17 React/CSS/DOM refs over 163 lines (webpack=1); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=1 react=2 dom=8 css=6 webpack=1 vencord-api=2 lines=163); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "chat",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/repeatMessages"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/repeatMessages",
+  "sourceStats": {
+    "lines": 163,
+    "jsx": 1,
+    "react": 2,
+    "dom": 8,
+    "css": 6,
+    "webpack": 1,
+    "vencord_api": 2
+  }
 }

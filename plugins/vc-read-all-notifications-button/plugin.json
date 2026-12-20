@@ -2,15 +2,24 @@
   "id": "vc-read-all-notifications-button",
   "name": "readAllNotificationsButton",
   "description": "Show a small text button instead of a server list icon",
-  "status": "planned",
+  "status": "not-applicable",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
   "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/readAllNotificationsButton",
-  "notes": "Concept port feasible: small web surface (2 React/CSS/DOM refs over 104 lines; webpack=1). Needs a native Phoenix reimplementation.",
+  "notes": "Web-client UI code in source (jsx=2 react=0 dom=0 css=1 webpack=1 vencord-api=2 lines=104); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "category": "other",
   "tags": [
     "equicord-port"
   ],
-  "defaultEnabled": false
+  "defaultEnabled": false,
+  "sourceStats": {
+    "lines": 104,
+    "jsx": 2,
+    "react": 0,
+    "dom": 0,
+    "css": 1,
+    "webpack": 1,
+    "vencord_api": 2
+  }
 }

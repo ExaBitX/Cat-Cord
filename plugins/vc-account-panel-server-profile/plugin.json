@@ -7,10 +7,19 @@
   "source": "equicord",
   "portedFrom": "Equicord",
   "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/accountPanelServerProfile",
-  "notes": "UI-heavy web-client plugin: 9 React/CSS/DOM refs over 152 lines (webpack=4); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=7 react=6 dom=0 css=0 webpack=4 vencord-api=2 lines=152); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "category": "other",
   "tags": [
     "equicord-port"
   ],
-  "defaultEnabled": false
+  "defaultEnabled": false,
+  "sourceStats": {
+    "lines": 152,
+    "jsx": 7,
+    "react": 6,
+    "dom": 0,
+    "css": 0,
+    "webpack": 4,
+    "vencord_api": 2
+  }
 }

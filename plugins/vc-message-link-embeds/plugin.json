@@ -7,10 +7,19 @@
   "source": "equicord",
   "portedFrom": "Equicord",
   "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/messageLinkEmbeds",
-  "notes": "UI-heavy web-client plugin: 7 React/CSS/DOM refs over 421 lines (webpack=4); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=9 react=1 dom=0 css=2 webpack=4 vencord-api=4 lines=421); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "category": "other",
   "tags": [
     "equicord-port"
   ],
-  "defaultEnabled": false
+  "defaultEnabled": false,
+  "sourceStats": {
+    "lines": 421,
+    "jsx": 9,
+    "react": 1,
+    "dom": 0,
+    "css": 2,
+    "webpack": 4,
+    "vencord_api": 4
+  }
 }

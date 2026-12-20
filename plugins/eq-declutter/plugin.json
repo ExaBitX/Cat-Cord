@@ -6,11 +6,20 @@
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "UI-heavy web-client plugin: 15 React/CSS/DOM refs over 475 lines (webpack=0); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=3 react=0 dom=0 css=8 webpack=0 vencord-api=2 lines=475); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "other",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/declutter"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/declutter",
+  "sourceStats": {
+    "lines": 475,
+    "jsx": 3,
+    "react": 0,
+    "dom": 0,
+    "css": 8,
+    "webpack": 0,
+    "vencord_api": 2
+  }
 }

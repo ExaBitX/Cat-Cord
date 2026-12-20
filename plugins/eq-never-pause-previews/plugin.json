@@ -2,15 +2,24 @@
   "id": "eq-never-pause-previews",
   "name": "neverPausePreviews",
   "description": "Prevents in-call/PiP previews (screenshare, streams, etc) from pausing even if the client loses focus",
-  "status": "planned",
+  "status": "not-applicable",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "Concept port feasible: small web surface (0 React/CSS/DOM refs over 49 lines; webpack=0). Needs a native Phoenix reimplementation.",
+  "notes": "Web-client UI code in source (jsx=1 react=0 dom=0 css=0 webpack=0 vencord-api=0 lines=49); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "other",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/neverPausePreviews"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/neverPausePreviews",
+  "sourceStats": {
+    "lines": 49,
+    "jsx": 1,
+    "react": 0,
+    "dom": 0,
+    "css": 0,
+    "webpack": 0,
+    "vencord_api": 0
+  }
 }

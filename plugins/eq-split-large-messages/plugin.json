@@ -2,15 +2,24 @@
   "id": "eq-split-large-messages",
   "name": "splitLargeMessages",
   "description": "Minimum delay between each chunk in seconds.",
-  "status": "planned",
+  "status": "not-applicable",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "Concept port feasible: small web surface (0 React/CSS/DOM refs over 203 lines; webpack=1). Needs a native Phoenix reimplementation.",
+  "notes": "Web-client UI code in source (jsx=1 react=0 dom=0 css=0 webpack=1 vencord-api=2 lines=203); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "chat",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/splitLargeMessages"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/splitLargeMessages",
+  "sourceStats": {
+    "lines": 203,
+    "jsx": 1,
+    "react": 0,
+    "dom": 0,
+    "css": 0,
+    "webpack": 1,
+    "vencord_api": 2
+  }
 }

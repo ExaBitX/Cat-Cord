@@ -7,10 +7,19 @@
   "source": "equicord",
   "portedFrom": "Equicord",
   "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/messageLogger",
-  "notes": "UI-heavy web-client plugin: 50 React/CSS/DOM refs over 1434 lines (webpack=4); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=21 react=10 dom=2 css=26 webpack=4 vencord-api=5 lines=1434); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "category": "other",
   "tags": [
     "equicord-port"
   ],
-  "defaultEnabled": false
+  "defaultEnabled": false,
+  "sourceStats": {
+    "lines": 1434,
+    "jsx": 21,
+    "react": 10,
+    "dom": 2,
+    "css": 26,
+    "webpack": 4,
+    "vencord_api": 5
+  }
 }

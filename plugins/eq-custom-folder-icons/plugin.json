@@ -2,15 +2,24 @@
   "id": "eq-custom-folder-icons",
   "name": "customFolderIcons",
   "description": "Customize folder icons with any png",
-  "status": "planned",
+  "status": "not-applicable",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "Concept port feasible: small web surface (5 React/CSS/DOM refs over 238 lines; webpack=1). Needs a native Phoenix reimplementation.",
+  "notes": "Web-client UI code in source (jsx=8 react=3 dom=0 css=1 webpack=1 vencord-api=1 lines=238); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "appearance",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/customFolderIcons"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/customFolderIcons",
+  "sourceStats": {
+    "lines": 238,
+    "jsx": 8,
+    "react": 3,
+    "dom": 0,
+    "css": 1,
+    "webpack": 1,
+    "vencord_api": 1
+  }
 }

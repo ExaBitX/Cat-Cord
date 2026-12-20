@@ -7,10 +7,19 @@
   "source": "equicord",
   "portedFrom": "Equicord",
   "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/voiceMessages",
-  "notes": "UI-heavy web-client plugin: 31 React/CSS/DOM refs over 791 lines (webpack=3); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=19 react=15 dom=1 css=11 webpack=3 vencord-api=2 lines=791); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "category": "other",
   "tags": [
     "equicord-port"
   ],
-  "defaultEnabled": false
+  "defaultEnabled": false,
+  "sourceStats": {
+    "lines": 791,
+    "jsx": 19,
+    "react": 15,
+    "dom": 1,
+    "css": 11,
+    "webpack": 3,
+    "vencord_api": 2
+  }
 }

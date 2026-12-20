@@ -7,10 +7,19 @@
   "source": "equicord",
   "portedFrom": "Equicord",
   "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/reactErrorDecoder",
-  "notes": "UI-heavy web-client plugin: 9 React/CSS/DOM refs over 60 lines (webpack=1); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=0 react=1 dom=0 css=0 webpack=1 vencord-api=0 lines=60); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "category": "other",
   "tags": [
     "equicord-port"
   ],
-  "defaultEnabled": false
+  "defaultEnabled": false,
+  "sourceStats": {
+    "lines": 60,
+    "jsx": 0,
+    "react": 1,
+    "dom": 0,
+    "css": 0,
+    "webpack": 1,
+    "vencord_api": 0
+  }
 }

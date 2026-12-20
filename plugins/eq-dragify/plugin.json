@@ -6,11 +6,20 @@
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "UI-heavy web-client plugin: 58 React/CSS/DOM refs over 1697 lines (webpack=3); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=11 react=6 dom=17 css=31 webpack=3 vencord-api=1 lines=1697); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "chat",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/dragify"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/dragify",
+  "sourceStats": {
+    "lines": 1697,
+    "jsx": 11,
+    "react": 6,
+    "dom": 17,
+    "css": 31,
+    "webpack": 3,
+    "vencord_api": 1
+  }
 }

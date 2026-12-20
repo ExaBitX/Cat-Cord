@@ -6,11 +6,20 @@
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "UI-heavy web-client plugin: 22 React/CSS/DOM refs over 907 lines (webpack=2); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=34 react=5 dom=6 css=10 webpack=2 vencord-api=2 lines=907); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "voice-media",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/randomVoice"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/randomVoice",
+  "sourceStats": {
+    "lines": 907,
+    "jsx": 34,
+    "react": 5,
+    "dom": 6,
+    "css": 10,
+    "webpack": 2,
+    "vencord_api": 2
+  }
 }

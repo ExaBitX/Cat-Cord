@@ -2,15 +2,24 @@
   "id": "vc-full-search-context",
   "name": "fullSearchContext",
   "description": "Makes the message context menu in message search results have all options you'd expect",
-  "status": "planned",
+  "status": "not-applicable",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
   "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/fullSearchContext",
-  "notes": "Concept port feasible: small web surface (4 React/CSS/DOM refs over 113 lines; webpack=4). Needs a native Phoenix reimplementation.",
+  "notes": "Web-client UI code in source (jsx=1 react=2 dom=0 css=0 webpack=2 vencord-api=2 lines=113); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "category": "other",
   "tags": [
     "equicord-port"
   ],
-  "defaultEnabled": false
+  "defaultEnabled": false,
+  "sourceStats": {
+    "lines": 113,
+    "jsx": 1,
+    "react": 2,
+    "dom": 0,
+    "css": 0,
+    "webpack": 2,
+    "vencord_api": 2
+  }
 }

@@ -6,11 +6,20 @@
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "Concept port feasible: small web surface (0 React/CSS/DOM refs over 30 lines; webpack=0). Needs a native Phoenix reimplementation.",
+  "notes": "No UI code in source (jsx=0 react=0 dom=0 css=0 webpack=0 vencord-api=0 lines=30); logic-level plugin, so the concept can be reimplemented natively in Cat-Cord.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "other",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/bypassPinPrompt"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/bypassPinPrompt",
+  "sourceStats": {
+    "lines": 30,
+    "jsx": 0,
+    "react": 0,
+    "dom": 0,
+    "css": 0,
+    "webpack": 0,
+    "vencord_api": 0
+  }
 }

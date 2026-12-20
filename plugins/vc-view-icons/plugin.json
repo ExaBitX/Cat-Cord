@@ -2,15 +2,24 @@
   "id": "vc-view-icons",
   "name": "viewIcons",
   "description": "Choose the image format to use for non-animated images. Animated images will always use .webp",
-  "status": "planned",
+  "status": "not-applicable",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
   "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/viewIcons",
-  "notes": "Concept port feasible: small web surface (2 React/CSS/DOM refs over 328 lines; webpack=5). Needs a native Phoenix reimplementation.",
+  "notes": "Web-client UI code in source (jsx=13 react=1 dom=1 css=0 webpack=1 vencord-api=2 lines=328); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "category": "other",
   "tags": [
     "equicord-port"
   ],
-  "defaultEnabled": false
+  "defaultEnabled": false,
+  "sourceStats": {
+    "lines": 328,
+    "jsx": 13,
+    "react": 1,
+    "dom": 1,
+    "css": 0,
+    "webpack": 1,
+    "vencord_api": 2
+  }
 }

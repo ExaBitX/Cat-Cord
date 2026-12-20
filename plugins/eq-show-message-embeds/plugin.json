@@ -2,15 +2,24 @@
   "id": "eq-show-message-embeds",
   "name": "showMessageEmbeds",
   "description": "Adds a context menu option to show embeds for links that don't have one",
-  "status": "planned",
+  "status": "not-applicable",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "Concept port feasible: small web surface (2 React/CSS/DOM refs over 215 lines; webpack=7). Needs a native Phoenix reimplementation.",
+  "notes": "Web-client UI code in source (jsx=2 react=0 dom=0 css=1 webpack=2 vencord-api=2 lines=215); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "chat",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/showMessageEmbeds"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/showMessageEmbeds",
+  "sourceStats": {
+    "lines": 215,
+    "jsx": 2,
+    "react": 0,
+    "dom": 0,
+    "css": 1,
+    "webpack": 2,
+    "vencord_api": 2
+  }
 }

@@ -7,10 +7,19 @@
   "source": "equicord",
   "portedFrom": "Equicord",
   "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/noMosaic",
-  "notes": "Concept port feasible: small web surface (0 React/CSS/DOM refs over 57 lines; webpack=1). Needs a native Phoenix reimplementation.",
+  "notes": "No UI code in source (jsx=0 react=0 dom=0 css=0 webpack=0 vencord-api=1 lines=57); logic-level plugin, so the concept can be reimplemented natively in Cat-Cord.",
   "category": "other",
   "tags": [
     "equicord-port"
   ],
-  "defaultEnabled": false
+  "defaultEnabled": false,
+  "sourceStats": {
+    "lines": 57,
+    "jsx": 0,
+    "react": 0,
+    "dom": 0,
+    "css": 0,
+    "webpack": 0,
+    "vencord_api": 1
+  }
 }

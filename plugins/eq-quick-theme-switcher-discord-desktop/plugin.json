@@ -2,15 +2,24 @@
   "id": "eq-quick-theme-switcher-discord-desktop",
   "name": "quickThemeSwitcher.discordDesktop",
   "description": "Include local themes",
-  "status": "planned",
+  "status": "not-applicable",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "Concept port feasible: small web surface (3 React/CSS/DOM refs over 298 lines; webpack=1). Needs a native Phoenix reimplementation.",
+  "notes": "Web-client UI code in source (jsx=2 react=0 dom=2 css=1 webpack=1 vencord-api=1 lines=298); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "appearance",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/quickThemeSwitcher.discordDesktop"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/quickThemeSwitcher.discordDesktop",
+  "sourceStats": {
+    "lines": 298,
+    "jsx": 2,
+    "react": 0,
+    "dom": 2,
+    "css": 1,
+    "webpack": 1,
+    "vencord_api": 1
+  }
 }

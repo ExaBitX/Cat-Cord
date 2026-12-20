@@ -6,11 +6,20 @@
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "UI-heavy web-client plugin: 6 React/CSS/DOM refs over 53 lines (webpack=4); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=2 react=2 dom=0 css=3 webpack=4 vencord-api=0 lines=53); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "chat",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/homeTyping"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/homeTyping",
+  "sourceStats": {
+    "lines": 53,
+    "jsx": 2,
+    "react": 2,
+    "dom": 0,
+    "css": 3,
+    "webpack": 4,
+    "vencord_api": 0
+  }
 }

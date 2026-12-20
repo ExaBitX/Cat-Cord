@@ -7,10 +7,19 @@
   "source": "equicord",
   "portedFrom": "Equicord",
   "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/gifProviderSwitcher",
-  "notes": "UI-heavy web-client plugin: 9 React/CSS/DOM refs over 606 lines (webpack=18); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=12 react=4 dom=0 css=4 webpack=3 vencord-api=1 lines=606); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "category": "other",
   "tags": [
     "equicord-port"
   ],
-  "defaultEnabled": false
+  "defaultEnabled": false,
+  "sourceStats": {
+    "lines": 606,
+    "jsx": 12,
+    "react": 4,
+    "dom": 0,
+    "css": 4,
+    "webpack": 3,
+    "vencord_api": 1
+  }
 }

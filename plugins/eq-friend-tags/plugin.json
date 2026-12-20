@@ -6,11 +6,20 @@
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "UI-heavy web-client plugin: 9 React/CSS/DOM refs over 232 lines (webpack=2); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=14 react=6 dom=0 css=2 webpack=1 vencord-api=3 lines=232); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "other",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/friendTags"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/friendTags",
+  "sourceStats": {
+    "lines": 232,
+    "jsx": 14,
+    "react": 6,
+    "dom": 0,
+    "css": 2,
+    "webpack": 1,
+    "vencord_api": 3
+  }
 }

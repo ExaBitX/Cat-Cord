@@ -6,11 +6,20 @@
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "UI-heavy web-client plugin: 283 React/CSS/DOM refs over 9416 lines (webpack=61); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=220 react=74 dom=1 css=114 webpack=44 vencord-api=14 lines=9416); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "other",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/questify"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/questify",
+  "sourceStats": {
+    "lines": 9416,
+    "jsx": 220,
+    "react": 74,
+    "dom": 1,
+    "css": 114,
+    "webpack": 44,
+    "vencord_api": 14
+  }
 }

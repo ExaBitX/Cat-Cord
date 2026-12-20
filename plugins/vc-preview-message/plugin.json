@@ -2,15 +2,24 @@
   "id": "vc-preview-message",
   "name": "previewMessage",
   "description": "Lets you preview your message before sending it.",
-  "status": "planned",
+  "status": "not-applicable",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
   "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/previewMessage",
-  "notes": "Concept port feasible: small web surface (5 React/CSS/DOM refs over 148 lines; webpack=1). Needs a native Phoenix reimplementation.",
+  "notes": "Web-client UI code in source (jsx=3 react=2 dom=0 css=3 webpack=1 vencord-api=2 lines=148); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "category": "other",
   "tags": [
     "equicord-port"
   ],
-  "defaultEnabled": false
+  "defaultEnabled": false,
+  "sourceStats": {
+    "lines": 148,
+    "jsx": 3,
+    "react": 2,
+    "dom": 0,
+    "css": 3,
+    "webpack": 1,
+    "vencord_api": 2
+  }
 }

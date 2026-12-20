@@ -6,11 +6,20 @@
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "UI-heavy web-client plugin: 55 React/CSS/DOM refs over 654 lines (webpack=5); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=10 react=23 dom=10 css=19 webpack=5 vencord-api=3 lines=654); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "other",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/keyboardNavigation"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/keyboardNavigation",
+  "sourceStats": {
+    "lines": 654,
+    "jsx": 10,
+    "react": 23,
+    "dom": 10,
+    "css": 19,
+    "webpack": 5,
+    "vencord_api": 3
+  }
 }

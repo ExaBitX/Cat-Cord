@@ -1,0 +1,18 @@
+{
+  "id": "no-stream-attenuation",
+  "name": "No Stream Attenuation",
+  "description": "Keeps other audio at full volume while you stream.",
+  "status": "available",
+  "type": "plugin",
+  "source": "catcord",
+  "portedFrom": null,
+  "notes": "Pref port: sets libdiscord.voice.stream_attenuation = false (--apply-pref-plugin no-stream-attenuation).",
+  "mechanism": "prefs",
+  "category": "voice-media",
+  "tags": [
+    "prefs",
+    "audio",
+    "streaming"
+  ],
+  "defaultEnabled": false
+}

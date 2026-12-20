@@ -2,15 +2,24 @@
   "id": "vc-hide-attachments",
   "name": "hideAttachments",
   "description": "Hide attachments and embeds for individual messages via hover button",
-  "status": "planned",
+  "status": "not-applicable",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
   "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/hideAttachments",
-  "notes": "Concept port feasible: small web surface (1 React/CSS/DOM refs over 110 lines; webpack=0). Needs a native Phoenix reimplementation.",
+  "notes": "Web-client UI code in source (jsx=0 react=0 dom=0 css=1 webpack=0 vencord-api=3 lines=110); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "category": "other",
   "tags": [
     "equicord-port"
   ],
-  "defaultEnabled": false
+  "defaultEnabled": false,
+  "sourceStats": {
+    "lines": 110,
+    "jsx": 0,
+    "react": 0,
+    "dom": 0,
+    "css": 1,
+    "webpack": 0,
+    "vencord_api": 3
+  }
 }

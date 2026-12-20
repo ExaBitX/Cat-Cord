@@ -2,15 +2,24 @@
   "id": "eq-base-decoder",
   "name": "baseDecoder",
   "description": "Change the button to decode base64 content of any message.",
-  "status": "planned",
+  "status": "not-applicable",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "Concept port feasible: small web surface (0 React/CSS/DOM refs over 146 lines; webpack=1). Needs a native Phoenix reimplementation.",
+  "notes": "Web-client UI code in source (jsx=4 react=0 dom=0 css=0 webpack=1 vencord-api=1 lines=146); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "other",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/baseDecoder"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/baseDecoder",
+  "sourceStats": {
+    "lines": 146,
+    "jsx": 4,
+    "react": 0,
+    "dom": 0,
+    "css": 0,
+    "webpack": 1,
+    "vencord_api": 1
+  }
 }

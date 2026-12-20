@@ -6,11 +6,20 @@
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "UI-heavy web-client plugin: 13 React/CSS/DOM refs over 95 lines (webpack=1); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=2 react=5 dom=0 css=8 webpack=1 vencord-api=0 lines=95); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "other",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/betterMutualServers"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/betterMutualServers",
+  "sourceStats": {
+    "lines": 95,
+    "jsx": 2,
+    "react": 5,
+    "dom": 0,
+    "css": 8,
+    "webpack": 1,
+    "vencord_api": 0
+  }
 }

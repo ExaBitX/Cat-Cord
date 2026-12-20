@@ -2,15 +2,24 @@
   "id": "vc-replace-google-search",
   "name": "replaceGoogleSearch",
   "description": "Name of the custom search engine",
-  "status": "planned",
+  "status": "not-applicable",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
   "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/replaceGoogleSearch",
-  "notes": "Concept port feasible: small web surface (1 React/CSS/DOM refs over 133 lines; webpack=27). Needs a native Phoenix reimplementation.",
+  "notes": "Web-client UI code in source (jsx=3 react=0 dom=1 css=0 webpack=1 vencord-api=2 lines=133); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "category": "other",
   "tags": [
     "equicord-port"
   ],
-  "defaultEnabled": false
+  "defaultEnabled": false,
+  "sourceStats": {
+    "lines": 133,
+    "jsx": 3,
+    "react": 0,
+    "dom": 1,
+    "css": 0,
+    "webpack": 1,
+    "vencord_api": 2
+  }
 }

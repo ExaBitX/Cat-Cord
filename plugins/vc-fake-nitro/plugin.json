@@ -7,10 +7,19 @@
   "source": "equicord",
   "portedFrom": "Equicord",
   "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/fakeNitro",
-  "notes": "UI-heavy web-client plugin: 12 React/CSS/DOM refs over 992 lines (webpack=17); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=6 react=1 dom=1 css=0 webpack=4 vencord-api=2 lines=992); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "category": "other",
   "tags": [
     "equicord-port"
   ],
-  "defaultEnabled": false
+  "defaultEnabled": false,
+  "sourceStats": {
+    "lines": 992,
+    "jsx": 6,
+    "react": 1,
+    "dom": 1,
+    "css": 0,
+    "webpack": 4,
+    "vencord_api": 2
+  }
 }

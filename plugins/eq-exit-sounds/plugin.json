@@ -6,11 +6,20 @@
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "UI-heavy web-client plugin: 6 React/CSS/DOM refs over 140 lines (webpack=4); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=6 react=0 dom=1 css=5 webpack=4 vencord-api=3 lines=140); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "voice-media",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/exitSounds"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/exitSounds",
+  "sourceStats": {
+    "lines": 140,
+    "jsx": 6,
+    "react": 0,
+    "dom": 1,
+    "css": 5,
+    "webpack": 4,
+    "vencord_api": 3
+  }
 }

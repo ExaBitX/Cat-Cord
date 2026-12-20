@@ -7,10 +7,19 @@
   "source": "equicord",
   "portedFrom": "Equicord",
   "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/showHiddenChannels",
-  "notes": "UI-heavy web-client plugin: 50 React/CSS/DOM refs over 1034 lines (webpack=8); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=38 react=9 dom=0 css=33 webpack=8 vencord-api=1 lines=1034); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "category": "other",
   "tags": [
     "equicord-port"
   ],
-  "defaultEnabled": false
+  "defaultEnabled": false,
+  "sourceStats": {
+    "lines": 1034,
+    "jsx": 38,
+    "react": 9,
+    "dom": 0,
+    "css": 33,
+    "webpack": 8,
+    "vencord_api": 1
+  }
 }

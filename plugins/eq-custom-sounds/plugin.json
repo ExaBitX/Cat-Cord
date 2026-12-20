@@ -6,11 +6,20 @@
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "UI-heavy web-client plugin: 37 React/CSS/DOM refs over 915 lines (webpack=9); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=27 react=16 dom=1 css=16 webpack=4 vencord-api=5 lines=915); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "voice-media",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/customSounds"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/customSounds",
+  "sourceStats": {
+    "lines": 915,
+    "jsx": 27,
+    "react": 16,
+    "dom": 1,
+    "css": 16,
+    "webpack": 4,
+    "vencord_api": 5
+  }
 }

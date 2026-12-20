@@ -2,15 +2,24 @@
   "id": "vc-jump-to-top",
   "name": "jumpToTop",
   "description": "Adds a button to jump to the first message in a channel",
-  "status": "planned",
+  "status": "not-applicable",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
   "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/jumpToTop",
-  "notes": "Concept port feasible: small web surface (0 React/CSS/DOM refs over 54 lines; webpack=4). Needs a native Phoenix reimplementation.",
+  "notes": "Web-client UI code in source (jsx=1 react=0 dom=0 css=0 webpack=4 vencord-api=0 lines=54); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "category": "other",
   "tags": [
     "equicord-port"
   ],
-  "defaultEnabled": false
+  "defaultEnabled": false,
+  "sourceStats": {
+    "lines": 54,
+    "jsx": 1,
+    "react": 0,
+    "dom": 0,
+    "css": 0,
+    "webpack": 4,
+    "vencord_api": 0
+  }
 }

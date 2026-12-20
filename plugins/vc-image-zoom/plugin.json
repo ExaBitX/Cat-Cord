@@ -7,10 +7,19 @@
   "source": "equicord",
   "portedFrom": "Equicord",
   "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/imageZoom",
-  "notes": "UI-heavy web-client plugin: 38 React/CSS/DOM refs over 545 lines (webpack=4); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=18 react=9 dom=18 css=4 webpack=2 vencord-api=2 lines=545); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "category": "other",
   "tags": [
     "equicord-port"
   ],
-  "defaultEnabled": false
+  "defaultEnabled": false,
+  "sourceStats": {
+    "lines": 545,
+    "jsx": 18,
+    "react": 9,
+    "dom": 18,
+    "css": 4,
+    "webpack": 2,
+    "vencord_api": 2
+  }
 }

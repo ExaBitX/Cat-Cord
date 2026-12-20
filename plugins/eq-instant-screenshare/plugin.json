@@ -6,11 +6,20 @@
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "UI-heavy web-client plugin: 9 React/CSS/DOM refs over 312 lines (webpack=5); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=13 react=5 dom=0 css=4 webpack=4 vencord-api=2 lines=312); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "other",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/instantScreenshare"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/instantScreenshare",
+  "sourceStats": {
+    "lines": 312,
+    "jsx": 13,
+    "react": 5,
+    "dom": 0,
+    "css": 4,
+    "webpack": 4,
+    "vencord_api": 2
+  }
 }

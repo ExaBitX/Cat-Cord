@@ -6,11 +6,20 @@
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "UI-heavy web-client plugin: 9 React/CSS/DOM refs over 144 lines (webpack=21); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=2 react=6 dom=0 css=1 webpack=1 vencord-api=0 lines=144); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "privacy",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/betterBlockedUsers"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/betterBlockedUsers",
+  "sourceStats": {
+    "lines": 144,
+    "jsx": 2,
+    "react": 6,
+    "dom": 0,
+    "css": 1,
+    "webpack": 1,
+    "vencord_api": 0
+  }
 }

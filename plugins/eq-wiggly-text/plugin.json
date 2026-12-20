@@ -6,11 +6,20 @@
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "UI-heavy web-client plugin: 18 React/CSS/DOM refs over 235 lines (webpack=0); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=4 react=1 dom=2 css=11 webpack=0 vencord-api=1 lines=235); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "other",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/wigglyText"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/wigglyText",
+  "sourceStats": {
+    "lines": 235,
+    "jsx": 4,
+    "react": 1,
+    "dom": 2,
+    "css": 11,
+    "webpack": 0,
+    "vencord_api": 1
+  }
 }

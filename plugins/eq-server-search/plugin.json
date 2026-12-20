@@ -2,15 +2,24 @@
   "id": "eq-server-search",
   "name": "serverSearch",
   "description": "Navigate your servers better with a quick search button",
-  "status": "planned",
+  "status": "not-applicable",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "Concept port feasible: small web surface (0 React/CSS/DOM refs over 43 lines; webpack=3). Needs a native Phoenix reimplementation.",
+  "notes": "Web-client UI code in source (jsx=1 react=0 dom=0 css=0 webpack=1 vencord-api=1 lines=43); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "other",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/serverSearch"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/serverSearch",
+  "sourceStats": {
+    "lines": 43,
+    "jsx": 1,
+    "react": 0,
+    "dom": 0,
+    "css": 0,
+    "webpack": 1,
+    "vencord_api": 1
+  }
 }

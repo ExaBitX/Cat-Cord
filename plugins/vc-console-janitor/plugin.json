@@ -2,15 +2,24 @@
   "id": "vc-console-janitor",
   "name": "consoleJanitor",
   "description": "Disables Discords loggers",
-  "status": "planned",
+  "status": "not-applicable",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
   "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/consoleJanitor",
-  "notes": "Concept port feasible: small web surface (1 React/CSS/DOM refs over 216 lines; webpack=1). Needs a native Phoenix reimplementation.",
+  "notes": "Web-client UI code in source (jsx=5 react=0 dom=0 css=0 webpack=1 vencord-api=1 lines=216); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "category": "other",
   "tags": [
     "equicord-port"
   ],
-  "defaultEnabled": false
+  "defaultEnabled": false,
+  "sourceStats": {
+    "lines": 216,
+    "jsx": 5,
+    "react": 0,
+    "dom": 0,
+    "css": 0,
+    "webpack": 1,
+    "vencord_api": 1
+  }
 }

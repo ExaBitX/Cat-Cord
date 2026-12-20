@@ -6,11 +6,20 @@
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "UI-heavy web-client plugin: 44 React/CSS/DOM refs over 791 lines (webpack=8); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=47 react=11 dom=0 css=24 webpack=8 vencord-api=3 lines=791); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "other",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/keywordNotify"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/keywordNotify",
+  "sourceStats": {
+    "lines": 791,
+    "jsx": 47,
+    "react": 11,
+    "dom": 0,
+    "css": 24,
+    "webpack": 8,
+    "vencord_api": 3
+  }
 }

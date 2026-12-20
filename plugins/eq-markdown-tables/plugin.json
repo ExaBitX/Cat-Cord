@@ -6,11 +6,20 @@
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "UI-heavy web-client plugin: 29 React/CSS/DOM refs over 804 lines (webpack=2); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=9 react=4 dom=7 css=12 webpack=2 vencord-api=1 lines=804); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "other",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/markdownTables"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/markdownTables",
+  "sourceStats": {
+    "lines": 804,
+    "jsx": 9,
+    "react": 4,
+    "dom": 7,
+    "css": 12,
+    "webpack": 2,
+    "vencord_api": 1
+  }
 }

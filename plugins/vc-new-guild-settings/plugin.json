@@ -2,15 +2,24 @@
   "id": "vc-new-guild-settings",
   "name": "newGuildSettings",
   "description": "Mute Guild automatically",
-  "status": "planned",
+  "status": "not-applicable",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
   "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/newGuildSettings",
-  "notes": "Concept port feasible: small web surface (0 React/CSS/DOM refs over 211 lines; webpack=6). Needs a native Phoenix reimplementation.",
+  "notes": "Web-client UI code in source (jsx=2 react=0 dom=0 css=0 webpack=5 vencord-api=2 lines=211); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "category": "other",
   "tags": [
     "equicord-port"
   ],
-  "defaultEnabled": false
+  "defaultEnabled": false,
+  "sourceStats": {
+    "lines": 211,
+    "jsx": 2,
+    "react": 0,
+    "dom": 0,
+    "css": 0,
+    "webpack": 5,
+    "vencord_api": 2
+  }
 }

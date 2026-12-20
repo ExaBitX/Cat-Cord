@@ -6,11 +6,20 @@
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "UI-heavy web-client plugin: 45 React/CSS/DOM refs over 545 lines (webpack=35); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=42 react=16 dom=6 css=20 webpack=11 vencord-api=0 lines=545); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "appearance",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/iconViewer"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/iconViewer",
+  "sourceStats": {
+    "lines": 545,
+    "jsx": 42,
+    "react": 16,
+    "dom": 6,
+    "css": 20,
+    "webpack": 11,
+    "vencord_api": 0
+  }
 }

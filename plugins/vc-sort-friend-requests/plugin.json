@@ -7,10 +7,19 @@
   "source": "equicord",
   "portedFrom": "Equicord",
   "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/sortFriendRequests",
-  "notes": "UI-heavy web-client plugin: 6 React/CSS/DOM refs over 145 lines (webpack=1); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=3 react=1 dom=0 css=5 webpack=1 vencord-api=1 lines=145); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "category": "other",
   "tags": [
     "equicord-port"
   ],
-  "defaultEnabled": false
+  "defaultEnabled": false,
+  "sourceStats": {
+    "lines": 145,
+    "jsx": 3,
+    "react": 1,
+    "dom": 0,
+    "css": 5,
+    "webpack": 1,
+    "vencord_api": 1
+  }
 }

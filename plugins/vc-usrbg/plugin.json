@@ -2,15 +2,24 @@
   "id": "vc-usrbg",
   "name": "usrbg",
   "description": "Banner to use if both Nitro and USRBG banners are present",
-  "status": "planned",
+  "status": "not-applicable",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
   "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/usrbg",
-  "notes": "Concept port feasible: small web surface (5 React/CSS/DOM refs over 136 lines; webpack=0). Needs a native Phoenix reimplementation.",
+  "notes": "Web-client UI code in source (jsx=1 react=0 dom=0 css=5 webpack=0 vencord-api=1 lines=136); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "category": "other",
   "tags": [
     "equicord-port"
   ],
-  "defaultEnabled": false
+  "defaultEnabled": false,
+  "sourceStats": {
+    "lines": 136,
+    "jsx": 1,
+    "react": 0,
+    "dom": 0,
+    "css": 5,
+    "webpack": 0,
+    "vencord_api": 1
+  }
 }

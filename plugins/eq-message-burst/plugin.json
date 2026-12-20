@@ -2,15 +2,24 @@
   "id": "eq-message-burst",
   "name": "messageBurst",
   "description": "The duration of bursts (in seconds).",
-  "status": "planned",
+  "status": "not-applicable",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "Concept port feasible: small web surface (2 React/CSS/DOM refs over 98 lines; webpack=1). Needs a native Phoenix reimplementation.",
+  "notes": "Web-client UI code in source (jsx=0 react=0 dom=2 css=0 webpack=1 vencord-api=1 lines=98); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "chat",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/messageBurst"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/messageBurst",
+  "sourceStats": {
+    "lines": 98,
+    "jsx": 0,
+    "react": 0,
+    "dom": 2,
+    "css": 0,
+    "webpack": 1,
+    "vencord_api": 1
+  }
 }

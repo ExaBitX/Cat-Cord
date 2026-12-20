@@ -2,15 +2,24 @@
   "id": "eq-open-in-mpv",
   "name": "openInMpv",
   "description": "Open videos in mpv when clicked. Hold Alt, Shift, Ctrl or Meta to play them inline.",
-  "status": "planned",
+  "status": "not-applicable",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "Concept port feasible: small web surface (4 React/CSS/DOM refs over 185 lines; webpack=2). Needs a native Phoenix reimplementation.",
+  "notes": "Web-client UI code in source (jsx=5 react=1 dom=0 css=1 webpack=2 vencord-api=2 lines=185); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "other",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/openInMpv"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/openInMpv",
+  "sourceStats": {
+    "lines": 185,
+    "jsx": 5,
+    "react": 1,
+    "dom": 0,
+    "css": 1,
+    "webpack": 2,
+    "vencord_api": 2
+  }
 }

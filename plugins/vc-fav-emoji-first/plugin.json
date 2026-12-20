@@ -7,10 +7,19 @@
   "source": "equicord",
   "portedFrom": "Equicord",
   "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/favEmojiFirst",
-  "notes": "UI-heavy web-client plugin: 25 React/CSS/DOM refs over 1356 lines (webpack=7); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=25 react=14 dom=1 css=9 webpack=6 vencord-api=3 lines=1356); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "category": "other",
   "tags": [
     "equicord-port"
   ],
-  "defaultEnabled": false
+  "defaultEnabled": false,
+  "sourceStats": {
+    "lines": 1356,
+    "jsx": 25,
+    "react": 14,
+    "dom": 1,
+    "css": 9,
+    "webpack": 6,
+    "vencord_api": 3
+  }
 }

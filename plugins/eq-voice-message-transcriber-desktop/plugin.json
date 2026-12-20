@@ -6,11 +6,20 @@
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "UI-heavy web-client plugin: 48 React/CSS/DOM refs over 1258 lines (webpack=7); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=41 react=30 dom=1 css=17 webpack=7 vencord-api=2 lines=1258); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "voice-media",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/voiceMessageTranscriber.desktop"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/voiceMessageTranscriber.desktop",
+  "sourceStats": {
+    "lines": 1258,
+    "jsx": 41,
+    "react": 30,
+    "dom": 1,
+    "css": 17,
+    "webpack": 7,
+    "vencord_api": 2
+  }
 }

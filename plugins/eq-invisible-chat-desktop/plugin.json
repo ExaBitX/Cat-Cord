@@ -6,11 +6,20 @@
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "UI-heavy web-client plugin: 13 React/CSS/DOM refs over 400 lines (webpack=3); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=18 react=10 dom=0 css=1 webpack=3 vencord-api=3 lines=400); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "chat",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/invisibleChat.desktop"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/invisibleChat.desktop",
+  "sourceStats": {
+    "lines": 400,
+    "jsx": 18,
+    "react": 10,
+    "dom": 0,
+    "css": 1,
+    "webpack": 3,
+    "vencord_api": 3
+  }
 }

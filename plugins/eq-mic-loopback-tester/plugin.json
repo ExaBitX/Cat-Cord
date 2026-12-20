@@ -6,11 +6,20 @@
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "UI-heavy web-client plugin: 8 React/CSS/DOM refs over 131 lines (webpack=1); tied to Discord's web UI, no native Phoenix equivalent.",
+  "notes": "Web-client UI code in source (jsx=3 react=2 dom=0 css=5 webpack=1 vencord-api=1 lines=131); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
   "tags": [
     "equicord-port"
   ],
   "defaultEnabled": false,
   "category": "other",
-  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/micLoopbackTester"
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/micLoopbackTester",
+  "sourceStats": {
+    "lines": 131,
+    "jsx": 3,
+    "react": 2,
+    "dom": 0,
+    "css": 5,
+    "webpack": 1,
+    "vencord_api": 1
+  }
 }
