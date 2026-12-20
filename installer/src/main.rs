@@ -150,6 +150,8 @@ struct InstallInfo {
     update_check: bool,
     #[serde(default)]
     perf_profile: bool,
+    #[serde(default)]
+    pref_plugins: Vec<String>,
     exe: String,
     installed_at: u64,
 }
@@ -246,7 +248,7 @@ fn find_patcher() -> Option<PathBuf> {
     None
 }
 
-fn build_args(channel: &str, experiments: bool, telemetry_blocked: bool, cef: bool, perf_profile: bool) -> Vec<String> {
+fn build_args(channel: &str, experiments: bool, telemetry_blocked: bool, cef: bool, perf_profile: bool, pref_plugins: &[String]) -> Vec<String> {
     let mut args = vec!["--channel".to_string(), channel.to_string()];
     if !experiments {
         args.push("--no-experiments".to_string());
@@ -259,6 +261,10 @@ fn build_args(channel: &str, experiments: bool, telemetry_blocked: bool, cef: bo
     }
     if perf_profile {
         args.push("--perf-profile".to_string());
+    }
+    for id in pref_plugins {
+        args.push("--enable-plugin".to_string());
+        args.push(id.clone());
     }
     args
 }
@@ -386,6 +392,7 @@ struct InstallerApp {
     telemetry_blocked: bool,
     cef: bool,
     perf_profile: bool,
+    pref_plugins: Vec<String>,
     log: Vec<String>,
     last_was_progress: bool,
     running: bool,
@@ -410,6 +417,7 @@ impl InstallerApp {
         // checkboxes show what is actually applied and an update
         // keeps the user's options unless they change them.
         let (channel_idx, experiments, telemetry_blocked, cef, perf_profile) = controls_from_install(&installed);
+        let pref_plugins = installed.as_ref().map(|i| i.pref_plugins.clone()).unwrap_or_default();
         let app = Self {
             channel_idx,
             experiments,
@@ -453,7 +461,7 @@ impl InstallerApp {
 
     fn start_install(&mut self) {
         let channel = CHANNELS[self.channel_idx].1.to_string();
-        let args = build_args(&channel, self.experiments, self.telemetry_blocked, self.cef, self.perf_profile);
+        let args = build_args(&channel, self.experiments, self.telemetry_blocked, self.cef, self.perf_profile, &self.pref_plugins);
         self.start_patch(args, format!("Installing Phoenix ({channel})"));
     }
 
@@ -461,7 +469,7 @@ impl InstallerApp {
     // the install receipt, so updating never silently changes them.
     fn start_update(&mut self) {
         let Some(info) = self.installed.clone() else { return };
-        let args = build_args(&info.channel, info.experiments, info.telemetry_blocked, !info.cef_removed, info.perf_profile);
+        let args = build_args(&info.channel, info.experiments, info.telemetry_blocked, !info.cef_removed, info.perf_profile, &info.pref_plugins);
         self.start_patch(args, format!("Updating Phoenix ({})", info.channel));
     }
 
@@ -768,6 +776,26 @@ impl eframe::App for InstallerApp {
                 egui::RichText::new(format!("{I_ZAP} Reduce animations (performance profile)")).size(14.0)));
             ui.label(egui::RichText::new("Turns on reduced motion and disables GIF/emoji/sticker autoplay in Discord. Reversible in Discord's appearance settings.")
                 .size(12.0).color(TEXT_DIM));
+            let mut ap = self.pref_plugins.iter().any(|p| p == "eq-advanced-permissions");
+            if ui.add(egui::Checkbox::new(&mut ap,
+                egui::RichText::new(format!("{I_SLIDERS} Advanced permissions editor")).size(14.0))).changed() {
+                self.pref_plugins.retain(|p| p != "eq-advanced-permissions");
+                if ap { self.pref_plugins.push("eq-advanced-permissions".to_string()); }
+            }
+            let mut anim = self.pref_plugins.iter().any(|p| p == "vc-always-animate");
+            if ui.add(egui::Checkbox::new(&mut anim,
+                egui::RichText::new(format!("{I_ZAP} Always animate emoji, stickers and GIFs")).size(14.0))).changed() {
+                self.pref_plugins.retain(|p| p != "vc-always-animate");
+                if anim { self.pref_plugins.push("vc-always-animate".to_string()); }
+            }
+            let mut streamer = self.pref_plugins.iter().any(|p| p == "vc-streamer-mode-on-stream");
+            if ui.add(egui::Checkbox::new(&mut streamer,
+                egui::RichText::new(format!("{I_SHIELD} Streamer mode (hide personal info and invites)")).size(14.0))).changed() {
+                self.pref_plugins.retain(|p| p != "vc-streamer-mode-on-stream");
+                if streamer { self.pref_plugins.push("vc-streamer-mode-on-stream".to_string()); }
+            }
+            ui.label(egui::RichText::new("These are pref plugins: they seed Discord's own settings, so they are reversible there.")
+                .size(12.0).color(TEXT_DIM));
             ui.add_space(12.0);
             section_heading(ui, I_DOWNLOAD, "3 · Install");
             ui.horizontal_wrapped(|ui| {
@@ -852,12 +880,13 @@ mod tests {
 
     #[test]
     fn args_reflect_options() {
-        assert_eq!(build_args("canary", true, true, true, false),
+        assert_eq!(build_args("canary", true, true, true, false, &[]),
             vec!["--channel".to_string(), "canary".to_string()]);
-        assert_eq!(build_args("stable", false, false, false, true),
+        assert_eq!(build_args("stable", false, false, false, true, &["eq-advanced-permissions".to_string()]),
             vec!["--channel".to_string(), "stable".to_string(),
                  "--no-experiments".to_string(), "--allow-telemetry".to_string(), "--no-cef".to_string(),
-                 "--perf-profile".to_string()]);
+                 "--perf-profile".to_string(),
+                 "--enable-plugin".to_string(), "eq-advanced-permissions".to_string()]);
     }
 
     #[test]
