@@ -328,7 +328,7 @@ if version_lt "$installed" "$latest"; then
       : > "$UPDATE_STAMP" 2>/dev/null || true
     fi
 
-    # Wait for the old Discord to exit so we don't overwrite files in use.
+    # Whether the just-launched Discord (the real binary) is running.
     is_running() {
       for p in /proc/[0-9]*/exe; do
         t=$(readlink -f "$p" 2>/dev/null) || continue
@@ -336,28 +336,8 @@ if version_lt "$installed" "$latest"; then
       done
       return 1
     }
-    # Give the just-launched Discord a moment to appear.
-    sleep 3
-    while is_running; do sleep 5; done
 
-    # Build patcher args from the install receipt (same options the user chose).
-    ex=$(sed -n 's/.*"experiments"[[:space:]]*:[[:space:]]*\([^,}]*\).*/\1/p' "$RECEIPT" | head -n 1 | tr -d ' ')
-    tb=$(sed -n 's/.*"telemetry_blocked"[[:space:]]*:[[:space:]]*\([^,}]*\).*/\1/p' "$RECEIPT" | head -n 1 | tr -d ' ')
-    cr=$(sed -n 's/.*"cef_removed"[[:space:]]*:[[:space:]]*\([^,}]*\).*/\1/p' "$RECEIPT" | head -n 1 | tr -d ' ')
-    pp=$(sed -n 's/.*"perf_profile"[[:space:]]*:[[:space:]]*\([^,}]*\).*/\1/p' "$RECEIPT" | head -n 1 | tr -d ' ')
-    ch=$(sed -n 's/.*"channel"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$RECEIPT" | head -n 1)
-    [ -n "$ch" ] || ch="$channel"
-
-    set -- --channel "$ch" --install-dir "$INSTALL_DIR"
-    for _pid in ${pref_plugins:-}; do
-      case $_pid in *[!a-zA-Z0-9_-]*) continue ;; esac
-      set -- "$@" --enable-plugin "$_pid"
-    done
-    [ "$ex" = "false" ] && set -- "$@" --no-experiments
-    [ "$tb" = "false" ] && set -- "$@" --allow-telemetry
-    [ "$cr" = "true" ] && set -- "$@" --no-cef
-    [ "$pp" = "true" ] && set -- "$@" --perf-profile
-
+    # Patcher used for the update (the self-updated tooling copy wins).
     patcher=""
     if [ -n "${CATCORD_PATCHER:-}" ] && [ -x "${CATCORD_PATCHER:-}" ]; then
       patcher=$CATCORD_PATCHER
@@ -368,14 +348,57 @@ if version_lt "$installed" "$latest"; then
     elif [ -x /usr/bin/catcord-patch ]; then
       patcher=/usr/bin/catcord-patch
     fi
-
     if [ -z "$patcher" ]; then
       rm -f "$UPDATE_STAMP" 2>/dev/null
       exit 0
     fi
 
+    # Options from the install receipt (same ones the user chose).
+    ex=$(sed -n 's/.*"experiments"[[:space:]]*:[[:space:]]*\([^,}]*\).*/\1/p' "$RECEIPT" | head -n 1 | tr -d ' ')
+    tb=$(sed -n 's/.*"telemetry_blocked"[[:space:]]*:[[:space:]]*\([^,}]*\).*/\1/p' "$RECEIPT" | head -n 1 | tr -d ' ')
+    cr=$(sed -n 's/.*"cef_removed"[[:space:]]*:[[:space:]]*\([^,}]*\).*/\1/p' "$RECEIPT" | head -n 1 | tr -d ' ')
+    pp=$(sed -n 's/.*"perf_profile"[[:space:]]*:[[:space:]]*\([^,}]*\).*/\1/p' "$RECEIPT" | head -n 1 | tr -d ' ')
+    ch=$(sed -n 's/.*"channel"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$RECEIPT" | head -n 1)
+    [ -n "$ch" ] || ch="$channel"
+
     log=$TOOLING/update.log
-    if "$patcher" "$@" >"$log" 2>&1; then
+
+    # 1. While Discord still runs, warm the cache: the big download
+    #    happens now, so the final update after exit is quick.
+    if "$patcher" --help 2>/dev/null | grep -q -- '--prefetch'; then
+      "$patcher" --prefetch --channel "$ch" >>"$log" 2>&1 || true
+    fi
+
+    # 2. Wait for the old Discord to exit so files in use aren't
+    #    overwritten, then make sure it wasn't relaunched meanwhile.
+    sleep 3
+    while is_running; do sleep 5; done
+    is_running && exit 0
+
+    # 3. Ask before patching. "Not now" keeps the old build and stops
+    #    this updater; without a dialog, just announce it.
+    msg="Discord is closed and $latest is ready (you have $installed).
+Cat-Cord will update it in the background - keep using your PC, you'll be notified when it's done."
+    if command -v zenity >/dev/null 2>&1; then
+      zenity --question --title="Cat-Cord - update Discord?" --text="$msg" --ok-label="Update in background" --cancel-label="Not now" 2>/dev/null || exit 0
+    elif command -v kdialog >/dev/null 2>&1; then
+      kdialog --title "Cat-Cord - update Discord?" --yesno "$msg" --yes-label "Update in background" --no-label "Not now" 2>/dev/null || exit 0
+    else
+      command -v notify-send >/dev/null 2>&1 && notify-send "Cat-Cord" "Updating Discord to $latest in the background. You'll be notified when it's ready." 2>/dev/null
+    fi
+
+    # 4. Patch with the receipt's options.
+    set -- --channel "$ch" --install-dir "$INSTALL_DIR"
+    for _pid in ${pref_plugins:-}; do
+      case $_pid in *[!a-zA-Z0-9_-]*) continue ;; esac
+      set -- "$@" --enable-plugin "$_pid"
+    done
+    [ "$ex" = "false" ] && set -- "$@" --no-experiments
+    [ "$tb" = "false" ] && set -- "$@" --allow-telemetry
+    [ "$cr" = "true" ] && set -- "$@" --no-cef
+    [ "$pp" = "true" ] && set -- "$@" --perf-profile
+
+    if "$patcher" "$@" >>"$log" 2>&1; then
       rm -f "$UPDATE_STAMP" 2>/dev/null
       run_hooks post-update
       msg="Yay! Cat-Cord just updated Discord to $latest in the background. 🐱✨
@@ -451,6 +474,7 @@ USAGE:
                   [--disable-plugin ID]  disable a built-in plugin (can be repeated)
                   [--enable-plugin ID]   enable a built-in plugin (can be repeated)
                   [--plugin-config FILE] read plugin enable/disable map from JSON
+                  [--prefetch]           download and verify the latest build into the cache only
     catcord-patch --version
     catcord-patch --check-update
     catcord-patch --list-plugins [--json]
@@ -479,6 +503,7 @@ struct Opts {
     self_update: bool,
     perf_profile: bool,
     pref_plugins: Vec<String>,
+    prefetch: bool,
 }
 
 struct Manifest {
@@ -686,8 +711,19 @@ fn main() {
             }
         }
     }
-    match parse_args(&args).and_then(run) {
-        Ok(()) => {}
+    match parse_args(&args) {
+        Ok(opts) if opts.prefetch => {
+            if let Err(e) = prefetch_distro(&opts.channel) {
+                eprintln!("catcord-patch: {e}");
+                std::process::exit(1);
+            }
+        }
+        Ok(opts) => {
+            if let Err(e) = run(opts) {
+                eprintln!("catcord-patch: {e}");
+                std::process::exit(1);
+            }
+        }
         Err(e) => {
             eprintln!("catcord-patch: {e}");
             std::process::exit(1);
@@ -718,6 +754,7 @@ fn parse_args(args: &[String]) -> Result<Opts> {
         self_update: true,
         perf_profile: false,
         pref_plugins: Vec::new(),
+        prefetch: false,
     };
     let mut i = 0;
     while i < args.len() {
@@ -744,6 +781,7 @@ fn parse_args(args: &[String]) -> Result<Opts> {
             "--no-cef" => opts.cef = false,
             "--no-update-check" => opts.update_check = false,
             "--perf-profile" => opts.perf_profile = true,
+            "--prefetch" => opts.prefetch = true,
             "--disable-plugin" => {
                 i += 1;
                 let id = args.get(i).ok_or("--disable-plugin needs a plugin id")?;
@@ -821,6 +859,39 @@ fn apply_plugin_config(opts: &mut Opts, path: &Path) -> Result<()> {
     Ok(())
 }
 
+// Downloads and verifies the latest Phoenix distro for `channel` into
+// the cache (reusing a verified copy) and returns its version and path.
+fn ensure_distro(channel: &str, cache_dir: &Path) -> Result<(String, PathBuf)> {
+    let m = fetch_manifest(channel)?;
+    println!("Phoenix {} channel {} ({})", channel, m.version, m.url);
+    check_url_allowed(&m.url)?;
+    let path = cache_dir.join(format!("{channel}-{}.distro", m.version));
+    if !path.exists() || sha256_file(&path)? != m.sha256 {
+        download(&m.url, &path)?;
+    } else {
+        println!("cached distro already present and verified");
+    }
+    let sha = sha256_file(&path)?;
+    if sha != m.sha256 {
+        return Err(format!("SHA-256 mismatch for {}: got {sha}, manifest says {}; refusing to use it", path.display(), m.sha256).into());
+    }
+    if m.size > 0 && fs::metadata(&path)?.len() != m.size {
+        return Err("size mismatch against manifest; refusing to use it".into());
+    }
+    println!("verified SHA-256 {sha}");
+    Ok((m.version, path))
+}
+
+// --prefetch: warm the cache while Discord is still running, so the
+// actual update after it closes only has to unpack and patch.
+fn prefetch_distro(channel: &str) -> Result<()> {
+    let cache_dir = home()?.join(".cache/catcord-phoenix");
+    fs::create_dir_all(&cache_dir)?;
+    let (version, path) = ensure_distro(channel, &cache_dir)?;
+    println!("prefetched Phoenix {version} to {} (nothing installed)", path.display());
+    Ok(())
+}
+
 fn run(opts: Opts) -> Result<()> {
     if opts.uninstall {
         return uninstall(&opts.install_dir);
@@ -831,26 +902,7 @@ fn run(opts: Opts) -> Result<()> {
 
     let (version, distro_path) = match &opts.distro {
         Some(p) => (String::from("local file"), p.clone()),
-        None => {
-            let m = fetch_manifest(&opts.channel)?;
-            println!("Phoenix {} channel {} ({})", opts.channel, m.version, m.url);
-            check_url_allowed(&m.url)?;
-            let path = cache_dir.join(format!("{}-{}.distro", opts.channel, m.version));
-            if !path.exists() || sha256_file(&path)? != m.sha256 {
-                download(&m.url, &path)?;
-            } else {
-                println!("cached distro already present and verified");
-            }
-            let sha = sha256_file(&path)?;
-            if sha != m.sha256 {
-                return Err(format!("SHA-256 mismatch for {}: got {sha}, manifest says {}; refusing to use it", path.display(), m.sha256).into());
-            }
-            if m.size > 0 && fs::metadata(&path)?.len() != m.size {
-                return Err("size mismatch against manifest; refusing to use it".into());
-            }
-            println!("verified SHA-256 {sha}");
-            (m.version, path)
-        }
+        None => ensure_distro(&opts.channel, &cache_dir)?,
     };
 
     let staging = fresh_dir(&opts.install_dir.with_extension("staging"))?;
