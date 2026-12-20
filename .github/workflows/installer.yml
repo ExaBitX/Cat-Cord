@@ -49,6 +49,11 @@ jobs:
         shell: bash
         run: cargo build --release --manifest-path patcher/Cargo.toml
 
+      - name: Build patcher for the macOS bundle
+        if: runner.os == 'macOS'
+        shell: bash
+        run: cargo build --release --manifest-path patcher/Cargo.toml
+
       - name: Test installer
         shell: bash
         run: cargo test --manifest-path installer/Cargo.toml
@@ -63,9 +68,51 @@ jobs:
         shell: bash
         run: ls -lh installer/target/release/${{ matrix.bin }}
 
+      - name: Package macOS app (.app, .dmg, .pkg)
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          VER=$(grep -m1 '^version' patcher/Cargo.toml | sed -E 's/.*"([^"]+)".*/\1/')
+          APP="Cat-Cord.app"
+          rm -rf "$APP"
+          mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+          cp installer/target/release/catcord-installer "$APP/Contents/MacOS/"
+          cp patcher/target/release/catcord-patch "$APP/Contents/MacOS/"
+          cp assets/brand/catcord-halo-256.png "$APP/Contents/Resources/catcord.png"
+          cat > "$APP/Contents/Info.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+          <key>CFBundleName</key><string>Cat-Cord</string>
+          <key>CFBundleDisplayName</key><string>Cat-Cord</string>
+          <key>CFBundleIdentifier</key><string>tools.catcord.installer</string>
+          <key>CFBundleVersion</key><string>$VER</string>
+          <key>CFBundleShortVersionString</key><string>$VER</string>
+          <key>CFBundleExecutable</key><string>catcord-installer</string>
+          <key>CFBundlePackageType</key><string>APPL</string>
+          <key>LSMinimumSystemVersion</key><string>11.0</string>
+          <key>NSHighResolutionCapable</key><true/>
+          </dict></plist>
+          EOF
+          hdiutil create -volname "Cat-Cord" -srcfolder "$APP" -ov -format UDZO "Cat-Cord-$VER-arm64.dmg"
+          pkgbuild --component "$APP" --install-location /Applications \
+            --identifier tools.catcord.installer --version "$VER" "Cat-Cord-$VER-arm64.pkg"
+          ls -lh ./*.dmg ./*.pkg
+
       - name: Upload installer binary
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
           path: installer/target/release/${{ matrix.bin }}
+          if-no-files-found: error
+
+      - name: Upload macOS packages
+        if: runner.os == 'macOS'
+        uses: actions/upload-artifact@v4
+        with:
+          name: catcord-macos-packages
+          path: |
+            *.dmg
+            *.pkg
           if-no-files-found: error
