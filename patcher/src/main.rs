@@ -476,7 +476,8 @@ USAGE:
                   [--plugin-config FILE] read plugin enable/disable map from JSON
                   [--prefetch]           download and verify the latest build into the cache only
     catcord-patch --version
-    catcord-patch --check-update
+    catcord-patch --check-update [--json]
+    catcord-patch --self-update
     catcord-patch --list-plugins [--json]
     catcord-patch --install-plugin DIR
     catcord-patch --remove-plugin ID
@@ -647,7 +648,18 @@ fn main() {
         return;
     }
     if args.iter().any(|a| a == "--check-update") {
-        match check_update() {
+        let json = args.iter().any(|a| a == "--json");
+        match check_update(json) {
+            Ok(()) => {}
+            Err(e) => {
+                eprintln!("catcord-patch: {e}");
+                std::process::exit(1);
+            }
+        }
+        return;
+    }
+    if args.iter().any(|a| a == "--self-update") {
+        match self_update() {
             Ok(()) => {}
             Err(e) => {
                 eprintln!("catcord-patch: {e}");
@@ -1035,8 +1047,8 @@ fn version_lt_str(a: &str, b: &str) -> bool {
     false
 }
 
-// Compares this build against the latest GitHub release.
-fn check_update() -> Result<()> {
+// Fetches the latest GitHub release as JSON.
+fn latest_release() -> Result<serde_json::Value> {
     let url = "https://api.github.com/repos/ExaBitX/Cat-Cord/releases/latest";
     let out = Command::new("curl")
         .args(["-fsSL", "--max-time", "10", url])
@@ -1046,17 +1058,112 @@ fn check_update() -> Result<()> {
         return Err("could not fetch the latest Cat-Cord release from GitHub".into());
     }
     let v: serde_json::Value = serde_json::from_slice(&out.stdout)?;
-    let tag = v["tag_name"].as_str().unwrap_or("").trim().trim_start_matches('v').to_string();
-    if tag.is_empty() {
+    if v["tag_name"].as_str().unwrap_or("").is_empty() {
         return Err("latest release has no tag_name".into());
     }
+    Ok(v)
+}
+
+fn release_tag(v: &serde_json::Value) -> String {
+    v["tag_name"].as_str().unwrap_or("").trim().trim_start_matches('v').to_string()
+}
+
+// Compares this build against the latest GitHub release.
+fn check_update(json: bool) -> Result<()> {
+    let v = latest_release()?;
+    let tag = release_tag(&v);
     let current = env!("CARGO_PKG_VERSION");
-    if version_lt_str(current, &tag) {
+    let update = version_lt_str(current, &tag);
+    if json {
+        println!("{}", serde_json::json!({
+            "current": current,
+            "latest": tag,
+            "update": update,
+        }));
+    } else if update {
         println!("update available: {current} -> {tag}");
         println!("https://github.com/ExaBitX/Cat-Cord/releases/latest");
     } else {
         println!("up to date: {current} (latest release: {tag})");
     }
+    Ok(())
+}
+
+// Where the launcher wrapper keeps the self-updated tooling.
+fn tooling_dir() -> Result<PathBuf> {
+    let data = match std::env::var_os("XDG_DATA_HOME") {
+        Some(x) if !x.is_empty() => PathBuf::from(x),
+        _ => home()?.join(".local/share"),
+    };
+    Ok(data.join("catcord/tooling"))
+}
+
+// --self-update: actually replace the Cat-Cord tooling with the
+// latest release binaries (the same files the launcher refreshes).
+fn self_update() -> Result<()> {
+    let v = latest_release()?;
+    let tag = release_tag(&v);
+    let current = env!("CARGO_PKG_VERSION");
+    if !version_lt_str(current, &tag) {
+        println!("already up to date: {current} (latest release: {tag})");
+        return Ok(());
+    }
+    let os = if cfg!(target_os = "windows") {
+        "windows"
+    } else if cfg!(target_os = "macos") {
+        "macos"
+    } else {
+        "linux"
+    };
+    let arch = match std::env::consts::ARCH {
+        "x86_64" => "x64",
+        "aarch64" => "arm64",
+        other => other,
+    };
+    let assets = v["assets"].as_array().cloned().unwrap_or_default();
+    let dir = tooling_dir()?;
+    fs::create_dir_all(&dir)?;
+    let suffix = if cfg!(target_os = "windows") { ".exe" } else { "" };
+    let mut updated = 0;
+    for name in ["catcord-patch", "catcord-installer"] {
+        let asset = format!("{name}-{os}-{arch}{suffix}");
+        let url = assets
+            .iter()
+            .find(|a| a["name"].as_str() == Some(asset.as_str()))
+            .and_then(|a| a["browser_download_url"].as_str())
+            .map(str::to_string);
+        let Some(url) = url else {
+            println!("warning: release has no asset '{asset}'; skipping {name}");
+            continue;
+        };
+        let tmp = dir.join(format!("{name}.new"));
+        download(&url, &tmp)?;
+        let mut magic = [0u8; 4];
+        let mut f = fs::File::open(&tmp)?;
+        f.read_exact(&mut magic)?;
+        drop(f);
+        let ok = if cfg!(target_os = "windows") {
+            &magic[..2] == b"MZ"
+        } else {
+            &magic == b"\x7fELF"
+        };
+        if !ok {
+            let _ = fs::remove_file(&tmp);
+            return Err(format!("downloaded {asset} is not a valid executable; refusing to install it").into());
+        }
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            fs::set_permissions(&tmp, fs::Permissions::from_mode(0o755))?;
+        }
+        fs::rename(&tmp, dir.join(format!("{name}{suffix}")))?;
+        println!("updated {name} -> {tag}");
+        updated += 1;
+    }
+    if updated == 0 {
+        return Err(format!("no tooling assets for {os}-{arch} in release {tag}").into());
+    }
+    println!("Cat-Cord tooling updated in {} (restart Cat-Cord to use it)", dir.display());
     Ok(())
 }
 

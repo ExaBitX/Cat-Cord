@@ -164,6 +164,7 @@ enum Msg {
     VersionError(String),
     Plugins(Vec<PluginEntry>),
     PluginError(String),
+    UpdateInfo(Option<String>),
 }
 
 // One row of `catcord-patch --list-plugins --json`.
@@ -344,6 +345,23 @@ fn fetch_versions(tx: Sender<Msg>) {
     let _ = tx.send(Msg::Versions(out));
 }
 
+// Asks the patcher whether a newer Cat-Cord release exists. A
+// patcher too old to support --json just reports "no update".
+fn fetch_update(tx: Sender<Msg>) {
+    std::thread::spawn(move || {
+        let Some(patcher) = find_patcher() else { let _ = tx.send(Msg::UpdateInfo(None)); return };
+        let out = Command::new(&patcher)
+            .args(["--check-update", "--json"])
+            .output();
+        let latest = out.ok()
+            .filter(|o| o.status.success())
+            .and_then(|o| serde_json::from_slice::<serde_json::Value>(&o.stdout).ok())
+            .filter(|v| v["update"].as_bool() == Some(true))
+            .and_then(|v| v["latest"].as_str().map(str::to_string));
+        let _ = tx.send(Msg::UpdateInfo(latest));
+    });
+}
+
 // Asks the patcher for the plugin list (built-in + installed hook
 // plugins) so the installer can show a checkbox for each one.
 fn fetch_plugins(tx: Sender<Msg>) {
@@ -435,6 +453,8 @@ struct InstallerApp {
     pref_plugins: Vec<String>,
     plugins: Vec<PluginEntry>,
     plugin_error: Option<String>,
+    update_available: Option<String>,
+    self_update_running: bool,
     log: Vec<String>,
     last_was_progress: bool,
     running: bool,
@@ -469,6 +489,8 @@ impl InstallerApp {
             pref_plugins,
             plugins: Vec::new(),
             plugin_error: None,
+            update_available: None,
+            self_update_running: false,
             log: Vec::new(),
             last_was_progress: false,
             running: false,
@@ -483,6 +505,7 @@ impl InstallerApp {
         let tx_versions = app.tx.clone();
         std::thread::spawn(move || fetch_versions(tx_versions));
         fetch_plugins(app.tx.clone());
+        fetch_update(app.tx.clone());
         app
     }
 
@@ -549,9 +572,14 @@ impl InstallerApp {
         }
     }
 
-    // Runs catcord-patch --check-update: compares this build against
-    // the latest GitHub release and prints the result in the log.
+    // Checks GitHub releases and offers an update button when newer.
     fn check_updates(&mut self) {
+        self.push_log("Checking GitHub releases for a newer Cat-Cord...".to_string());
+        fetch_update(self.tx.clone());
+    }
+
+    // Actually updates the Cat-Cord tooling (not just checks).
+    fn start_self_update(&mut self) {
         let Some(patcher) = find_patcher() else {
             self.push_log("ERROR: catcord-patch binary not found.".to_string());
             return;
@@ -559,8 +587,9 @@ impl InstallerApp {
         self.log.clear();
         self.last_was_progress = false;
         self.running = true;
-        self.push_log("Checking GitHub releases for a newer Cat-Cord...".to_string());
-        spawn_child(patcher, vec!["--check-update".to_string()], self.tx.clone());
+        self.self_update_running = true;
+        self.push_log("Updating Cat-Cord tooling from GitHub releases...".to_string());
+        spawn_child(patcher, vec!["--self-update".to_string()], self.tx.clone());
     }
 
     fn start_uninstall(&mut self) {
@@ -616,8 +645,16 @@ impl InstallerApp {
                     self.plugins = list;
                 }
                 Msg::PluginError(e) => self.plugin_error = Some(e),
+                Msg::UpdateInfo(v) => self.update_available = v,
                 Msg::Done(success) => {
                     self.running = false;
+                    if self.self_update_running {
+                        self.self_update_running = false;
+                        if success {
+                            self.update_available = None;
+                            self.push_log("Cat-Cord updated. Restart the installer to use the new version.".to_string());
+                        }
+                    }
                     self.last_was_progress = false;
                     let (info, legacy) = load_installed();
                     self.installed = info;
@@ -876,6 +913,17 @@ impl eframe::App for InstallerApp {
                 .size(12.0).color(TEXT_DIM));
             ui.add_space(12.0);
             section_heading(ui, I_DOWNLOAD, "3 · Install");
+            if let Some(v) = self.update_available.clone() {
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(egui::RichText::new(format!("{I_INFO} Cat-Cord v{v} is available")).size(13.0).color(UPDATE));
+                    if ui.add_enabled(!self.running, egui::Button::new(
+                        egui::RichText::new(format!("{I_ROTATE} Update Cat-Cord")).strong().size(13.0)
+                            .color(egui::Color32::from_rgb(28, 22, 10)),
+                    ).fill(UPDATE).rounding(8.0)).clicked() {
+                        self.start_self_update();
+                    }
+                });
+            }
             ui.horizontal_wrapped(|ui| {
                 ui.spacing_mut().item_spacing = egui::vec2(8.0, 8.0);
                 let ghost = |text: String, color: egui::Color32| {
