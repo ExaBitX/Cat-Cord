@@ -1,0 +1,17 @@
+{
+  "id": "no-notification-sounds",
+  "name": "No Notification Sounds",
+  "description": "Mutes Discord's notification sounds while keeping visual notifications.",
+  "status": "available",
+  "type": "plugin",
+  "source": "catcord",
+  "portedFrom": null,
+  "notes": "Pref port: sets desktop.notifications.disable_all_sounds = true (--apply-pref-plugin no-notification-sounds).",
+  "mechanism": "prefs",
+  "category": "other",
+  "tags": [
+    "prefs",
+    "notifications"
+  ],
+  "defaultEnabled": false
+}

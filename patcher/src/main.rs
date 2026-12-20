@@ -421,6 +421,8 @@ const BUILTIN_PLUGINS: &[BuiltinPlugin] = &[
     BuiltinPlugin { id: "eq-advanced-permissions", name: "Advanced Permissions", description: "Uses Discord's full permissions editor instead of the simplified card.", kind: "prefs", default_enabled: false },
     BuiltinPlugin { id: "vc-always-animate", name: "Always Animate", description: "Forces emoji/sticker animations and GIF autoplay on.", kind: "prefs", default_enabled: false },
     BuiltinPlugin { id: "vc-streamer-mode-on-stream", name: "Streamer Mode", description: "Turns Streamer Mode on (hides personal info and invites).", kind: "prefs", default_enabled: false },
+    BuiltinPlugin { id: "no-notification-sounds", name: "No Notification Sounds", description: "Mutes Discord's notification sounds (keeps visual notifications).", kind: "prefs", default_enabled: false },
+    BuiltinPlugin { id: "no-overlay", name: "No Overlay", description: "Turns Discord's game overlay off.", kind: "prefs", default_enabled: false },
 ];
 
 const EXE_CANDIDATES: [&str; 4] = ["DiscordCanary", "DiscordDevelopment", "DiscordPTB", "Discord"];
@@ -2002,6 +2004,28 @@ fn apply_named_pref_plugin(id: &str) {
                     }
                 }
                 n
+            });
+        }
+        // Cat-Cord original: mute notification sounds, keep visuals.
+        "no-notification-sounds" => {
+            with_pref_object("desktop.notifications", &|m| {
+                if m.get("disable_all_sounds") == Some(&serde_json::json!(true)) {
+                    0
+                } else {
+                    m.insert("disable_all_sounds".into(), true.into());
+                    1
+                }
+            });
+        }
+        // Cat-Cord original: disable the game overlay.
+        "no-overlay" => {
+            with_pref_object("desktop.overlay", &|m| {
+                if m.get("enabled") == Some(&serde_json::json!(false)) {
+                    0
+                } else {
+                    m.insert("enabled".into(), false.into());
+                    1
+                }
             });
         }
         // Vencord streamerModeOnStream: approximate by turning

@@ -1,0 +1,17 @@
+{
+  "id": "no-overlay",
+  "name": "No Overlay",
+  "description": "Turns Discord's game overlay off.",
+  "status": "available",
+  "type": "plugin",
+  "source": "catcord",
+  "portedFrom": null,
+  "notes": "Pref port: sets desktop.overlay.enabled = false (--apply-pref-plugin no-overlay).",
+  "mechanism": "prefs",
+  "category": "other",
+  "tags": [
+    "prefs",
+    "overlay"
+  ],
+  "defaultEnabled": false
+}
