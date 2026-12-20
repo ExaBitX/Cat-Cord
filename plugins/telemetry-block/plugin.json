@@ -10,5 +10,6 @@
   ],
   "source": "catcord",
   "portedFrom": "Equicord/NoTrack (concept)",
-  "defaultEnabled": true
+  "defaultEnabled": true,
+  "category": "privacy"
 }

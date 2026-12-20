@@ -10,5 +10,6 @@
   ],
   "source": "catcord",
   "portedFrom": null,
-  "defaultEnabled": false
+  "defaultEnabled": false,
+  "category": "appearance"
 }

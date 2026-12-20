@@ -188,7 +188,8 @@ pre code { color: #f7d9bd; font-size: .95rem; }
   min-height: 170px;
 }
 .plugin-top { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
-.plugin-name { margin: 0; font-size: 1.05rem; line-height: 1.2; }
+.plugin-name { margin: 0; font-size: 1.05rem; line-height: 1.2; color: var(--text); }
+a.plugin-name:hover { color: var(--accent-2); text-decoration: underline; text-underline-offset: 3px; }
 .badge {
   white-space: nowrap;
   padding: 5px 10px; border-radius: 999px; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em;

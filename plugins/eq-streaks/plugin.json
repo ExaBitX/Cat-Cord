@@ -10,5 +10,7 @@
   "tags": [
     "equicord-port"
   ],
-  "defaultEnabled": false
+  "defaultEnabled": false,
+  "category": "other",
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/streaks"
 }

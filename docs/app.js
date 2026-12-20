@@ -29,16 +29,20 @@
     }
     grid.innerHTML = list.map(p => {
       const status = p.status || 'planned';
-      const tags = (p.tags || []).slice(0, 4).map(t => `<span class="tag">${esc(t)}</span>`).join('');
+      const tags = (p.tags || []).slice(0, 3).map(t => `<span class="tag">${esc(t)}</span>`).join('');
       const src = p.portedFrom ? `<span class="tag">from ${esc(p.portedFrom)}</span>` : '';
+      const cat = p.category ? `<span class="tag">${esc(p.category)}</span>` : '';
+      const name = p.sourceUrl
+        ? `<a class="plugin-name" href="${esc(p.sourceUrl)}" target="_blank" rel="noreferrer">${esc(p.name)}</a>`
+        : `<h3 class="plugin-name">${esc(p.name)}</h3>`;
       return `
         <article class="plugin-card">
           <div class="plugin-top">
-            <h3 class="plugin-name">${esc(p.name)}</h3>
+            ${name}
             <span class="badge ${esc(status)}">${esc(status)}</span>
           </div>
           <p class="plugin-desc">${esc(p.description || '')}</p>
-          <div class="plugin-meta">${src}${tags}</div>
+          <div class="plugin-meta">${cat}${src}${tags}</div>
         </article>`;
     }).join('');
   }

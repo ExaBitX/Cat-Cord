@@ -11,5 +11,6 @@
   ],
   "source": "catcord",
   "portedFrom": null,
-  "defaultEnabled": true
+  "defaultEnabled": true,
+  "category": "other"
 }
