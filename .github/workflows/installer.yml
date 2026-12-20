@@ -44,12 +44,19 @@ jobs:
         with:
           toolchain: 1.100.1
 
+      - name: Build patcher for embedding (Windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: cargo build --release --manifest-path patcher/Cargo.toml
+
       - name: Test installer
         shell: bash
         run: cargo test --manifest-path installer/Cargo.toml
 
       - name: Build installer
         shell: bash
+        env:
+          CATCORD_PATCHER_BIN: ${{ runner.os == 'Windows' && 'patcher/target/release/catcord-patch.exe' || '' }}
         run: cargo build --release --manifest-path installer/Cargo.toml
 
       - name: Smoke check binary exists

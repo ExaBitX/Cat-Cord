@@ -226,12 +226,44 @@ fn load_installed() -> (Option<InstallInfo>, bool) {
     }
 }
 
+// On Windows the patcher is embedded in the installer at build time
+// (see build.rs), so users only download one .exe. Empty when the build
+// had no patcher available.
+#[cfg(windows)]
+const EMBEDDED_PATCHER: &[u8] = include_bytes!(env!("CATCORD_PATCHER_BIN"));
+
+// Writes the embedded patcher next to the installer's data and returns
+// its path.
+#[cfg(windows)]
+fn embedded_patcher() -> Option<PathBuf> {
+    if EMBEDDED_PATCHER.is_empty() {
+        return None;
+    }
+    let data = std::env::var_os("LOCALAPPDATA")
+        .map(PathBuf::from)
+        .or_else(|| home_dir().map(|h| h.join("AppData/Local")))?;
+    let dir = data.join("Cat-Cord");
+    let path = dir.join("catcord-patch.exe");
+    let current = std::fs::metadata(&path).map(|m| m.len()).unwrap_or(0);
+    if current != EMBEDDED_PATCHER.len() as u64 {
+        std::fs::create_dir_all(&dir).ok()?;
+        std::fs::write(&path, EMBEDDED_PATCHER).ok()?;
+    }
+    Some(path)
+}
+
 fn find_patcher() -> Option<PathBuf> {
     if let Ok(p) = std::env::var("CATCORD_PATCHER") {
         let p = PathBuf::from(p);
         if p.exists() {
             return Some(p);
         }
+    }
+    // Windows: the patcher embedded in this installer, so one .exe is
+    // enough. An explicit CATCORD_PATCHER or an installed patcher wins.
+    #[cfg(windows)]
+    if let Some(p) = embedded_patcher() {
+        return Some(p);
     }
     // Copy kept up to date silently by the Discord launcher wrapper;
     // fresher than whatever the package manager installed.
