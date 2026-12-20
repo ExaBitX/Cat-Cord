@@ -176,6 +176,32 @@
     "defaultEnabled": false
   },
   {
+    "id": "vc-no-system-badge-discord-desktop",
+    "name": "noSystemBadge.discordDesktop",
+    "description": "Disables the taskbar and system tray unread count badge.",
+    "status": "available",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/noSystemBadge.discordDesktop",
+    "notes": "Pref port: sets desktop.notifications.unread_badge = false (verified on a prefs copy).",
+    "category": "other",
+    "tags": [
+      "equicord-port"
+    ],
+    "defaultEnabled": false,
+    "sourceStats": {
+      "lines": 42,
+      "jsx": 0,
+      "react": 0,
+      "dom": 0,
+      "css": 0,
+      "webpack": 0,
+      "vencord_api": 0
+    },
+    "mechanism": "prefs"
+  },
+  {
     "id": "vc-streamer-mode-on-stream",
     "name": "streamerModeOnStream",
     "description": "Automatically enables streamer mode when you start streaming in Discord",
@@ -1851,31 +1877,6 @@
       "css": 0,
       "webpack": 0,
       "vencord_api": 1
-    }
-  },
-  {
-    "id": "vc-no-system-badge-discord-desktop",
-    "name": "noSystemBadge.discordDesktop",
-    "description": "Disables the taskbar and system tray unread count badge.",
-    "status": "planned",
-    "type": "port",
-    "source": "equicord",
-    "portedFrom": "Equicord",
-    "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/noSystemBadge.discordDesktop",
-    "notes": "No UI code in source (jsx=0 react=0 dom=0 css=0 webpack=0 vencord-api=0 lines=42); logic-level plugin, so the concept can be reimplemented natively in Cat-Cord.",
-    "category": "other",
-    "tags": [
-      "equicord-port"
-    ],
-    "defaultEnabled": false,
-    "sourceStats": {
-      "lines": 42,
-      "jsx": 0,
-      "react": 0,
-      "dom": 0,
-      "css": 0,
-      "webpack": 0,
-      "vencord_api": 0
     }
   },
   {
