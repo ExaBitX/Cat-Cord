@@ -5,12 +5,26 @@
 fn main() {
     println!("cargo:rerun-if-env-changed=CATCORD_PATCHER_BIN");
     let path = std::env::var("CATCORD_PATCHER_BIN").unwrap_or_default();
-    if path.is_empty() {
-        let out = std::path::PathBuf::from(std::env::var("OUT_DIR").expect("OUT_DIR"))
-            .join("empty-patch");
-        std::fs::write(&out, b"").expect("write placeholder");
-        println!("cargo:rustc-env=CATCORD_PATCHER_BIN={}", out.display());
+    // include_bytes! in src/ resolves relative paths against src/, so
+    // always hand it an absolute path.
+    let absolute = if path.is_empty() {
+        None
     } else {
-        println!("cargo:rustc-env=CATCORD_PATCHER_BIN={path}");
+        match std::fs::canonicalize(&path) {
+            Ok(p) => Some(p),
+            Err(e) => {
+                println!("cargo:warning=CATCORD_PATCHER_BIN={path} is unusable ({e}); embedding placeholder");
+                None
+            }
+        }
+    };
+    match absolute {
+        Some(p) => println!("cargo:rustc-env=CATCORD_PATCHER_BIN={}", p.display()),
+        None => {
+            let out = std::path::PathBuf::from(std::env::var("OUT_DIR").expect("OUT_DIR"))
+                .join("empty-patch");
+            std::fs::write(&out, b"").expect("write placeholder");
+            println!("cargo:rustc-env=CATCORD_PATCHER_BIN={}", out.display());
+        }
     }
 }
