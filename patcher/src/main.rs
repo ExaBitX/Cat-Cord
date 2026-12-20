@@ -429,6 +429,7 @@ const BUILTIN_PLUGINS: &[BuiltinPlugin] = &[
     BuiltinPlugin { id: "start-minimized", name: "Start Minimized", description: "Starts Discord minimized to the tray (key created if missing).", kind: "prefs", default_enabled: false },
     BuiltinPlugin { id: "minimize-to-tray", name: "Minimize to Tray", description: "Minimizing hides Discord to the tray (key created if missing).", kind: "prefs", default_enabled: false },
     BuiltinPlugin { id: "vc-volume-booster", name: "Volume Booster", description: "Raises voice output volume past 100%.", kind: "prefs", default_enabled: false },
+    BuiltinPlugin { id: "eq-block-krisp", name: "Block Krisp", description: "Turns Krisp noise cancellation/suppression off (module may still load).", kind: "prefs", default_enabled: false },
 ];
 
 const EXE_CANDIDATES: [&str; 4] = ["DiscordCanary", "DiscordDevelopment", "DiscordPTB", "Discord"];
@@ -2118,6 +2119,21 @@ fn apply_named_pref_plugin(id: &str) {
         }
         "minimize-to-tray" => {
             set_scalar_pref_opts("desktop.system.minimize_to_tray", serde_json::json!(true), true)
+        }
+        // Equicord blockKrisp: stop using Krisp processing. The pref
+        // equivalent turns both noise features off (the module itself
+        // is not unloaded).
+        "eq-block-krisp" => {
+            with_pref_object("desktop.voice", &|m| {
+                let mut n = 0;
+                for k in ["noise_cancellation", "noise_suppression"] {
+                    if m.contains_key(k) && m.get(k) != Some(&serde_json::json!(false)) {
+                        m.insert(k.into(), false.into());
+                        n += 1;
+                    }
+                }
+                n
+            });
         }
         // Vencord volumeBooster: raise the voice output volume past the
         // slider's 100% cap.

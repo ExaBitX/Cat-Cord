@@ -303,6 +303,32 @@
     "mechanism": "prefs"
   },
   {
+    "id": "eq-block-krisp",
+    "name": "blockKrisp",
+    "description": "Prevent Krisp from loading",
+    "status": "partial",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Pref approximation: turns desktop.voice noise_cancellation and noise_suppression off (verified on a prefs copy). The Krisp module is not unloaded; in-app effect unverified.",
+    "tags": [
+      "equicord-port"
+    ],
+    "defaultEnabled": false,
+    "category": "voice-media",
+    "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/blockKrisp",
+    "sourceStats": {
+      "lines": 41,
+      "jsx": 0,
+      "react": 0,
+      "dom": 0,
+      "css": 0,
+      "webpack": 0,
+      "vencord_api": 0
+    },
+    "mechanism": "prefs"
+  },
+  {
     "id": "eq-always-expand-profiles",
     "name": "alwaysExpandProfiles",
     "description": "Always expands profile popouts to the full modal",
@@ -2669,31 +2695,6 @@
     "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/altKrispSwitch",
     "sourceStats": {
       "lines": 33,
-      "jsx": 0,
-      "react": 0,
-      "dom": 0,
-      "css": 0,
-      "webpack": 0,
-      "vencord_api": 0
-    }
-  },
-  {
-    "id": "eq-block-krisp",
-    "name": "blockKrisp",
-    "description": "Prevent Krisp from loading",
-    "status": "planned",
-    "type": "port",
-    "source": "equicord",
-    "portedFrom": "Equicord",
-    "notes": "No UI code in source (jsx=0 react=0 dom=0 css=0 webpack=0 vencord-api=0 lines=41); logic-level plugin, so the concept can be reimplemented natively in Cat-Cord.",
-    "tags": [
-      "equicord-port"
-    ],
-    "defaultEnabled": false,
-    "category": "voice-media",
-    "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/blockKrisp",
-    "sourceStats": {
-      "lines": 41,
       "jsx": 0,
       "react": 0,
       "dom": 0,
