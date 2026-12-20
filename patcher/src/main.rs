@@ -1961,8 +1961,17 @@ mod tests {
         assert!(LAUNCHER_WRAPPER.starts_with("#!/bin/sh\n"));
         assert!(LAUNCHER_WRAPPER.contains("discord-phoenix.catcord-real"));
         assert!(LAUNCHER_WRAPPER.contains("CATCORD_SKIP_UPDATE_CHECK"));
-        assert!(LAUNCHER_WRAPPER.contains("Open Cat-Cord"));
         assert!(LAUNCHER_WRAPPER.contains(".catcord-install.json"));
+        // Outdated launches are no longer blocked: Discord starts, the
+        // update runs in the background after it exits, then a cheerful
+        // restart prompt is shown.
+        assert!(!LAUNCHER_WRAPPER.contains("exit 1\nfi\n\nexec"));
+        assert!(LAUNCHER_WRAPPER.contains("spawn_bg_update"));
+        assert!(LAUNCHER_WRAPPER.contains("Restart Discord"));
+        assert!(LAUNCHER_WRAPPER.contains("flock -n 9"));
+        // Plugin switches from the install receipt.
+        assert!(LAUNCHER_WRAPPER.contains("plugin_background_updates"));
+        assert!(LAUNCHER_WRAPPER.contains("plugin_self_update"));
         // Silent Cat-Cord self-update from the latest GitHub release.
         assert!(LAUNCHER_WRAPPER.contains("api.github.com/repos/ExaBitX/Cat-Cord/releases/latest"));
         assert!(LAUNCHER_WRAPPER.contains("catcord/tooling"));
