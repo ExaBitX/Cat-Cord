@@ -1,9 +1,10 @@
 //! Cat-Cord runtime: preloaded into Discord Phoenix with LD_PRELOAD.
 //!
-//! This is the foundation for a Sunbird-style plugin system: the
-//! constructor runs before Discord's main(), so Cat-Cord can inspect
-//! the process and load user plugins without patching the binary.
-//! Nothing is hooked yet; the first milestone is proving the load.
+//! The constructor runs before Discord's main(), so Cat-Cord can
+//! inspect the process and load user plugins without patching the
+//! binary. Current milestone: locate the gateway handler record for
+//! MESSAGE_CREATE in the stripped Phoenix image (find and validate
+//! only - nothing is swapped yet).
 
 use std::io::Write;
 
@@ -29,6 +30,91 @@ fn log(msg: &str) {
     }
 }
 
+#[derive(Default)]
+struct Segments {
+    // (start, len, flags)
+    segs: Vec<(usize, usize, i32)>,
+}
+
+// Collects the PT_LOAD segments of the main executable.
+unsafe extern "C" fn collect_segments(
+    info: *mut libc::dl_phdr_info,
+    _size: libc::size_t,
+    data: *mut libc::c_void,
+) -> libc::c_int {
+    let out = &mut *(data as *mut Segments);
+    let phdrs = std::slice::from_raw_parts((*info).dlpi_phdr, (*info).dlpi_phnum as usize);
+    for ph in phdrs {
+        if ph.p_type == libc::PT_LOAD {
+            let start = (*info).dlpi_addr as usize + ph.p_vaddr as usize;
+            out.segs.push((start, ph.p_memsz as usize, ph.p_flags as i32));
+        }
+    }
+    1 // only the main executable
+}
+
+fn main_segments() -> Segments {
+    let mut out = Segments::default();
+    unsafe {
+        libc::dl_iterate_phdr(
+            Some(collect_segments),
+            &mut out as *mut Segments as *mut libc::c_void,
+        );
+    }
+    out
+}
+
+fn segment_with(segs: &[(usize, usize, i32)], addr: usize) -> Option<(usize, usize, i32)> {
+    segs.iter()
+        .copied()
+        .find(|&(start, len, _)| addr >= start && addr < start + len)
+}
+
+// All occurrences of `needle` in readable segments.
+fn find_bytes(segs: &[(usize, usize, i32)], needle: &[u8]) -> Vec<usize> {
+    let mut hits = Vec::new();
+    for &(start, len, flags) in segs {
+        if flags & libc::PF_R as i32 == 0 {
+            continue;
+        }
+        let hay = unsafe { std::slice::from_raw_parts(start as *const u8, len) };
+        hits.extend(memchr::memmem::find_iter(hay, needle).map(|i| start + i));
+    }
+    hits
+}
+
+const WORD: usize = std::mem::size_of::<usize>();
+
+// Pointer slots in writable data that point at `target` and look like
+// a gateway record: {name_ptr, name_len, handler}.
+fn gateway_records(segs: &[(usize, usize, i32)], target: usize, name_len: usize) -> Vec<usize> {
+    let mut slots = Vec::new();
+    for &(start, len, flags) in segs {
+        if flags & libc::PF_W as i32 == 0 {
+            continue;
+        }
+        let mut addr = (start + WORD - 1) & !(WORD - 1);
+        while addr + 3 * WORD <= start + len {
+            unsafe {
+                let read = |off: usize| std::ptr::read_unaligned((addr + off) as *const usize);
+                if read(0) == target {
+                    let n = read(WORD);
+                    let handler = read(2 * WORD);
+                    if n == name_len
+                        && segment_with(segs, handler)
+                            .map(|(_, _, f)| f & libc::PF_X as i32 != 0)
+                            .unwrap_or(false)
+                    {
+                        slots.push(addr);
+                    }
+                }
+            }
+            addr += WORD;
+        }
+    }
+    slots
+}
+
 extern "C" fn init() {
     let pid = std::process::id();
     let plugins = plugin_dir()
@@ -41,10 +127,25 @@ extern "C" fn init() {
                 .count()
         })
         .unwrap_or(0);
-    log(&format!(
-        "runtime loaded into pid {pid} ({} plugins found)",
-        plugins
-    ));
+    log(&format!("runtime loaded into pid {pid} ({plugins} plugins found)"));
+
+    let segs = main_segments();
+    log(&format!("main image: {} PT_LOAD segments", segs.segs.len()));
+    let needle = b"MESSAGE_CREATE";
+    let hits = find_bytes(&segs.segs, needle);
+    log(&format!("MESSAGE_CREATE string hits: {}", hits.len()));
+    for hit in hits {
+        let slots = gateway_records(&segs.segs, hit, needle.len());
+        log(&format!(
+            "  at {:#x}: {} validated gateway record slot(s){}",
+            hit,
+            slots.len(),
+            slots
+                .iter()
+                .map(|s| format!(" {s:#x}"))
+                .collect::<String>()
+        ));
+    }
 }
 
 // Runs the constructor when the library is preloaded.

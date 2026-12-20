@@ -7,6 +7,10 @@ edition = "2021"
 name = "catcord_runtime"
 crate-type = ["cdylib"]
 
+[dependencies]
+libc = "0.2"
+memchr = "2"
+
 [workspace]
 
 [profile.release]
