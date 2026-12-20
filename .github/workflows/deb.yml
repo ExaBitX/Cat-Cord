@@ -45,6 +45,7 @@ jobs:
         run: |
           cargo build --release --manifest-path patcher/Cargo.toml
           cargo build --release --manifest-path installer/Cargo.toml
+          cargo build --release --manifest-path runtime/Cargo.toml
 
       - name: Stage and build .deb
         shell: bash
@@ -54,9 +55,10 @@ jobs:
           set -euo pipefail
           VER=$(grep -m1 '^version' patcher/Cargo.toml | sed -E 's/.*"([^"]+)".*/\1/')
           ROOT="stage/catcord_${VER}_${ARCH}"
-          mkdir -p "$ROOT/DEBIAN" "$ROOT/usr/bin" "$ROOT/usr/share/applications" "$ROOT/usr/share/icons/hicolor/256x256/apps"
+          mkdir -p "$ROOT/DEBIAN" "$ROOT/usr/bin" "$ROOT/usr/lib/catcord" "$ROOT/usr/share/applications" "$ROOT/usr/share/icons/hicolor/256x256/apps"
           cp patcher/target/release/catcord-patch "$ROOT/usr/bin/"
           cp installer/target/release/catcord-installer "$ROOT/usr/bin/"
+          cp runtime/target/release/libcatcord_runtime.so "$ROOT/usr/lib/catcord/"
           cp assets/brand/catcord-halo-256.png "$ROOT/usr/share/icons/hicolor/256x256/apps/catcord.png"
           cat > "$ROOT/usr/share/applications/catcord.desktop" <<'EOF'
           [Desktop Entry]
@@ -117,10 +119,12 @@ jobs:
 
           %install
           mkdir -p %{buildroot}/usr/bin
+          mkdir -p %{buildroot}/usr/lib/catcord
           mkdir -p %{buildroot}/usr/share/applications
           mkdir -p %{buildroot}/usr/share/icons/hicolor/256x256/apps
           cp %{srcdir}/patcher/target/release/catcord-patch %{buildroot}/usr/bin/
           cp %{srcdir}/installer/target/release/catcord-installer %{buildroot}/usr/bin/
+          cp %{srcdir}/runtime/target/release/libcatcord_runtime.so %{buildroot}/usr/lib/catcord/
           cp %{srcdir}/assets/brand/catcord-halo-256.png %{buildroot}/usr/share/icons/hicolor/256x256/apps/catcord.png
           cat > %{buildroot}/usr/share/applications/catcord.desktop <<DESK
           [Desktop Entry]
@@ -137,6 +141,7 @@ jobs:
           %files
           /usr/bin/catcord-patch
           /usr/bin/catcord-installer
+          /usr/lib/catcord/libcatcord_runtime.so
           /usr/share/applications/catcord.desktop
           /usr/share/icons/hicolor/256x256/apps/catcord.png
           EOF
@@ -153,9 +158,10 @@ jobs:
           set -euo pipefail
           VER=$(grep -m1 '^version' patcher/Cargo.toml | sed -E 's/.*"([^"]+)".*/\1/')
           ROOT=$PWD/archpkg
-          rm -rf "$ROOT"; mkdir -p "$ROOT/usr/bin" "$ROOT/usr/share/applications" "$ROOT/usr/share/icons/hicolor/256x256/apps"
+          rm -rf "$ROOT"; mkdir -p "$ROOT/usr/bin" "$ROOT/usr/lib/catcord" "$ROOT/usr/share/applications" "$ROOT/usr/share/icons/hicolor/256x256/apps"
           cp patcher/target/release/catcord-patch "$ROOT/usr/bin/"
           cp installer/target/release/catcord-installer "$ROOT/usr/bin/"
+          cp runtime/target/release/libcatcord_runtime.so "$ROOT/usr/lib/catcord/"
           cp assets/brand/catcord-halo-256.png "$ROOT/usr/share/icons/hicolor/256x256/apps/catcord.png"
           cat > "$ROOT/usr/share/applications/catcord.desktop" <<'DESK'
           [Desktop Entry]

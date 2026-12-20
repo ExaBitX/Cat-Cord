@@ -1,0 +1,13 @@
+[package]
+name = "catcord-runtime"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "catcord_runtime"
+crate-type = ["cdylib"]
+
+[workspace]
+
+[profile.release]
+lto = false

@@ -186,6 +186,22 @@ if [ -z "${MALLOC_TRIM_THRESHOLD_:-}" ]; then
   export MALLOC_TRIM_THRESHOLD_
 fi
 
+TOOLING=${XDG_DATA_HOME:-$HOME/.local/share}/catcord/tooling
+
+# Load the Cat-Cord runtime (plugin host) when it is installed:
+# shipped in the package under /usr/lib/catcord or refreshed into
+# the tooling folder by the self-update below.
+for _rt in "$TOOLING/libcatcord_runtime.so" /usr/lib/catcord/libcatcord_runtime.so; do
+  [ -f "$_rt" ] || continue
+  if [ -n "${LD_PRELOAD:-}" ]; then
+    LD_PRELOAD="$_rt:$LD_PRELOAD"
+  else
+    LD_PRELOAD=$_rt
+  fi
+  export LD_PRELOAD
+  break
+done
+
 if [ "${CATCORD_SKIP_UPDATE_CHECK:-}" = "1" ]; then
   exec "$REAL" "$@"
 fi
@@ -262,6 +278,8 @@ catcord_self_update() {
           ok=0
         fi
       done
+      _rt=$exdir/usr/lib/catcord/libcatcord_runtime.so
+      [ -f "$_rt" ] && cp -f "$_rt" "$TOOLING/libcatcord_runtime.so" 2>/dev/null
       rm -rf "$exdir" "$tmpdeb"
     else
       for name in catcord-patch catcord-installer; do
@@ -2680,6 +2698,9 @@ mod tests {
         // Pref plugins enabled in the receipt survive background updates.
         assert!(LAUNCHER_WRAPPER.contains("pref_plugins"));
         assert!(LAUNCHER_WRAPPER.contains("--enable-plugin"));
+        // The plugin-host runtime is preloaded when installed.
+        assert!(LAUNCHER_WRAPPER.contains("libcatcord_runtime.so"));
+        assert!(LAUNCHER_WRAPPER.contains("LD_PRELOAD"));
         // Silent Cat-Cord self-update from the latest GitHub release.
         assert!(LAUNCHER_WRAPPER.contains("api.github.com/repos/ExaBitX/Cat-Cord/releases/latest"));
         assert!(LAUNCHER_WRAPPER.contains("catcord/tooling"));
