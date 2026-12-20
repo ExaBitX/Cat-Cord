@@ -424,6 +424,7 @@ impl InstallerApp {
             telemetry_blocked,
             cef,
             perf_profile,
+            pref_plugins,
             log: Vec::new(),
             last_was_progress: false,
             running: false,
