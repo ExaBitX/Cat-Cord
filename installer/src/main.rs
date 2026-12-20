@@ -504,6 +504,20 @@ impl InstallerApp {
         }
     }
 
+    // Runs catcord-patch --check-update: compares this build against
+    // the latest GitHub release and prints the result in the log.
+    fn check_updates(&mut self) {
+        let Some(patcher) = find_patcher() else {
+            self.push_log("ERROR: catcord-patch binary not found.".to_string());
+            return;
+        };
+        self.log.clear();
+        self.last_was_progress = false;
+        self.running = true;
+        self.push_log("Checking GitHub releases for a newer Cat-Cord...".to_string());
+        spawn_child(patcher, vec!["--check-update".to_string()], self.tx.clone());
+    }
+
     fn start_uninstall(&mut self) {
         let Some(patcher) = find_patcher() else {
             self.push_log("ERROR: catcord-patch binary not found.".to_string());
@@ -844,6 +858,10 @@ impl eframe::App for InstallerApp {
                 if ui.add_enabled(!self.running && has_install,
                     ghost(format!("{I_TRASH} Uninstall"), DANGER)).clicked() {
                     self.start_uninstall();
+                }
+                if ui.add_enabled(!self.running,
+                    ghost(format!("{I_ROTATE} Check updates"), TEXT_DIM)).clicked() {
+                    self.check_updates();
                 }
             });
             ui.label(egui::RichText::new("Tip: close Discord before installing or updating. You can switch channels anytime — installing replaces the current install.")
