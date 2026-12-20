@@ -149,6 +149,7 @@ run_hooks() {
   [ -d "$PLUGIN_DIR" ] || return 0
   for _hook in "$PLUGIN_DIR"/*/hook.sh; do
     [ -x "$_hook" ] || continue
+    grep -q '"enabled"[[:space:]]*:[[:space:]]*false' "${_hook%/*}/plugin.json" 2>/dev/null && continue
     if command -v timeout >/dev/null 2>&1; then
       CATCORD_EVENT=$_event CATCORD_INSTALL_DIR=$INSTALL_DIR CATCORD_REAL_BINARY=$REAL \
         timeout 5 "$_hook" "$_event" >/dev/null 2>&1 || true
@@ -445,7 +446,7 @@ USAGE:
                   [--disable-plugin ID]  disable a built-in plugin (can be repeated)
                   [--enable-plugin ID]   enable a built-in plugin (can be repeated)
                   [--plugin-config FILE] read plugin enable/disable map from JSON
-    catcord-patch --list-plugins
+    catcord-patch --list-plugins [--json]
     catcord-patch --install-plugin DIR
     catcord-patch --remove-plugin ID
     catcord-patch --apply-pref-plugin ID
@@ -513,6 +514,38 @@ fn print_plugins() {
     }
 }
 
+fn print_plugins_json() {
+    let mut items = Vec::new();
+    for p in BUILTIN_PLUGINS {
+        items.push(serde_json::json!({
+            "id": p.id,
+            "name": p.name,
+            "description": p.description,
+            "kind": p.kind,
+            "defaultEnabled": p.default_enabled,
+            "source": "builtin",
+        }));
+    }
+    if let Ok(dir) = hook_plugin_dir() {
+        if let Ok(entries) = fs::read_dir(&dir) {
+            for e in entries.filter_map(|e| e.ok()) {
+                let manifest = e.path().join("plugin.json");
+                let Ok(text) = fs::read_to_string(&manifest) else { continue };
+                let Ok(v) = serde_json::from_str::<serde_json::Value>(&text) else { continue };
+                items.push(serde_json::json!({
+                    "id": v.get("id").cloned().unwrap_or(serde_json::json!(e.file_name().to_string_lossy())),
+                    "name": v.get("name").cloned().unwrap_or(serde_json::json!(null)),
+                    "description": v.get("description").cloned().unwrap_or(serde_json::json!(null)),
+                    "kind": "hook",
+                    "defaultEnabled": v.get("enabled").and_then(|x| x.as_bool()).unwrap_or(true),
+                    "source": "hook",
+                }));
+            }
+        }
+    }
+    println!("{}", serde_json::to_string_pretty(&items).unwrap_or_else(|_| "[]".into()));
+}
+
 fn plugin_data_dir() -> Result<PathBuf> {
     if let Some(x) = std::env::var_os("XDG_DATA_HOME") {
         if !x.is_empty() {
@@ -578,7 +611,11 @@ fn main() {
         return;
     }
     if args.iter().any(|a| a == "--list-plugins") {
-        print_plugins();
+        if args.iter().any(|a| a == "--json") {
+            print_plugins_json();
+        } else {
+            print_plugins();
+        }
         return;
     }
     if let Some(i) = args.iter().position(|a| a == "--install-plugin") {
@@ -617,6 +654,17 @@ fn main() {
         }
         return;
     }
+    // Plugin management on its own is not an install: apply the
+    // toggles and stop instead of downloading/repatching Phoenix.
+    if only_plugin_management(&args) {
+        match parse_args(&args) {
+            Ok(_) => return,
+            Err(e) => {
+                eprintln!("catcord-patch: {e}");
+                std::process::exit(1);
+            }
+        }
+    }
     match parse_args(&args).and_then(run) {
         Ok(()) => {}
         Err(e) => {
@@ -624,6 +672,16 @@ fn main() {
             std::process::exit(1);
         }
     }
+}
+
+// True when every argument is a plugin-management flag or its value.
+fn only_plugin_management(args: &[String]) -> bool {
+    !args.is_empty()
+        && args.iter().enumerate().all(|(i, a)| {
+            matches!(a.as_str(), "--enable-plugin" | "--disable-plugin" | "--plugin-config")
+                || (i > 0
+                    && matches!(args[i - 1].as_str(), "--enable-plugin" | "--disable-plugin" | "--plugin-config"))
+        })
 }
 
 fn parse_args(args: &[String]) -> Result<Opts> {
@@ -689,6 +747,18 @@ fn parse_args(args: &[String]) -> Result<Opts> {
 
 fn apply_plugin_toggle(opts: &mut Opts, id: &str, enabled: bool) -> Result<()> {
     if !BUILTIN_PLUGINS.iter().any(|p| p.id == id) {
+        // Installed hook plugins are toggled in their own manifest.
+        if let Ok(dir) = hook_plugin_dir() {
+            let manifest = dir.join(id).join("plugin.json");
+            if manifest.is_file() {
+                let mut v: serde_json::Value = serde_json::from_str(&fs::read_to_string(&manifest)?)?;
+                v["enabled"] = serde_json::json!(enabled);
+                fs::write(&manifest, serde_json::to_string_pretty(&v)? + "\n")?;
+                let state = if enabled { "enabled" } else { "disabled" };
+                println!("hook plugin {state}: {id}");
+                return Ok(());
+            }
+        }
         return Err(format!("unknown plugin '{id}' (run --list-plugins)").into());
     }
     if BUILTIN_PLUGINS.iter().any(|p| p.id == id && p.kind == "prefs") {
@@ -2331,6 +2401,20 @@ mod tests {
         // aggressive heap trimming.
         assert!(LAUNCHER_WRAPPER.contains("GPUI_IMAGE_PAGE_BUDGET_MIB=32"));
         assert!(LAUNCHER_WRAPPER.contains("MALLOC_TRIM_THRESHOLD_=0"));
+    }
+
+    #[test]
+    fn plugin_management_alone_is_not_an_install() {
+        let a = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        assert!(only_plugin_management(&a(&["--disable-plugin", "hello-hook"])));
+        assert!(only_plugin_management(&a(&["--enable-plugin", "x", "--disable-plugin", "y"])));
+        assert!(only_plugin_management(&a(&["--plugin-config", "/tmp/p.json"])));
+        assert!(!only_plugin_management(&a(&[])));
+        assert!(!only_plugin_management(&a(&["--channel", "canary", "--enable-plugin", "x"])));
+        assert!(!only_plugin_management(&a(&["--uninstall"])));
+        // A flag without its value is still plugin management: it
+        // errors out instead of falling through to an install.
+        assert!(only_plugin_management(&a(&["--enable-plugin"])));
     }
 
     #[test]

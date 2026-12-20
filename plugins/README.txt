@@ -18,3 +18,6 @@ Hook plugins (user-installed):
 - The launcher wrapper runs hook.sh with an event name ($1):
   pre-launch, post-update, update-failed, bounded to 5s, failures ignored.
 - Env: CATCORD_EVENT, CATCORD_INSTALL_DIR, CATCORD_REAL_BINARY.
+- `enabled: false` in plugin.json disables a hook plugin without removing it
+  (catcord-patch --disable-plugin <id> / --enable-plugin <id> toggles it).
+- catcord-patch --list-plugins --json prints the built-in and hook plugins as JSON.
