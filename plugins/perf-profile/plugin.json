@@ -1,0 +1,14 @@
+{
+  "id": "perf-profile",
+  "name": "Performance Profile",
+  "description": "Optional reduced-motion/animation settings for lighter Phoenix sessions.",
+  "status": "available",
+  "type": "setting",
+  "tags": [
+    "performance",
+    "accessibility"
+  ],
+  "source": "catcord",
+  "portedFrom": null,
+  "defaultEnabled": false
+}

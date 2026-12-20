@@ -1,0 +1,15 @@
+{
+  "id": "access-gate-unlock",
+  "name": "Access Gate Unlock",
+  "description": "Unlocks Discord Phoenix access checks so the patched client can launch.",
+  "status": "available",
+  "type": "patch",
+  "tags": [
+    "core",
+    "phoenix",
+    "access"
+  ],
+  "source": "catcord",
+  "portedFrom": null,
+  "defaultEnabled": true
+}

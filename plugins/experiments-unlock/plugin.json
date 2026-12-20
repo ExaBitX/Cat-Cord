@@ -1,0 +1,14 @@
+{
+  "id": "experiments-unlock",
+  "name": "Experiments Unlock",
+  "description": "Makes the Experiments settings page visible in Phoenix (desktop).",
+  "status": "available",
+  "type": "patch",
+  "tags": [
+    "settings",
+    "experiments"
+  ],
+  "source": "catcord",
+  "portedFrom": null,
+  "defaultEnabled": true
+}

@@ -104,8 +104,9 @@ const PANEL_TITLES: [&[u8]; 3] = [b"DESKTOP_EXPERIMENTS", b"Build Overrides", b"
 //   2. compares the version in .catcord-install.json against
 //      Discord's latest Phoenix manifest for the install's channel.
 //      Up to date (or check failed): exec the real binary. Update
-//      available: blocking dialog telling the user to open Cat-Cord,
-//      and exit without starting Discord.
+//      available: launch Discord now, silently apply the update in
+//      the background after Discord exits, then show a cheerful
+//      prompt to restart.
 // CATCORD_SKIP_UPDATE_CHECK=1 bypasses both per launch.
 const LAUNCHER_WRAPPER: &str = r##"#!/bin/sh
 # Cat-Cord launcher wrapper for patched Discord (Phoenix).
@@ -118,8 +119,9 @@ const LAUNCHER_WRAPPER: &str = r##"#!/bin/sh
 #      channel:
 #      - up to date / check failed: exec the real binary (fail open,
 #        so a network outage never locks the user out of Discord)
-#      - update available: blocking dialog; exit without starting
-#        Discord until the user updates through Cat-Cord
+#      - update available: launch Discord now, silently update in the
+#        background (after Discord exits, so files in use aren't
+#        touched), then show a cheerful prompt to restart
 # CATCORD_SKIP_UPDATE_CHECK=1 bypasses both.
 SELF=$0
 case $SELF in
@@ -238,15 +240,23 @@ catcord_self_update() {
 
 # Backgrounded: Discord startup is never delayed, and the user is
 # never told (only the Discord update prompt below is visible).
-catcord_self_update >/dev/null 2>&1 &
+if [ "${CATCORD_SKIP_SELF_UPDATE:-}" != "1" ] && [ "$plugin_self_update" != "false" ]; then
+  catcord_self_update >/dev/null 2>&1 &
+fi
 
 RECEIPT=$INSTALL_DIR/.catcord-install.json
 installed=""
 channel="canary"
+plugin_self_update="true"
+plugin_background_updates="true"
 if [ -f "$RECEIPT" ]; then
   installed=$(sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$RECEIPT" | head -n 1)
   ch=$(sed -n 's/.*"channel"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$RECEIPT" | head -n 1)
   [ -n "$ch" ] && channel=$ch
+  su=$(sed -n 's/.*"catcord-self-update"[[:space:]]*:[[:space:]]*\([^,}]*\).*/\1/p' "$RECEIPT" | head -n 1 | tr -d ' ')
+  bu=$(sed -n 's/.*"background-updates"[[:space:]]*:[[:space:]]*\([^,}]*\).*/\1/p' "$RECEIPT" | head -n 1 | tr -d ' ')
+  [ -n "$su" ] && plugin_self_update=$su
+  [ -n "$bu" ] && plugin_background_updates=$bu
 fi
 case $installed in
   ''|*[!0-9.]*|.*.*.*.*) exec "$REAL" "$@" ;;
@@ -272,53 +282,115 @@ case $latest in
   ''|*[!0-9.]*) exec "$REAL" "$@" ;;
 esac
 
+if [ "$plugin_background_updates" = "false" ]; then
+  exec "$REAL" "$@"
+fi
+
 if version_lt "$installed" "$latest"; then
-  msg="A new version of Discord is available.
+  TOOLING=${XDG_DATA_HOME:-$HOME/.local/share}/catcord/tooling
+  UPDATE_LOCK=$TOOLING/.update.lock
+  UPDATE_STAMP=$TOOLING/.update-in-progress
+  mkdir -p "$TOOLING" 2>/dev/null
 
-Installed: $installed
-Latest: $latest
+  spawn_bg_update() {
+    # Don't start a second updater if one is already running.
+    if command -v flock >/dev/null 2>&1; then
+      exec 9>"$UPDATE_LOCK" || exit 0
+      flock -n 9 || exit 0
+    else
+      if [ -f "$UPDATE_STAMP" ] && [ -n "$(find "$UPDATE_STAMP" -mmin -120 2>/dev/null)" ]; then
+        exit 0
+      fi
+      : > "$UPDATE_STAMP" 2>/dev/null || true
+    fi
 
-Discord is patched by Cat-Cord, so it cannot update itself.
-Open Cat-Cord and press Install to update, then relaunch Discord."
-  open_catcord() {
-    tooling=${XDG_DATA_HOME:-$HOME/.local/share}/catcord/tooling
-    if [ -n "${CATCORD_INSTALLER:-}" ] && [ -x "${CATCORD_INSTALLER:-}" ]; then
-      nohup "$CATCORD_INSTALLER" >/dev/null 2>&1 & return 0
+    # Wait for the old Discord to exit so we don't overwrite files in use.
+    is_running() {
+      for p in /proc/[0-9]*/exe; do
+        t=$(readlink -f "$p" 2>/dev/null) || continue
+        [ "$t" = "$REAL" ] && return 0
+      done
+      return 1
+    }
+    # Give the just-launched Discord a moment to appear.
+    sleep 3
+    while is_running; do sleep 5; done
+
+    # Build patcher args from the install receipt (same options the user chose).
+    ex=$(sed -n 's/.*"experiments"[[:space:]]*:[[:space:]]*\([^,}]*\).*/\1/p' "$RECEIPT" | head -n 1 | tr -d ' ')
+    tb=$(sed -n 's/.*"telemetry_blocked"[[:space:]]*:[[:space:]]*\([^,}]*\).*/\1/p' "$RECEIPT" | head -n 1 | tr -d ' ')
+    cr=$(sed -n 's/.*"cef_removed"[[:space:]]*:[[:space:]]*\([^,}]*\).*/\1/p' "$RECEIPT" | head -n 1 | tr -d ' ')
+    pp=$(sed -n 's/.*"perf_profile"[[:space:]]*:[[:space:]]*\([^,}]*\).*/\1/p' "$RECEIPT" | head -n 1 | tr -d ' ')
+    ch=$(sed -n 's/.*"channel"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$RECEIPT" | head -n 1)
+    [ -n "$ch" ] || ch="$channel"
+
+    set -- --channel "$ch" --install-dir "$INSTALL_DIR"
+    [ "$ex" = "false" ] && set -- "$@" --no-experiments
+    [ "$tb" = "false" ] && set -- "$@" --allow-telemetry
+    [ "$cr" = "true" ] && set -- "$@" --no-cef
+    [ "$pp" = "true" ] && set -- "$@" --perf-profile
+
+    patcher=""
+    if [ -n "${CATCORD_PATCHER:-}" ] && [ -x "${CATCORD_PATCHER:-}" ]; then
+      patcher=$CATCORD_PATCHER
+    elif [ -x "$TOOLING/catcord-patch" ]; then
+      patcher=$TOOLING/catcord-patch
+    elif command -v catcord-patch >/dev/null 2>&1; then
+      patcher=$(command -v catcord-patch)
+    elif [ -x /usr/bin/catcord-patch ]; then
+      patcher=/usr/bin/catcord-patch
     fi
-    if [ -x "$tooling/catcord-installer" ]; then
-      nohup "$tooling/catcord-installer" >/dev/null 2>&1 & return 0
+
+    if [ -z "$patcher" ]; then
+      rm -f "$UPDATE_STAMP" 2>/dev/null
+      exit 0
     fi
-    if command -v catcord-installer >/dev/null 2>&1; then
-      nohup catcord-installer >/dev/null 2>&1 & return 0
+
+    log=$TOOLING/update.log
+    if "$patcher" "$@" >"$log" 2>&1; then
+      rm -f "$UPDATE_STAMP" 2>/dev/null
+      msg="Yay! Cat-Cord just updated Discord to $latest in the background. 🐱✨
+Restart Discord whenever you're ready and the fresh update will be all set!"
+      if command -v zenity >/dev/null 2>&1; then
+        zenity --info --title="Cat-Cord - update ready!" --text="$msg" --ok-label="Awesome!" 2>/dev/null || true
+      elif command -v kdialog >/dev/null 2>&1; then
+        kdialog --msgbox "$msg" --title "Cat-Cord - update ready!" 2>/dev/null || true
+      elif command -v notify-send >/dev/null 2>&1; then
+        notify-send "Cat-Cord - update ready! 🐱" "Discord $latest is installed. Restart Discord whenever you're ready for the good stuff." 2>/dev/null || true
+      fi
+      printf 'catcord: %s\n' "$msg" >&2
+    else
+      rm -f "$UPDATE_STAMP" 2>/dev/null
     fi
-    if [ -x /usr/bin/catcord-installer ]; then
-      nohup /usr/bin/catcord-installer >/dev/null 2>&1 & return 0
-    fi
-    return 1
   }
-  if command -v zenity >/dev/null 2>&1; then
-    if zenity --question --title="Cat-Cord - update available" --text="$msg" --ok-label="Open Cat-Cord" --cancel-label="Quit" 2>/dev/null; then
-      open_catcord || zenity --error --title="Cat-Cord - update available" --text="Open Cat-Cord from your app menu, then press Install to update." 2>/dev/null
-    fi
-    exit 1
-  fi
-  if command -v kdialog >/dev/null 2>&1; then
-    if kdialog --title "Cat-Cord - update available" --yesno "$msg" --yes-label "Open Cat-Cord" --no-label "Quit" 2>/dev/null; then
-      open_catcord || kdialog --sorry "Open Cat-Cord from your app menu, then press Install to update." 2>/dev/null
-    fi
-    exit 1
-  fi
-  if command -v notify-send >/dev/null 2>&1; then
-    notify-send -u critical "Cat-Cord - Discord update available" "Installed $installed, latest is $latest. Open Cat-Cord to update." 2>/dev/null
-  fi
-  printf 'catcord: %s\n' "$msg" >&2
-  exit 1
+
+  spawn_bg_update >/dev/null 2>&1 &
 fi
 
 exec "$REAL" "$@"
 "##;
 
 const CHANNELS: [&str; 4] = ["canary", "ptb", "development", "stable"];
+
+#[derive(Clone, Copy)]
+struct BuiltinPlugin {
+    id: &'static str,
+    name: &'static str,
+    description: &'static str,
+    kind: &'static str,
+    default_enabled: bool,
+}
+
+const BUILTIN_PLUGINS: &[BuiltinPlugin] = &[
+    BuiltinPlugin { id: "access-gate-unlock", name: "Access Gate Unlock", description: "Unlocks Discord Phoenix access checks (core).", kind: "patch", default_enabled: true },
+    BuiltinPlugin { id: "experiments-unlock", name: "Experiments Unlock", description: "Shows the Experiments settings page.", kind: "patch", default_enabled: true },
+    BuiltinPlugin { id: "telemetry-block", name: "Telemetry Block", description: "Blocks Sentry/analytics/telemetry endpoints.", kind: "patch", default_enabled: true },
+    BuiltinPlugin { id: "background-updates", name: "Background Updates", description: "Silently updates Discord in background and prompts restart.", kind: "launcher", default_enabled: true },
+    BuiltinPlugin { id: "catcord-self-update", name: "Cat-Cord Self Update", description: "Refreshes Cat-Cord tooling from GitHub releases.", kind: "launcher", default_enabled: true },
+    BuiltinPlugin { id: "perf-profile", name: "Performance Profile", description: "Reduced-motion/animation profile.", kind: "setting", default_enabled: false },
+    BuiltinPlugin { id: "no-cef", name: "No CEF", description: "Removes embedded Chromium (saves space, breaks webviews).", kind: "setting", default_enabled: false },
+];
+
 const EXE_CANDIDATES: [&str; 4] = ["DiscordCanary", "DiscordDevelopment", "DiscordPTB", "Discord"];
 const ICON: &[u8] = include_bytes!("../../assets/brand/catcord-halo-256.png");
 
@@ -332,16 +404,19 @@ USAGE:
                   [--no-experiments]     do not unlock the Experiments settings page
                   [--allow-telemetry]    do not block telemetry/crash-reporting uploads
                   [--no-cef]             also remove the embedded Chromium (~366 MB; breaks webview features like payments/apps)
-                  [--no-update-check]    do not block outdated launches (also leaves Phoenix's own updater alone)
+                  [--no-update-check]    disable Discord update checks/background updates (also leaves Phoenix's own updater alone)
                   [--perf-profile]       reduce animations (reduced motion, no gif/emoji/sticker autoplay)
+                  [--disable-plugin ID]  disable a built-in plugin (can be repeated)
+                  [--enable-plugin ID]   enable a built-in plugin (can be repeated)
+    catcord-patch --list-plugins
     catcord-patch --uninstall [--install-dir DIR]
     catcord-patch --help
 
 Defaults: --channel canary (nightly), --install-dir ~/.local/share/catcord-phoenix
           Experiments unlock on (the page, not every test feature inside it)
           Telemetry blocking on (strict: overrides in-app settings and env vars)
-          Update check on launch on (outdated builds are blocked with a dialog
-          telling the user to open Cat-Cord; CATCORD_SKIP_UPDATE_CHECK=1 bypasses)
+          Update check on launch on (outdated builds are updated in the
+          background and you get a cheerful restart prompt; CATCORD_SKIP_UPDATE_CHECK=1 bypasses)
 ";
 
 struct Opts {
@@ -363,10 +438,24 @@ struct Manifest {
     url: String,
 }
 
+fn print_plugins() {
+    println!("Cat-Cord built-in plugins:\n");
+    for p in BUILTIN_PLUGINS {
+        let state = if p.default_enabled { "enabled" } else { "disabled" };
+        println!("- {} ({}, {}, default: {})", p.id, p.name, p.kind, state);
+        println!("  {}", p.description);
+    }
+    println!("\nUse --disable-plugin <id> / --enable-plugin <id> when installing.");
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.iter().any(|a| a == "--help" || a == "-h") {
         print!("{USAGE}");
+        return;
+    }
+    if args.iter().any(|a| a == "--list-plugins") {
+        print_plugins();
         return;
     }
     match parse_args(&args).and_then(run) {
@@ -415,11 +504,44 @@ fn parse_args(args: &[String]) -> Result<Opts> {
             "--no-cef" => opts.cef = false,
             "--no-update-check" => opts.update_check = false,
             "--perf-profile" => opts.perf_profile = true,
+            "--disable-plugin" => {
+                i += 1;
+                let id = args.get(i).ok_or("--disable-plugin needs a plugin id")?;
+                apply_plugin_toggle(&mut opts, id, false)?;
+            }
+            "--enable-plugin" => {
+                i += 1;
+                let id = args.get(i).ok_or("--enable-plugin needs a plugin id")?;
+                apply_plugin_toggle(&mut opts, id, true)?;
+            }
             other => return Err(format!("unknown argument '{other}'\n\n{USAGE}").into()),
         }
         i += 1;
     }
     Ok(opts)
+}
+
+fn apply_plugin_toggle(opts: &mut Opts, id: &str, enabled: bool) -> Result<()> {
+    if !BUILTIN_PLUGINS.iter().any(|p| p.id == id) {
+        return Err(format!("unknown plugin '{id}' (run --list-plugins)").into());
+    }
+    match id {
+        "access-gate-unlock" => {
+            if !enabled {
+                return Err("access-gate-unlock is required and cannot be disabled".into());
+            }
+        }
+        "experiments-unlock" => opts.experiments = enabled,
+        "telemetry-block" => opts.telemetry = enabled,
+        "background-updates" => opts.update_check = enabled,
+        "catcord-self-update" => { /* controlled by launcher; kept enabled by default */ }
+        "perf-profile" => opts.perf_profile = enabled,
+        "no-cef" => opts.cef = !enabled, // plugin enabled => remove cef
+        _ => {}
+    }
+    let state = if enabled { "enabled" } else { "disabled" };
+    println!("plugin {state}: {id}");
+    Ok(())
 }
 
 fn run(opts: Opts) -> Result<()> {
@@ -513,9 +635,9 @@ fn run(opts: Opts) -> Result<()> {
     }
     let exe = make_executable(&opts.install_dir, &exe_rel)?;
     // Launch wrapper (Linux layout only): keeps the real binary as
-    // discord-phoenix.catcord-real and blocks outdated launches
-    // with an "open Cat-Cord to update" dialog. The desktop entry
-    // and receipt still point at bin/discord-phoenix (the wrapper).
+    // discord-phoenix.catcord-real and handles outdated launches by
+    // starting Discord now and updating silently in the background.
+    // The desktop entry and receipt still point at bin/discord-phoenix (the wrapper).
     let want_wrapper = opts.update_check && exe_rel == Path::new("bin/discord-phoenix");
     if want_wrapper {
         install_launcher_wrapper(&opts.install_dir, &exe_rel)?;
@@ -529,6 +651,15 @@ fn run(opts: Opts) -> Result<()> {
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_secs())
         .unwrap_or(0);
+    let plugins_state = serde_json::json!({
+        "access-gate-unlock": true,
+        "experiments-unlock": opts.experiments,
+        "telemetry-block": opts.telemetry,
+        "background-updates": opts.update_check,
+        "catcord-self-update": true,
+        "perf-profile": opts.perf_profile,
+        "no-cef": !opts.cef,
+    });
     let receipt = serde_json::json!({
         "version": version,
         "channel": opts.channel,
@@ -537,6 +668,7 @@ fn run(opts: Opts) -> Result<()> {
         "cef_removed": !opts.cef,
         "update_check": opts.update_check,
         "perf_profile": opts.perf_profile,
+        "plugins": plugins_state,
         "exe": exe.to_string_lossy(),
         "installed_at": installed_at,
     });

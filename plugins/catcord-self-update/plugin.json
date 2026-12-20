@@ -1,0 +1,14 @@
+{
+  "id": "catcord-self-update",
+  "name": "Cat-Cord Self Update",
+  "description": "Silently refreshes Cat-Cord patcher/installer tooling from GitHub releases.",
+  "status": "available",
+  "type": "launcher",
+  "tags": [
+    "updates",
+    "catcord"
+  ],
+  "source": "catcord",
+  "portedFrom": null,
+  "defaultEnabled": true
+}

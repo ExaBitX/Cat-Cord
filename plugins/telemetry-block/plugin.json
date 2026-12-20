@@ -1,0 +1,14 @@
+{
+  "id": "telemetry-block",
+  "name": "Telemetry Block",
+  "description": "Neutralizes Sentry/analytics/telemetry upload endpoints at the binary level (fail-closed).",
+  "status": "available",
+  "type": "patch",
+  "tags": [
+    "privacy",
+    "telemetry"
+  ],
+  "source": "catcord",
+  "portedFrom": "Equicord/NoTrack (concept)",
+  "defaultEnabled": true
+}

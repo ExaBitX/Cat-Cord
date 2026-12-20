@@ -1,0 +1,14 @@
+{
+  "id": "no-cef",
+  "name": "No CEF",
+  "description": "Optional removal of the embedded Chromium (CEF) module to save space; disables webview features.",
+  "status": "available",
+  "type": "setting",
+  "tags": [
+    "performance",
+    "size"
+  ],
+  "source": "catcord",
+  "portedFrom": null,
+  "defaultEnabled": false
+}

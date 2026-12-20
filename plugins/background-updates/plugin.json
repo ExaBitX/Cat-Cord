@@ -1,0 +1,14 @@
+{
+  "id": "background-updates",
+  "name": "Background Updates",
+  "description": "Checks for new Discord Phoenix builds, updates silently in the background after exit, then shows a friendly restart prompt.",
+  "status": "available",
+  "type": "launcher",
+  "tags": [
+    "updates",
+    "quality-of-life"
+  ],
+  "source": "catcord",
+  "portedFrom": null,
+  "defaultEnabled": true
+}
