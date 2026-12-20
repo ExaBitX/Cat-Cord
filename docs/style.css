@@ -163,6 +163,7 @@ pre code { color: #f7d9bd; font-size: .95rem; }
 .stat span { display: block; font-size: 1.6rem; font-weight: 700; color: var(--accent-2); line-height: 1; margin-bottom: 6px; }
 .stat label { color: var(--muted); font-size: .85rem; }
 
+.plugin-kinds { margin-bottom: 26px; grid-template-columns: repeat(3, 1fr); }
 .plugins-toolbar { display: flex; gap: 16px; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; }
 .search {
   flex: 1; min-width: 240px; max-width: 420px;
@@ -215,7 +216,7 @@ a.plugin-name:hover { color: var(--accent-2); text-decoration: underline; text-u
 .footer p { margin: 0; }
 
 @media (max-width: 980px) {
-  .feature-grid, .plugin-grid, .install-notes { grid-template-columns: 1fr 1fr; }
+  .feature-grid, .plugin-grid, .install-notes, .plugin-kinds { grid-template-columns: 1fr 1fr; }
   .section-head.row { flex-direction: column; }
 }
 @media (max-width: 700px) {
@@ -223,7 +224,7 @@ a.plugin-name:hover { color: var(--accent-2); text-decoration: underline; text-u
   .nav a:not(.nav-gh) { display: none; }
   .hero { padding-top: 44px; }
   .panel { padding: 22px; }
-  .feature-grid, .plugin-grid, .install-notes { grid-template-columns: 1fr; }
+  .feature-grid, .plugin-grid, .install-notes, .plugin-kinds { grid-template-columns: 1fr; }
   .plugin-stats { width: 100%; }
   .stat { flex: 1; min-width: 0; }
   .footer { flex-direction: column; align-items: flex-start; }
