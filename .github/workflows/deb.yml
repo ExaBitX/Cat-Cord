@@ -1,4 +1,4 @@
-name: Build Cat-Cord .deb
+name: Build Cat-Cord packages
 
 on:
   workflow_dispatch:
@@ -20,10 +20,12 @@ jobs:
         include:
           - os: ubuntu-24.04
             arch: amd64
-            artifact: catcord-deb-amd64
+            rpmarch: x86_64
+            artifact: catcord-packages-amd64
           - os: ubuntu-24.04-arm
             arch: arm64
-            artifact: catcord-deb-arm64
+            rpmarch: aarch64
+            artifact: catcord-packages-arm64
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
@@ -86,9 +88,105 @@ jobs:
           dpkg-deb --info ./*.deb | head -n 20
           dpkg-deb --contents ./*.deb
 
-      - name: Upload .deb
+      - name: Install rpm tools
+        run: sudo apt-get install -y rpm
+
+      - name: Build .rpm
+        shell: bash
+        env:
+          ARCH: ${{ matrix.rpmarch }}
+          DEB_ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          VER=$(grep -m1 '^version' patcher/Cargo.toml | sed -E 's/.*"([^"]+)".*/\1/')
+          TOP=$PWD/rpmbuild
+          mkdir -p "$TOP"/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
+          cat > "$TOP/SPECS/catcord.spec" <<EOF
+          Name: catcord
+          Version: $VER
+          Release: 1
+          Summary: Cat-Cord installer for patched Discord (Phoenix)
+          License: Proprietary
+          BuildArch: $ARCH
+          Requires: curl
+
+          %description
+          Downloads Discord's official Phoenix build from Discord's CDN,
+          verifies it, and patches it locally. Discord's files are never
+          redistributed.
+
+          %install
+          mkdir -p %{buildroot}/usr/bin
+          mkdir -p %{buildroot}/usr/share/applications
+          mkdir -p %{buildroot}/usr/share/icons/hicolor/256x256/apps
+          cp patcher/target/release/catcord-patch %{buildroot}/usr/bin/
+          cp installer/target/release/catcord-installer %{buildroot}/usr/bin/
+          cp assets/brand/catcord-halo-256.png %{buildroot}/usr/share/icons/hicolor/256x256/apps/catcord.png
+          cat > %{buildroot}/usr/share/applications/catcord.desktop <<DESK
+          [Desktop Entry]
+          Type=Application
+          Name=Cat-Cord
+          Comment=Install or reinstall patched Discord (Phoenix)
+          Exec=/usr/bin/catcord-installer %U
+          Icon=catcord
+          Terminal=false
+          Categories=Network;InstantMessaging;
+          StartupWMClass=catcord-installer
+          DESK
+
+          %files
+          /usr/bin/catcord-patch
+          /usr/bin/catcord-installer
+          /usr/share/applications/catcord.desktop
+          /usr/share/icons/hicolor/256x256/apps/catcord.png
+          EOF
+          rpmbuild -bb --define "_topdir $TOP" "$TOP/SPECS/catcord.spec"
+          cp "$TOP"/RPMS/*/*.rpm ./
+          ls -lh ./*.rpm
+          rpm -qpi ./*.rpm | head -n 15 || true
+
+      - name: Build Arch package (.pkg.tar.zst)
+        shell: bash
+        env:
+          ARCH: ${{ matrix.rpmarch }}
+        run: |
+          set -euo pipefail
+          VER=$(grep -m1 '^version' patcher/Cargo.toml | sed -E 's/.*"([^"]+)".*/\1/')
+          ROOT=$PWD/archpkg
+          rm -rf "$ROOT"; mkdir -p "$ROOT/usr/bin" "$ROOT/usr/share/applications" "$ROOT/usr/share/icons/hicolor/256x256/apps"
+          cp patcher/target/release/catcord-patch "$ROOT/usr/bin/"
+          cp installer/target/release/catcord-installer "$ROOT/usr/bin/"
+          cp assets/brand/catcord-halo-256.png "$ROOT/usr/share/icons/hicolor/256x256/apps/catcord.png"
+          cat > "$ROOT/usr/share/applications/catcord.desktop" <<'DESK'
+          [Desktop Entry]
+          Type=Application
+          Name=Cat-Cord
+          Comment=Install or reinstall patched Discord (Phoenix)
+          Exec=/usr/bin/catcord-installer %U
+          Icon=catcord
+          Terminal=false
+          Categories=Network;InstantMessaging;
+          StartupWMClass=catcord-installer
+          DESK
+          cat > "$ROOT/.PKGINFO" <<EOF
+          pkgname = catcord
+          pkgver = $VER-1
+          pkgdesc = Cat-Cord installer for patched Discord (Phoenix)
+          arch = $ARCH
+          size = $(du -sb "$ROOT" | cut -f1)
+          depend = curl
+          license = custom
+          EOF
+          ( cd "$ROOT" && tar --zstd -cf "../catcord-$VER-1-$ARCH.pkg.tar.zst" .PKGINFO usr )
+          rm -rf "$ROOT"
+          ls -lh ./*.pkg.tar.zst
+
+      - name: Upload packages
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
-          path: "*.deb"
+          path: |
+            *.deb
+            *.rpm
+            *.pkg.tar.zst
           if-no-files-found: error

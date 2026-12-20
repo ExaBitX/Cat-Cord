@@ -234,23 +234,50 @@ catcord_self_update() {
   [ -n "$current" ] || current=0
   if version_lt "$current" "$tag"; then
     case $(uname -m 2>/dev/null) in
-      aarch64|arm64) uarch=arm64 ;;
-      *) uarch=x64 ;;
+      aarch64|arm64) uarch=arm64; debarch=arm64 ;;
+      *) uarch=x64; debarch=amd64 ;;
     esac
     ok=1
-    for name in catcord-patch catcord-installer; do
-      url=$(printf %s "$json" | grep -o "https://[^\"]*${name}-linux-${uarch}\"" | head -n 1 | sed 's/"$//')
-      [ -n "$url" ] || { ok=0; continue; }
-      tmp=$TOOLING/$name.new
-      if curl -fsSL --max-time 60 -o "$tmp" "$url" 2>/dev/null \
-        && [ "$(od -An -tx1 -N4 "$tmp" 2>/dev/null | tr -d ' \n')" = "7f454c46" ]; then
-        chmod 755 "$tmp" 2>/dev/null
-        mv -f "$tmp" "$TOOLING/$name" || ok=0
-      else
-        rm -f "$tmp"
-        ok=0
+    # Releases ship real executables (.deb); pull the two binaries
+    # out of it. Older releases had loose binaries, kept as fallback.
+    deburl=$(printf %s "$json" | grep -o "https://[^\"]*_${debarch}\.deb\"" | head -n 1 | sed 's/"$//')
+    if [ -n "$deburl" ]; then
+      tmpdeb=$TOOLING/.catcord.deb
+      exdir=$TOOLING/.extract
+      rm -rf "$exdir"
+      mkdir -p "$exdir"
+      if curl -fsSL --max-time 180 -o "$tmpdeb" "$deburl" 2>/dev/null; then
+        if command -v dpkg-deb >/dev/null 2>&1; then
+          dpkg-deb -x "$tmpdeb" "$exdir" 2>/dev/null || true
+        elif command -v ar >/dev/null 2>&1; then
+          ( cd "$exdir" && ar x "$tmpdeb" 2>/dev/null && for f in data.tar.*; do [ -f "$f" ] && tar -xf "$f" 2>/dev/null; done )
+        fi
       fi
-    done
+      for name in catcord-patch catcord-installer; do
+        src=$exdir/usr/bin/$name
+        if [ -f "$src" ] && [ "$(od -An -tx1 -N4 "$src" 2>/dev/null | tr -d ' \n')" = "7f454c46" ]; then
+          chmod 755 "$src" 2>/dev/null
+          mv -f "$src" "$TOOLING/$name" || ok=0
+        else
+          ok=0
+        fi
+      done
+      rm -rf "$exdir" "$tmpdeb"
+    else
+      for name in catcord-patch catcord-installer; do
+        url=$(printf %s "$json" | grep -o "https://[^\"]*${name}-linux-${uarch}\"" | head -n 1 | sed 's/"$//')
+        [ -n "$url" ] || { ok=0; continue; }
+        tmp=$TOOLING/$name.new
+        if curl -fsSL --max-time 60 -o "$tmp" "$url" 2>/dev/null \
+          && [ "$(od -An -tx1 -N4 "$tmp" 2>/dev/null | tr -d ' \n')" = "7f454c46" ]; then
+          chmod 755 "$tmp" 2>/dev/null
+          mv -f "$tmp" "$TOOLING/$name" || ok=0
+        else
+          rm -f "$tmp"
+          ok=0
+        fi
+      done
+    fi
     if [ "$ok" = 1 ]; then
       printf '%s\n' "$tag" > "$STAMP"
     else
