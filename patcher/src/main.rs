@@ -138,6 +138,28 @@ if [ ! -x "$REAL" ]; then
   exit 1
 fi
 
+# --- 0. user hook plugins -------------------------------------------
+# Installed with `catcord-patch --install-plugin <dir>`, each plugin is
+# a folder with plugin.json and an executable hook.sh. Hooks get an
+# event name as $1 plus CATCORD_* env vars, run bounded and are never
+# allowed to break the launch.
+PLUGIN_DIR=${XDG_DATA_HOME:-$HOME/.local/share}/catcord/plugins
+run_hooks() {
+  _event=$1
+  [ -d "$PLUGIN_DIR" ] || return 0
+  for _hook in "$PLUGIN_DIR"/*/hook.sh; do
+    [ -x "$_hook" ] || continue
+    if command -v timeout >/dev/null 2>&1; then
+      CATCORD_EVENT=$_event CATCORD_INSTALL_DIR=$INSTALL_DIR CATCORD_REAL_BINARY=$REAL \
+        timeout 5 "$_hook" "$_event" >/dev/null 2>&1 || true
+    else
+      CATCORD_EVENT=$_event CATCORD_INSTALL_DIR=$INSTALL_DIR CATCORD_REAL_BINARY=$REAL \
+        "$_hook" "$_event" >/dev/null 2>&1 || true
+    fi
+  done
+}
+run_hooks pre-launch
+
 # glibc defaults to 8 malloc arenas per core; in a 100+ thread process
 # that fragments tens of MB of RSS away. Two arenas is plenty here and
 # keeps the heap smaller. Respect an explicit user setting.
@@ -349,6 +371,7 @@ if version_lt "$installed" "$latest"; then
     log=$TOOLING/update.log
     if "$patcher" "$@" >"$log" 2>&1; then
       rm -f "$UPDATE_STAMP" 2>/dev/null
+      run_hooks post-update
       msg="Yay! Cat-Cord just updated Discord to $latest in the background. 🐱✨
 Restart Discord whenever you're ready and the fresh update will be all set!"
       if command -v zenity >/dev/null 2>&1; then
@@ -361,6 +384,7 @@ Restart Discord whenever you're ready and the fresh update will be all set!"
       printf 'catcord: %s\n' "$msg" >&2
     else
       rm -f "$UPDATE_STAMP" 2>/dev/null
+      run_hooks update-failed
     fi
   }
 
@@ -410,6 +434,8 @@ USAGE:
                   [--enable-plugin ID]   enable a built-in plugin (can be repeated)
                   [--plugin-config FILE] read plugin enable/disable map from JSON
     catcord-patch --list-plugins
+    catcord-patch --install-plugin DIR
+    catcord-patch --remove-plugin ID
     catcord-patch --uninstall [--install-dir DIR]
     catcord-patch --help
 
@@ -447,6 +473,87 @@ fn print_plugins() {
         println!("  {}", p.description);
     }
     println!("\nUse --disable-plugin <id> / --enable-plugin <id> when installing.");
+    match hook_plugin_dir() {
+        Ok(dir) if dir.is_dir() => {
+            let mut installed: Vec<String> = fs::read_dir(&dir)
+                .map(|entries| {
+                    entries
+                        .filter_map(|e| e.ok())
+                        .filter(|e| e.path().join("hook.sh").is_file())
+                        .filter_map(|e| e.file_name().into_string().ok())
+                        .collect()
+                })
+                .unwrap_or_default();
+            installed.sort();
+            if installed.is_empty() {
+                println!("\nNo hook plugins installed (--install-plugin <dir>).");
+            } else {
+                println!("\nHook plugins installed in {}:", dir.display());
+                for id in installed {
+                    println!("- {id}");
+                }
+            }
+        }
+        _ => {}
+    }
+}
+
+fn plugin_data_dir() -> Result<PathBuf> {
+    if let Some(x) = std::env::var_os("XDG_DATA_HOME") {
+        if !x.is_empty() {
+            return Ok(PathBuf::from(x).join("catcord/plugins"));
+        }
+    }
+    Ok(home()?.join(".local/share/catcord/plugins"))
+}
+
+fn hook_plugin_dir() -> Result<PathBuf> {
+    plugin_data_dir()
+}
+
+// Hook plugins are small folders (plugin.json + hook.sh) run by the
+// launcher wrapper at pre-launch / post-update / update-failed.
+fn install_hook_plugin(src: &Path) -> Result<String> {
+    let manifest_path = src.join("plugin.json");
+    let hook_path = src.join("hook.sh");
+    if !manifest_path.is_file() {
+        return Err(format!("{} has no plugin.json", src.display()).into());
+    }
+    if !hook_path.is_file() {
+        return Err(format!("{} has no hook.sh", src.display()).into());
+    }
+    let manifest: serde_json::Value = serde_json::from_str(&fs::read_to_string(&manifest_path)?)?;
+    let id = manifest
+        .get("id")
+        .and_then(|v| v.as_str())
+        .filter(|id| !id.is_empty() && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_'))
+        .ok_or("plugin.json needs an 'id' of letters, digits, '-' or '_'")?
+        .to_string();
+    let dest = hook_plugin_dir()?.join(&id);
+    if dest.exists() {
+        fs::remove_dir_all(&dest)?;
+    }
+    fs::create_dir_all(&dest)?;
+    fs::copy(&manifest_path, dest.join("plugin.json"))?;
+    fs::copy(&hook_path, dest.join("hook.sh"))?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(dest.join("hook.sh"), fs::Permissions::from_mode(0o755))?;
+    }
+    Ok(id)
+}
+
+fn remove_hook_plugin(id: &str) -> Result<()> {
+    if id.is_empty() || !id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_') {
+        return Err(format!("invalid plugin id '{id}'").into());
+    }
+    let dest = hook_plugin_dir()?.join(id);
+    if !dest.is_dir() {
+        return Err(format!("hook plugin '{id}' is not installed").into());
+    }
+    fs::remove_dir_all(&dest)?;
+    Ok(())
 }
 
 fn main() {
@@ -457,6 +564,34 @@ fn main() {
     }
     if args.iter().any(|a| a == "--list-plugins") {
         print_plugins();
+        return;
+    }
+    if let Some(i) = args.iter().position(|a| a == "--install-plugin") {
+        let Some(dir) = args.get(i + 1) else {
+            eprintln!("catcord-patch: --install-plugin needs a directory");
+            std::process::exit(1);
+        };
+        match install_hook_plugin(Path::new(dir)) {
+            Ok(id) => println!("installed hook plugin: {id}"),
+            Err(e) => {
+                eprintln!("catcord-patch: {e}");
+                std::process::exit(1);
+            }
+        }
+        return;
+    }
+    if let Some(i) = args.iter().position(|a| a == "--remove-plugin") {
+        let Some(id) = args.get(i + 1) else {
+            eprintln!("catcord-patch: --remove-plugin needs a plugin id");
+            std::process::exit(1);
+        };
+        match remove_hook_plugin(id) {
+            Ok(()) => println!("removed hook plugin: {id}"),
+            Err(e) => {
+                eprintln!("catcord-patch: {e}");
+                std::process::exit(1);
+            }
+        }
         return;
     }
     match parse_args(&args).and_then(run) {
