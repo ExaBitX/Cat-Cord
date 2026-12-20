@@ -7,6 +7,7 @@
 //! only - nothing is swapped yet).
 
 use std::io::Write;
+use std::sync::atomic::{AtomicI32, AtomicUsize, Ordering};
 
 fn plugin_dir() -> Option<std::path::PathBuf> {
     let data = match std::env::var_os("XDG_DATA_HOME") {
@@ -115,6 +116,98 @@ fn gateway_records(segs: &[(usize, usize, i32)], target: usize, name_len: usize)
     slots
 }
 
+// --- gateway handler ABI (from Phoenix's Rust layout, x86-64) ---
+// Matches the record we validate: {name_ptr, name_len, handler}. The
+// event is {name, data, rest} and the desktop handler returns a
+// 96-byte result struct that we only ever relay unchanged.
+#[repr(C)]
+struct RawStr {
+    ptr: *const u8,
+    len: usize,
+}
+
+#[repr(C)]
+struct GatewayEvent {
+    name: RawStr,
+    data: RawStr,
+    rest: [u64; 4],
+}
+
+#[repr(C)]
+struct HandlerResult {
+    words: [u64; 12],
+}
+
+type GatewayHandler = unsafe extern "C" fn(*mut libc::c_void, *const GatewayEvent, *mut libc::c_void) -> HandlerResult;
+
+static mut ORIGINAL: Option<GatewayHandler> = None;
+static CALLS: AtomicUsize = AtomicUsize::new(0);
+static LOG_FD: AtomicI32 = AtomicI32::new(-1);
+
+// Pass-through detour: logs the first calls, then returns exactly
+// what Phoenix's own handler returned. It never invents a result.
+unsafe extern "C" fn detour(
+    ctx: *mut libc::c_void,
+    event: *const GatewayEvent,
+    arg: *mut libc::c_void,
+) -> HandlerResult {
+    let n = CALLS.fetch_add(1, Ordering::Relaxed);
+    if n < 8 {
+        let fd = LOG_FD.load(Ordering::Relaxed);
+        if fd >= 0 {
+            let line = b"detour: MESSAGE_CREATE handler called\n";
+            libc::write(fd, line.as_ptr() as *const libc::c_void, line.len());
+        }
+    }
+    match ORIGINAL {
+        Some(orig) => orig(ctx, event, arg),
+        None => HandlerResult { words: [0; 12] },
+    }
+}
+
+// Protection of `addr` from /proc/self/maps: (start, end, writable).
+fn mapping_of(addr: usize) -> Option<(usize, usize, bool)> {
+    let maps = std::fs::read_to_string("/proc/self/maps").ok()?;
+    for line in maps.lines() {
+        let mut parts = line.split_whitespace();
+        let range = parts.next()?;
+        let perms = parts.next()?;
+        let (a, b) = range.split_once('-')?;
+        let a = usize::from_str_radix(a, 16).ok()?;
+        let b = usize::from_str_radix(b, 16).ok()?;
+        if addr >= a && addr < b {
+            return Some((a, b, perms.contains('w')));
+        }
+    }
+    None
+}
+
+// Swaps the handler pointer, keeping Phoenix's original for the
+// detour to call. Restores page protection if it had to relax it.
+unsafe fn install_detour(slot: usize) -> bool {
+    let Some((start, end, writable)) = mapping_of(slot) else {
+        return false;
+    };
+    if !writable {
+        let page = 4096;
+        let page_start = start & !(page - 1);
+        let len = end - page_start;
+        if libc::mprotect(page_start as *mut libc::c_void, len, libc::PROT_READ | libc::PROT_WRITE) != 0 {
+            return false;
+        }
+    }
+    let original = std::ptr::read_volatile(slot as *const GatewayHandler);
+    std::ptr::write_volatile(slot as *mut GatewayHandler, detour as GatewayHandler);
+    if !writable {
+        let page = 4096;
+        let page_start = start & !(page - 1);
+        let len = end - page_start;
+        libc::mprotect(page_start as *mut libc::c_void, len, libc::PROT_READ);
+    }
+    ORIGINAL = Some(original);
+    true
+}
+
 extern "C" fn init() {
     let pid = std::process::id();
     let plugins = plugin_dir()
@@ -134,6 +227,7 @@ extern "C" fn init() {
     let needle = b"MESSAGE_CREATE";
     let hits = find_bytes(&segs.segs, needle);
     log(&format!("MESSAGE_CREATE string hits: {}", hits.len()));
+    let mut validated = Vec::new();
     for hit in hits {
         let slots = gateway_records(&segs.segs, hit, needle.len());
         log(&format!(
@@ -145,6 +239,31 @@ extern "C" fn init() {
                 .map(|s| format!(" {s:#x}"))
                 .collect::<String>()
         ));
+        for slot in slots {
+            if !validated.contains(&slot) {
+                validated.push(slot);
+            }
+        }
+    }
+
+    // Installing the detour is opt-in until it has been verified against a
+    // real gateway session: CATCORD_RUNTIME_HOOK_MESSAGE_CREATE=1.
+    if std::env::var_os("CATCORD_RUNTIME_HOOK_MESSAGE_CREATE").is_none() {
+        return;
+    }
+    if validated.is_empty() {
+        log("hook: no MESSAGE_CREATE record found; not installed");
+        return;
+    }
+    if let Some(dir) = plugin_dir().and_then(|d| d.parent().map(|p| p.to_path_buf())) {
+        if let Ok(f) = std::fs::OpenOptions::new().create(true).append(true).open(dir.join("runtime.log")) {
+            use std::os::unix::io::IntoRawFd;
+            LOG_FD.store(f.into_raw_fd(), Ordering::Relaxed);
+        }
+    }
+    for slot in validated {
+        let installed = unsafe { install_detour(slot) };
+        log(&format!("hook: MESSAGE_CREATE detour at {slot:#x}: {}", if installed { "installed" } else { "failed" }));
     }
 }
 
@@ -157,4 +276,36 @@ static INIT: extern "C" fn() = init;
 #[no_mangle]
 pub extern "C" fn catcord_runtime_version() -> u32 {
     1
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    unsafe extern "C" fn fake_handler(
+        _ctx: *mut libc::c_void,
+        _event: *const GatewayEvent,
+        _arg: *mut libc::c_void,
+    ) -> HandlerResult {
+        HandlerResult { words: [7; 12] }
+    }
+
+    #[test]
+    fn detour_relays_the_original_result_unchanged() {
+        unsafe {
+            ORIGINAL = Some(fake_handler);
+            let result = detour(std::ptr::null_mut(), std::ptr::null(), std::ptr::null_mut());
+            assert_eq!(result.words, [7; 12]);
+            ORIGINAL = None;
+        }
+        assert_eq!(std::mem::size_of::<HandlerResult>(), 96);
+        assert_eq!(std::mem::size_of::<GatewayEvent>(), 64);
+    }
+
+    #[test]
+    fn mapping_lookup_finds_own_code() {
+        let addr = mapping_of(fake_handler as usize).expect("own code is mapped");
+        assert!(addr.0 <= fake_handler as usize);
+        assert!(addr.1 > fake_handler as usize);
+    }
 }
