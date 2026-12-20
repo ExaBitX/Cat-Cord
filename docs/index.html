@@ -16,7 +16,7 @@
   <div class="bg-glow bg-glow-b"></div>
   <header class="site-header">
     <a class="brand" href="#top">
-      <img src="assets/catcord-halo-256.png" alt="Cat-Cord logo" class="brand-mark">
+      <img src="assets/catcord-halo-256.png" alt="" class="brand-mark">
       <span>Cat-Cord</span>
     </a>
     <nav class="nav">
@@ -82,32 +82,32 @@
       </div>
       <div class="feature-grid">
         <article class="feature">
-          <div class="feature-icon">🛡️</div>
+          <div class="feature-icon" aria-hidden="true">🛡️</div>
           <h3>Access gate patch</h3>
           <p>Unlocks Phoenix access checks so you can actually use the client you installed.</p>
         </article>
         <article class="feature">
-          <div class="feature-icon">🧪</div>
+          <div class="feature-icon" aria-hidden="true">🧪</div>
           <h3>Experiments</h3>
           <p>Enables the Experiments settings page (without flipping every risky internal flag).</p>
         </article>
         <article class="feature">
-          <div class="feature-icon">🔕</div>
+          <div class="feature-icon" aria-hidden="true">🔕</div>
           <h3>Telemetry block</h3>
           <p>Neutralizes telemetry/crash-report upload hosts at the binary level. Strict and fail-closed.</p>
         </article>
         <article class="feature">
-          <div class="feature-icon">🌙</div>
+          <div class="feature-icon" aria-hidden="true">🌙</div>
           <h3>Background updates</h3>
           <p>New Canary build? Cat-Cord updates silently after you close Discord and nudges you to restart.</p>
         </article>
         <article class="feature">
-          <div class="feature-icon">🧩</div>
+          <div class="feature-icon" aria-hidden="true">🧩</div>
           <h3>Plugin system</h3>
           <p>A growing Cat-Cord plugin catalog, with ports inspired by Equicord where Phoenix makes them possible.</p>
         </article>
         <article class="feature">
-          <div class="feature-icon">⚡</div>
+          <div class="feature-icon" aria-hidden="true">⚡</div>
           <h3>Perf profile</h3>
           <p>Optional reduced-motion/animation profile for lighter, calmer Discord sessions.</p>
         </article>
@@ -119,28 +119,30 @@
         <div>
           <p class="eyebrow">Plugins</p>
           <h2>The Cat-Cord plugin catalog.</h2>
-          <p class="muted">Ports and originals, tracked honestly. "Available" means ready in Cat-Cord; "planned" means mapped from Equicord but not ported yet.</p>
+          <p class="muted">Ports and originals, tracked honestly. <strong>Available</strong>: working in Cat-Cord. <strong>Partial</strong>: implemented, in-app effect unverified. <strong>Planned</strong>: concept port feasible, not implemented. <strong>N/A</strong>: web-client-only plugin with no native Phoenix equivalent.</p>
         </div>
         <div class="plugin-stats">
-          <div class="stat"><span id="stat-total">0</span><label>Total</label></div>
-          <div class="stat"><span id="stat-available">0</span><label>Available</label></div>
-          <div class="stat"><span id="stat-planned">0</span><label>Planned</label></div>
+          <div class="stat"><span id="stat-total">–</span><span class="stat-label">Total</span></div>
+          <div class="stat"><span id="stat-available">–</span><span class="stat-label">Available</span></div>
+          <div class="stat"><span id="stat-partial">–</span><span class="stat-label">Partial</span></div>
+          <div class="stat"><span id="stat-planned">–</span><span class="stat-label">Planned</span></div>
+          <div class="stat"><span id="stat-na">–</span><span class="stat-label">N/A</span></div>
         </div>
       </div>
 
       <div class="feature-grid plugin-kinds">
         <article class="feature">
-          <div class="feature-icon">🔧</div>
+          <div class="feature-icon" aria-hidden="true">🔧</div>
           <h3>Built-in plugins</h3>
           <p>Binary patches and launcher behavior shipped with Cat-Cord. Toggle them with <code>--enable-plugin</code> / <code>--disable-plugin</code>.</p>
         </article>
         <article class="feature">
-          <div class="feature-icon">🪝</div>
+          <div class="feature-icon" aria-hidden="true">🪝</div>
           <h3>Hook plugins</h3>
           <p>Your own scripts (plugin.json + hook.sh) run by the launcher on pre-launch, post-update and update-failed. Install with <code>--install-plugin</code>.</p>
         </article>
         <article class="feature">
-          <div class="feature-icon">🧭</div>
+          <div class="feature-icon" aria-hidden="true">🧭</div>
           <h3>Equicord catalog</h3>
           <p>Mapped from Equicord with honest status. Web-client plugins can’t run natively on Phoenix unchanged, so ports land here as they’re made.</p>
         </article>
@@ -148,15 +150,19 @@
 
       <div class="plugins-toolbar">
         <input id="plugin-search" class="search" type="search" placeholder="Search plugins..." aria-label="Search plugins">
-        <div class="filters">
-          <button class="filter active" data-filter="all">All</button>
-          <button class="filter" data-filter="available">Available</button>
-          <button class="filter" data-filter="planned">Planned</button>
-          <button class="filter" data-filter="ported">Ported</button>
+        <div class="filters" role="group" aria-label="Filter plugins">
+          <button class="filter active" data-filter="all" aria-pressed="true">All</button>
+          <button class="filter" data-filter="available" aria-pressed="false">Available</button>
+          <button class="filter" data-filter="partial" aria-pressed="false">Partial</button>
+          <button class="filter" data-filter="planned" aria-pressed="false">Planned</button>
+          <button class="filter" data-filter="not-applicable" aria-pressed="false">N/A</button>
+          <button class="filter" data-filter="equicord" aria-pressed="false">Equicord source</button>
         </div>
       </div>
 
-      <div id="plugin-grid" class="plugin-grid" aria-live="polite"></div>
+      <p id="plugin-count" class="sr-only" role="status"></p>
+      <div id="plugin-grid" class="plugin-grid"></div>
+      <noscript><p class="empty">The plugin catalog needs JavaScript to load.</p></noscript>
     </section>
 
     <section class="panel small">
