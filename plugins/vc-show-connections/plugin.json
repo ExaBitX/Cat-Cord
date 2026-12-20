@@ -1,0 +1,16 @@
+{
+  "id": "vc-show-connections",
+  "name": "showConnections",
+  "description": "Icon size (px)",
+  "status": "not-applicable",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/showConnections",
+  "notes": "UI-heavy web-client plugin: 11 React/CSS/DOM refs over 306 lines (webpack=8); tied to Discord's web UI, no native Phoenix equivalent.",
+  "category": "other",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

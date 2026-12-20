@@ -1,0 +1,16 @@
+{
+  "id": "vc-vc-narrator",
+  "name": "vcNarrator",
+  "description": "Announces when users join, leave, or move voice channels via narrator",
+  "status": "not-applicable",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/vcNarrator",
+  "notes": "UI-heavy web-client plugin: 14 React/CSS/DOM refs over 485 lines (webpack=2); tied to Discord's web UI, no native Phoenix equivalent.",
+  "category": "other",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

@@ -1,0 +1,16 @@
+{
+  "id": "vc-vc-double-click",
+  "name": "vcDoubleClick",
+  "description": "Join voice chats via double click instead of single click",
+  "status": "planned",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/vcDoubleClick",
+  "notes": "Concept port feasible: small web surface (1 React/CSS/DOM refs over 117 lines; webpack=1). Needs a native Phoenix reimplementation.",
+  "category": "other",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

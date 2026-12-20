@@ -2,11 +2,11 @@
   "id": "eq-rich-presence",
   "name": "richPresence",
   "description": "Unified rich presence hub for AudioBookShelf, osu!, stats.fm, Jellyfin, Plex, Navidrome, and Gensokyo Radio.",
-  "status": "planned",
+  "status": "not-applicable",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+  "notes": "UI-heavy web-client plugin: 9 React/CSS/DOM refs over 3186 lines (webpack=9); tied to Discord's web UI, no native Phoenix equivalent.",
   "tags": [
     "equicord-port"
   ],

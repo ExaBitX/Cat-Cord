@@ -1,0 +1,16 @@
+{
+  "id": "vc-role-color-everywhere",
+  "name": "roleColorEverywhere",
+  "description": "Show role colors in chat mentions (including in the message box)",
+  "status": "not-applicable",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/roleColorEverywhere",
+  "notes": "UI-heavy web-client plugin: 9 React/CSS/DOM refs over 283 lines (webpack=2); tied to Discord's web UI, no native Phoenix equivalent.",
+  "category": "other",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

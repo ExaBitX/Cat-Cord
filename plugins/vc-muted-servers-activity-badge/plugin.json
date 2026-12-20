@@ -1,0 +1,16 @@
+{
+  "id": "vc-muted-servers-activity-badge",
+  "name": "mutedServersActivityBadge",
+  "description": "Keeps the servers activity badge visible even when server is muted.",
+  "status": "planned",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/mutedServersActivityBadge",
+  "notes": "Concept port feasible: small web surface (0 React/CSS/DOM refs over 25 lines; webpack=0). Needs a native Phoenix reimplementation.",
+  "category": "other",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

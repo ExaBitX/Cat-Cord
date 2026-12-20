@@ -1,0 +1,16 @@
+{
+  "id": "vc-web-pwa-browser",
+  "name": "webPWA.browser",
+  "description": "Imagine a place...",
+  "status": "not-applicable",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/webPWA.browser",
+  "notes": "UI-heavy web-client plugin: 11 React/CSS/DOM refs over 233 lines (webpack=5); tied to Discord's web UI, no native Phoenix equivalent.",
+  "category": "other",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

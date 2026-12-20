@@ -1,0 +1,16 @@
+{
+  "id": "vc-relationship-notifier",
+  "name": "relationshipNotifier",
+  "description": "Notifies you when a friend, group chat, or server removes you.",
+  "status": "planned",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/relationshipNotifier",
+  "notes": "Concept port feasible: small web surface (0 React/CSS/DOM refs over 528 lines; webpack=2). Needs a native Phoenix reimplementation.",
+  "category": "other",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

@@ -6,7 +6,7 @@
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+  "notes": "Concept port feasible: small web surface (0 React/CSS/DOM refs over 52 lines; webpack=1). Needs a native Phoenix reimplementation.",
   "tags": [
     "equicord-port"
   ],

@@ -2,11 +2,11 @@
   "id": "eq-collapsible-ui",
   "name": "collapsibleUi",
   "description": "Native collapsible channel, member, chat button, and user area surfaces.",
-  "status": "planned",
+  "status": "not-applicable",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+  "notes": "UI-heavy web-client plugin: 33 React/CSS/DOM refs over 721 lines (webpack=2); tied to Discord's web UI, no native Phoenix equivalent.",
   "tags": [
     "equicord-port"
   ],

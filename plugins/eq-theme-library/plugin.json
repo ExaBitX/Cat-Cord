@@ -2,11 +2,11 @@
   "id": "eq-theme-library",
   "name": "themeLibrary",
   "description": "A library of themes for Vencord.",
-  "status": "planned",
+  "status": "not-applicable",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+  "notes": "UI-heavy web-client plugin: 52 React/CSS/DOM refs over 1212 lines (webpack=26); tied to Discord's web UI, no native Phoenix equivalent.",
   "tags": [
     "equicord-port"
   ],

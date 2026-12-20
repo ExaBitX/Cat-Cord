@@ -1,0 +1,16 @@
+{
+  "id": "vc-dev-companion-dev",
+  "name": "devCompanion.dev",
+  "description": "Whether to notify when Dev Companion has automatically connected.",
+  "status": "not-applicable",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/devCompanion.dev",
+  "notes": "UI-heavy web-client plugin: 6 React/CSS/DOM refs over 1052 lines (webpack=16); tied to Discord's web UI, no native Phoenix equivalent.",
+  "category": "other",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

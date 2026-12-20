@@ -1,0 +1,17 @@
+{
+  "id": "vc-streamer-mode-on-stream",
+  "name": "streamerModeOnStream",
+  "description": "Automatically enables streamer mode when you start streaming in Discord",
+  "status": "available",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/streamerModeOnStream",
+  "notes": "Pref port (approximation): turns Streamer Mode on with personal info and invites hidden (--apply-pref-plugin).",
+  "category": "other",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false,
+  "mechanism": "prefs"
+}

@@ -1,0 +1,16 @@
+{
+  "id": "vc-web-context-menus-web",
+  "name": "webContextMenus.web",
+  "description": "Add back the Discord context menus for images, links and the chat input bar",
+  "status": "not-applicable",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/webContextMenus.web",
+  "notes": "UI-heavy web-client plugin: 10 React/CSS/DOM refs over 341 lines (webpack=8); tied to Discord's web UI, no native Phoenix equivalent.",
+  "category": "other",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

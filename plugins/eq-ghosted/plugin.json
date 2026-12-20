@@ -2,11 +2,11 @@
   "id": "eq-ghosted",
   "name": "ghosted",
   "description": "Show the ghost counter at the top of the server list",
-  "status": "planned",
+  "status": "not-applicable",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+  "notes": "UI-heavy web-client plugin: 27 React/CSS/DOM refs over 560 lines (webpack=9); tied to Discord's web UI, no native Phoenix equivalent.",
   "tags": [
     "equicord-port"
   ],

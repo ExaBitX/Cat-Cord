@@ -1,0 +1,16 @@
+{
+  "id": "vc-direct-file-download-desktop",
+  "name": "directFileDownload.desktop",
+  "description": "Directly download files from Discord instead of opening them in the browser",
+  "status": "planned",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/directFileDownload.desktop",
+  "notes": "Concept port feasible: small web surface (1 React/CSS/DOM refs over 68 lines; webpack=0). Needs a native Phoenix reimplementation.",
+  "category": "other",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

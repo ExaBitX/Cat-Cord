@@ -2,11 +2,11 @@
   "id": "eq-better-image-editor",
   "name": "betterImageEditor",
   "description": "How many pictures to keep on each shelf.",
-  "status": "planned",
+  "status": "not-applicable",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+  "notes": "UI-heavy web-client plugin: 62 React/CSS/DOM refs over 1138 lines (webpack=3); tied to Discord's web UI, no native Phoenix equivalent.",
   "tags": [
     "equicord-port"
   ],

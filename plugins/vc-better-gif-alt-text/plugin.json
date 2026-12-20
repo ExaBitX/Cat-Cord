@@ -1,0 +1,16 @@
+{
+  "id": "vc-better-gif-alt-text",
+  "name": "betterGifAltText",
+  "description": "Change GIF alt text from simply being 'GIF' to containing the gif tags / filename",
+  "status": "planned",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/betterGifAltText",
+  "notes": "Concept port feasible: small web surface (1 React/CSS/DOM refs over 73 lines; webpack=0). Needs a native Phoenix reimplementation.",
+  "category": "other",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

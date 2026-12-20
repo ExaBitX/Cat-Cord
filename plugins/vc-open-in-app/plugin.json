@@ -1,0 +1,16 @@
+{
+  "id": "vc-open-in-app",
+  "name": "openInApp",
+  "description": "Open Spotify links in the Spotify app",
+  "status": "planned",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/openInApp",
+  "notes": "Concept port feasible: small web surface (2 React/CSS/DOM refs over 206 lines; webpack=1). Needs a native Phoenix reimplementation.",
+  "category": "other",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

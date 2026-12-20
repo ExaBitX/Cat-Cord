@@ -1,0 +1,16 @@
+{
+  "id": "vc-override-forum-defaults",
+  "name": "overrideForumDefaults",
+  "description": "Which layout to use as default",
+  "status": "planned",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/overrideForumDefaults",
+  "notes": "Concept port feasible: small web surface (0 React/CSS/DOM refs over 55 lines; webpack=0). Needs a native Phoenix reimplementation.",
+  "category": "other",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

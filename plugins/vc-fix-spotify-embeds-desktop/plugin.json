@@ -1,0 +1,16 @@
+{
+  "id": "vc-fix-spotify-embeds-desktop",
+  "name": "fixSpotifyEmbeds.desktop",
+  "description": "The volume % to set for spotify embeds. Anything above 10% is veeeery loud",
+  "status": "planned",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/fixSpotifyEmbeds.desktop",
+  "notes": "Concept port feasible: small web surface (0 React/CSS/DOM refs over 91 lines; webpack=0). Needs a native Phoenix reimplementation.",
+  "category": "other",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

@@ -1,0 +1,16 @@
+{
+  "id": "vc-who-reacted",
+  "name": "whoReacted",
+  "description": "While this is enabled, clicking a reacting user's avatar will open their profile instead of adding the reaction",
+  "status": "not-applicable",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/whoReacted",
+  "notes": "UI-heavy web-client plugin: 53 React/CSS/DOM refs over 225 lines (webpack=1); tied to Discord's web UI, no native Phoenix equivalent.",
+  "category": "other",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

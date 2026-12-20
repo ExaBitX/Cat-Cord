@@ -2,11 +2,11 @@
   "id": "eq-wiggly-text",
   "name": "wigglyText",
   "description": "Animation intensity in px",
-  "status": "planned",
+  "status": "not-applicable",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+  "notes": "UI-heavy web-client plugin: 18 React/CSS/DOM refs over 235 lines (webpack=0); tied to Discord's web UI, no native Phoenix equivalent.",
   "tags": [
     "equicord-port"
   ],

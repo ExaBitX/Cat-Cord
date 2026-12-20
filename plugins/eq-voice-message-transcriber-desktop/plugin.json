@@ -2,11 +2,11 @@
   "id": "eq-voice-message-transcriber-desktop",
   "name": "voiceMessageTranscriber.desktop",
   "description": "On-device transcriptions for voice messages powered by Whisper",
-  "status": "planned",
+  "status": "not-applicable",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+  "notes": "UI-heavy web-client plugin: 48 React/CSS/DOM refs over 1258 lines (webpack=7); tied to Discord's web UI, no native Phoenix equivalent.",
   "tags": [
     "equicord-port"
   ],

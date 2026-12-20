@@ -1,0 +1,16 @@
+{
+  "id": "vc-no-server-emojis",
+  "name": "noServerEmojis",
+  "description": "The types of emojis to show in the autocomplete menu.",
+  "status": "planned",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/noServerEmojis",
+  "notes": "Concept port feasible: small web surface (0 React/CSS/DOM refs over 57 lines; webpack=1). Needs a native Phoenix reimplementation.",
+  "category": "other",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

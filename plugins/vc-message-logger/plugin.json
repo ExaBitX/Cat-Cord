@@ -1,0 +1,16 @@
+{
+  "id": "vc-message-logger",
+  "name": "messageLogger",
+  "description": "The style of deleted messages",
+  "status": "not-applicable",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/messageLogger",
+  "notes": "UI-heavy web-client plugin: 50 React/CSS/DOM refs over 1434 lines (webpack=4); tied to Discord's web UI, no native Phoenix equivalent.",
+  "category": "other",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

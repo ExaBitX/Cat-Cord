@@ -2,11 +2,11 @@
   "id": "eq-github-repos",
   "name": "githubRepos",
   "description": "Show repository stars",
-  "status": "planned",
+  "status": "not-applicable",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+  "notes": "UI-heavy web-client plugin: 77 React/CSS/DOM refs over 835 lines (webpack=10); tied to Discord's web UI, no native Phoenix equivalent.",
   "tags": [
     "equicord-port"
   ],

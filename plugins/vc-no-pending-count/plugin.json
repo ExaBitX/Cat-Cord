@@ -1,0 +1,16 @@
+{
+  "id": "vc-no-pending-count",
+  "name": "noPendingCount",
+  "description": "Hide incoming friend requests count",
+  "status": "planned",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/noPendingCount",
+  "notes": "Concept port feasible: small web surface (0 React/CSS/DOM refs over 98 lines; webpack=2). Needs a native Phoenix reimplementation.",
+  "category": "other",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

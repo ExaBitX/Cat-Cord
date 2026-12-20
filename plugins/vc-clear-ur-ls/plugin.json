@@ -1,0 +1,16 @@
+{
+  "id": "vc-clear-ur-ls",
+  "name": "clearURLs",
+  "description": "Automatically removes tracking elements from URLs you send",
+  "status": "planned",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/clearURLs",
+  "notes": "Concept port feasible: small web surface (0 React/CSS/DOM refs over 148 lines; webpack=4). Needs a native Phoenix reimplementation.",
+  "category": "other",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

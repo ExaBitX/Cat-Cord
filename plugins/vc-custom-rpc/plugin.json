@@ -1,0 +1,16 @@
+{
+  "id": "vc-custom-rpc",
+  "name": "customRPC",
+  "description": "Whether to show the presence",
+  "status": "not-applicable",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/customRPC",
+  "notes": "UI-heavy web-client plugin: 14 React/CSS/DOM refs over 862 lines (webpack=5); tied to Discord's web UI, no native Phoenix equivalent.",
+  "category": "other",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

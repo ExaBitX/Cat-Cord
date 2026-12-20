@@ -1,0 +1,17 @@
+{
+  "id": "vc-always-animate",
+  "name": "alwaysAnimate",
+  "description": "Always animate server icons, avatars, decor and more",
+  "status": "available",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/alwaysAnimate",
+  "notes": "Pref port: clears reduced_motion and turns gif/emoji/sticker animation back on (--apply-pref-plugin).",
+  "category": "other",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false,
+  "mechanism": "prefs"
+}

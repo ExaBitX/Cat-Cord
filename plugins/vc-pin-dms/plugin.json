@@ -1,0 +1,16 @@
+{
+  "id": "vc-pin-dms",
+  "name": "pinDms",
+  "description": "Which order should pinned DMs be displayed in?",
+  "status": "not-applicable",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/pinDms",
+  "notes": "UI-heavy web-client plugin: 28 React/CSS/DOM refs over 953 lines (webpack=10); tied to Discord's web UI, no native Phoenix equivalent.",
+  "category": "other",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

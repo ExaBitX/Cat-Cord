@@ -1,0 +1,16 @@
+{
+  "id": "vc-fake-nitro",
+  "name": "fakeNitro",
+  "description": "Allows sending fake emojis (also bypasses missing permission to use custom emojis)",
+  "status": "not-applicable",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/fakeNitro",
+  "notes": "UI-heavy web-client plugin: 12 React/CSS/DOM refs over 992 lines (webpack=17); tied to Discord's web UI, no native Phoenix equivalent.",
+  "category": "other",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

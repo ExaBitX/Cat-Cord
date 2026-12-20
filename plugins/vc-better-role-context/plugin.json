@@ -1,0 +1,16 @@
+{
+  "id": "vc-better-role-context",
+  "name": "betterRoleContext",
+  "description": "File format to use when viewing role icons",
+  "status": "not-applicable",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/betterRoleContext",
+  "notes": "UI-heavy web-client plugin: 15 React/CSS/DOM refs over 332 lines (webpack=4); tied to Discord's web UI, no native Phoenix equivalent.",
+  "category": "other",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

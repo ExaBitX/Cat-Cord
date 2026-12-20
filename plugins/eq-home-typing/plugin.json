@@ -2,11 +2,11 @@
   "id": "eq-home-typing",
   "name": "homeTyping",
   "description": "Changes the home button to a typing indicator if someone in your dms is typing",
-  "status": "planned",
+  "status": "not-applicable",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+  "notes": "UI-heavy web-client plugin: 6 React/CSS/DOM refs over 53 lines (webpack=4); tied to Discord's web UI, no native Phoenix equivalent.",
   "tags": [
     "equicord-port"
   ],

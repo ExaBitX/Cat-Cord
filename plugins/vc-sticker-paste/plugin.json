@@ -1,0 +1,16 @@
+{
+  "id": "vc-sticker-paste",
+  "name": "stickerPaste",
+  "description": "Makes picking a sticker in the sticker picker insert it into the chatbox instead of instantly sending",
+  "status": "planned",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/stickerPaste",
+  "notes": "Concept port feasible: small web surface (0 React/CSS/DOM refs over 27 lines; webpack=0). Needs a native Phoenix reimplementation.",
+  "category": "other",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

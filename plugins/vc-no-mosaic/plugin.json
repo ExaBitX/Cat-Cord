@@ -1,0 +1,16 @@
+{
+  "id": "vc-no-mosaic",
+  "name": "noMosaic",
+  "description": "Play videos without carousel modal",
+  "status": "planned",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/noMosaic",
+  "notes": "Concept port feasible: small web surface (0 React/CSS/DOM refs over 57 lines; webpack=1). Needs a native Phoenix reimplementation.",
+  "category": "other",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

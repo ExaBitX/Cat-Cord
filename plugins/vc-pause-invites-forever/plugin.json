@@ -1,0 +1,16 @@
+{
+  "id": "vc-pause-invites-forever",
+  "name": "pauseInvitesForever",
+  "description": "Brings back the option to pause invites indefinitely that stupit Discord removed.",
+  "status": "planned",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/pauseInvitesForever",
+  "notes": "Concept port feasible: small web surface (1 React/CSS/DOM refs over 79 lines; webpack=2). Needs a native Phoenix reimplementation.",
+  "category": "other",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

@@ -2,11 +2,11 @@
   "id": "eq-zip-preview",
   "name": "zipPreview",
   "description": "Previews ZIP contents inside file attachments.",
-  "status": "planned",
+  "status": "not-applicable",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+  "notes": "UI-heavy web-client plugin: 46 React/CSS/DOM refs over 810 lines (webpack=2); tied to Discord's web UI, no native Phoenix equivalent.",
   "tags": [
     "equicord-port"
   ],

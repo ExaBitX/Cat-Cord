@@ -1,0 +1,16 @@
+{
+  "id": "vc-dont-round-my-timestamps",
+  "name": "dontRoundMyTimestamps",
+  "description": "Always rounds relative timestamps down, so 7.6y becomes 7y instead of 8y",
+  "status": "planned",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/dontRoundMyTimestamps",
+  "notes": "Concept port feasible: small web surface (0 React/CSS/DOM refs over 36 lines; webpack=1). Needs a native Phoenix reimplementation.",
+  "category": "other",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

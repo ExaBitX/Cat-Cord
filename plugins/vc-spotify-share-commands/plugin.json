@@ -1,0 +1,16 @@
+{
+  "id": "vc-spotify-share-commands",
+  "name": "spotifyShareCommands",
+  "description": "Share your current Spotify ${name} in chat",
+  "status": "planned",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/spotifyShareCommands",
+  "notes": "Concept port feasible: small web surface (0 React/CSS/DOM refs over 76 lines; webpack=1). Needs a native Phoenix reimplementation.",
+  "category": "other",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

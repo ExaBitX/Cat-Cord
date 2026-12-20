@@ -2,11 +2,11 @@
   "id": "eq-gif-maker",
   "name": "gifMaker",
   "description": "Port of Equicord plugin 'gifMaker' for Cat-Cord/Phoenix.",
-  "status": "planned",
+  "status": "not-applicable",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+  "notes": "UI-heavy web-client plugin: 59 React/CSS/DOM refs over 1675 lines (webpack=6); tied to Discord's web UI, no native Phoenix equivalent.",
   "tags": [
     "equicord-port"
   ],

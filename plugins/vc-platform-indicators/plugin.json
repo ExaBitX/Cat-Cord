@@ -1,0 +1,16 @@
+{
+  "id": "vc-platform-indicators",
+  "name": "platformIndicators",
+  "description": "Show indicators in the member list",
+  "status": "planned",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/platformIndicators",
+  "notes": "Concept port feasible: small web surface (4 React/CSS/DOM refs over 272 lines; webpack=2). Needs a native Phoenix reimplementation.",
+  "category": "other",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

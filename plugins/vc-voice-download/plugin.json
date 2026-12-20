@@ -1,0 +1,16 @@
+{
+  "id": "vc-voice-download",
+  "name": "voiceDownload",
+  "description": "Adds a download to voice messages. (Opens a new browser tab)",
+  "status": "planned",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/voiceDownload",
+  "notes": "Concept port feasible: small web surface (1 React/CSS/DOM refs over 56 lines; webpack=0). Needs a native Phoenix reimplementation.",
+  "category": "other",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

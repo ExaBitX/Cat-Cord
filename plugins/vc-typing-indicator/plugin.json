@@ -1,0 +1,16 @@
+{
+  "id": "vc-typing-indicator",
+  "name": "typingIndicator",
+  "description": "Whether to show the typing indicator for the currently selected channel",
+  "status": "not-applicable",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/typingIndicator",
+  "notes": "UI-heavy web-client plugin: 7 React/CSS/DOM refs over 194 lines (webpack=4); tied to Discord's web UI, no native Phoenix equivalent.",
+  "category": "other",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

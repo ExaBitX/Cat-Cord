@@ -279,6 +279,7 @@ if [ -f "$RECEIPT" ]; then
   bu=$(sed -n 's/.*"background-updates"[[:space:]]*:[[:space:]]*\([^,}]*\).*/\1/p' "$RECEIPT" | head -n 1 | tr -d ' ')
   [ -n "$su" ] && plugin_self_update=$su
   [ -n "$bu" ] && plugin_background_updates=$bu
+  pref_plugins=$(tr -d '\n' < "$RECEIPT" 2>/dev/null | sed -n 's/.*"pref_plugins"[[:space:]]*:[[:space:]]*\[\([^]]*\)\].*/\1/p' | tr ',' ' ' | tr -d '" ')
 fi
 case $installed in
   ''|*[!0-9.]*|.*.*.*.*) exec "$REAL" "$@" ;;
@@ -347,6 +348,10 @@ if version_lt "$installed" "$latest"; then
     [ -n "$ch" ] || ch="$channel"
 
     set -- --channel "$ch" --install-dir "$INSTALL_DIR"
+    for _pid in ${pref_plugins:-}; do
+      case $_pid in *[!a-zA-Z0-9_-]*) continue ;; esac
+      set -- "$@" --enable-plugin "$_pid"
+    done
     [ "$ex" = "false" ] && set -- "$@" --no-experiments
     [ "$tb" = "false" ] && set -- "$@" --allow-telemetry
     [ "$cr" = "true" ] && set -- "$@" --no-cef
@@ -413,6 +418,9 @@ const BUILTIN_PLUGINS: &[BuiltinPlugin] = &[
     BuiltinPlugin { id: "catcord-self-update", name: "Cat-Cord Self Update", description: "Refreshes Cat-Cord tooling from GitHub releases.", kind: "launcher", default_enabled: true },
     BuiltinPlugin { id: "perf-profile", name: "Performance Profile", description: "Reduced-motion/animation profile.", kind: "setting", default_enabled: false },
     BuiltinPlugin { id: "no-cef", name: "No CEF", description: "Removes embedded Chromium (saves space, breaks webviews).", kind: "setting", default_enabled: false },
+    BuiltinPlugin { id: "eq-advanced-permissions", name: "Advanced Permissions", description: "Uses Discord's full permissions editor instead of the simplified card.", kind: "prefs", default_enabled: false },
+    BuiltinPlugin { id: "vc-always-animate", name: "Always Animate", description: "Forces emoji/sticker animations and GIF autoplay on.", kind: "prefs", default_enabled: false },
+    BuiltinPlugin { id: "vc-streamer-mode-on-stream", name: "Streamer Mode", description: "Turns Streamer Mode on (hides personal info and invites).", kind: "prefs", default_enabled: false },
 ];
 
 const EXE_CANDIDATES: [&str; 4] = ["DiscordCanary", "DiscordDevelopment", "DiscordPTB", "Discord"];
@@ -436,6 +444,7 @@ USAGE:
     catcord-patch --list-plugins
     catcord-patch --install-plugin DIR
     catcord-patch --remove-plugin ID
+    catcord-patch --apply-pref-plugin ID
     catcord-patch --uninstall [--install-dir DIR]
     catcord-patch --help
 
@@ -457,6 +466,7 @@ struct Opts {
     update_check: bool,
     self_update: bool,
     perf_profile: bool,
+    pref_plugins: Vec<String>,
 }
 
 struct Manifest {
@@ -581,6 +591,14 @@ fn main() {
         }
         return;
     }
+    if let Some(i) = args.iter().position(|a| a == "--apply-pref-plugin") {
+        let Some(id) = args.get(i + 1) else {
+            eprintln!("catcord-patch: --apply-pref-plugin needs a plugin id");
+            std::process::exit(1);
+        };
+        apply_named_pref_plugin(id);
+        return;
+    }
     if let Some(i) = args.iter().position(|a| a == "--remove-plugin") {
         let Some(id) = args.get(i + 1) else {
             eprintln!("catcord-patch: --remove-plugin needs a plugin id");
@@ -616,6 +634,7 @@ fn parse_args(args: &[String]) -> Result<Opts> {
         update_check: true,
         self_update: true,
         perf_profile: false,
+        pref_plugins: Vec::new(),
     };
     let mut i = 0;
     while i < args.len() {
@@ -667,6 +686,15 @@ fn parse_args(args: &[String]) -> Result<Opts> {
 fn apply_plugin_toggle(opts: &mut Opts, id: &str, enabled: bool) -> Result<()> {
     if !BUILTIN_PLUGINS.iter().any(|p| p.id == id) {
         return Err(format!("unknown plugin '{id}' (run --list-plugins)").into());
+    }
+    if BUILTIN_PLUGINS.iter().any(|p| p.id == id && p.kind == "prefs") {
+        opts.pref_plugins.retain(|x| x != id);
+        if enabled {
+            opts.pref_plugins.push(id.to_string());
+        }
+        let state = if enabled { "enabled" } else { "disabled" };
+        println!("plugin {state}: {id}");
+        return Ok(());
     }
     match id {
         "access-gate-unlock" => {
@@ -823,6 +851,7 @@ fn run(opts: Opts) -> Result<()> {
         "update_check": opts.update_check,
         "perf_profile": opts.perf_profile,
         "plugins": plugins_state,
+        "pref_plugins": opts.pref_plugins,
         "exe": exe.to_string_lossy(),
         "installed_at": installed_at,
     });
@@ -835,6 +864,9 @@ fn run(opts: Opts) -> Result<()> {
 
     if opts.perf_profile {
         apply_perf_profile();
+    }
+    for id in &opts.pref_plugins {
+        apply_named_pref_plugin(id);
     }
 
     println!("\nInstalled patched Phoenix {version} to {}", opts.install_dir.display());
@@ -1861,6 +1893,138 @@ fn install_launcher_wrapper(install_dir: &Path, exe_rel: &Path) -> Result<PathBu
 // itself a JSON string inside the prefs object, so it is parsed,
 // edited and re-serialized. Reversible in Discord's appearance
 // settings.
+// Runs `f` on the JSON object stored at `key` of device_prefs.json.
+// Existing keys only; the file is left untouched when nothing changed.
+fn with_pref_object(key: &str, f: &dyn Fn(&mut serde_json::Map<String, serde_json::Value>) -> usize) {
+    let prefs_path = match home() {
+        Ok(h) => h.join(".local/share/discord-phoenix/device_prefs.json"),
+        Err(e) => {
+            println!("prefs: no home dir ({e}); skipping");
+            return;
+        }
+    };
+    let text = match fs::read_to_string(&prefs_path) {
+        Ok(t) => t,
+        Err(e) => {
+            println!("prefs: cannot read {} ({e}); run Discord once first, then reinstall", prefs_path.display());
+            return;
+        }
+    };
+    let mut prefs: serde_json::Value = match serde_json::from_str(&text) {
+        Ok(v) => v,
+        Err(e) => {
+            println!("prefs: device prefs don't parse ({e}); skipping");
+            return;
+        }
+    };
+    let Some(obj) = prefs.as_object_mut() else {
+        println!("prefs: device prefs is not a JSON object; skipping");
+        return;
+    };
+    if seed_pref(obj, key, f) == 0 {
+        println!("prefs: {key} already set (or key missing)");
+        return;
+    }
+    match fs::write(&prefs_path, serde_json::to_string(&prefs).unwrap_or(text) + "\n") {
+        Ok(()) => println!("prefs: {key} updated in {}", prefs_path.display()),
+        Err(e) => println!("warning: could not write device prefs: {e}"),
+    }
+}
+
+// Sets a top-level scalar pref, but only when the key already exists
+// (never creates a half-initialized prefs file).
+fn set_scalar_pref(key: &str, value: serde_json::Value) {
+    let prefs_path = match home() {
+        Ok(h) => h.join(".local/share/discord-phoenix/device_prefs.json"),
+        Err(e) => {
+            println!("prefs: no home dir ({e}); skipping");
+            return;
+        }
+    };
+    let text = match fs::read_to_string(&prefs_path) {
+        Ok(t) => t,
+        Err(e) => {
+            println!("prefs: cannot read {} ({e}); run Discord once first, then reinstall", prefs_path.display());
+            return;
+        }
+    };
+    let mut prefs: serde_json::Value = match serde_json::from_str(&text) {
+        Ok(v) => v,
+        Err(e) => {
+            println!("prefs: device prefs don't parse ({e}); skipping");
+            return;
+        }
+    };
+    let Some(obj) = prefs.as_object_mut() else {
+        println!("prefs: device prefs is not a JSON object; skipping");
+        return;
+    };
+    match obj.get(key) {
+        None => {
+            println!("prefs: {key} not present; skipping");
+            return;
+        }
+        Some(cur) if *cur == value => {
+            println!("prefs: {key} already set");
+            return;
+        }
+        Some(_) => {}
+    }
+    obj.insert(key.to_string(), value);
+    match fs::write(&prefs_path, serde_json::to_string(&prefs).unwrap_or(text) + "\n") {
+        Ok(()) => println!("prefs: {key} updated in {}", prefs_path.display()),
+        Err(e) => println!("warning: could not write device prefs: {e}"),
+    }
+}
+
+fn apply_named_pref_plugin(id: &str) {
+    match id {
+        // Equicord advancedPermissions: full permissions editor.
+        "eq-advanced-permissions" => {
+            set_scalar_pref("libdiscord.channel_permissions.advanced_mode", serde_json::json!("true"))
+        }
+        // Vencord alwaysAnimate: opposite of the perf profile.
+        "vc-always-animate" => {
+            with_pref_object("desktop.appearance", &|m| {
+                if m.get("reduced_motion") == Some(&serde_json::json!(false)) {
+                    0
+                } else {
+                    m.insert("reduced_motion".into(), false.into());
+                    1
+                }
+            });
+            with_pref_object("libdiscord.user_settings.motion_overrides", &|m| {
+                let mut n = 0;
+                for k in ["gif_auto_play", "animate_emoji", "animate_stickers"] {
+                    if m.contains_key(k) && m.get(k) != Some(&serde_json::json!(true)) {
+                        m.insert(k.into(), true.into());
+                        n += 1;
+                    }
+                }
+                n
+            });
+        }
+        // Vencord streamerModeOnStream: approximate by turning
+        // Streamer Mode on with personal info and invites hidden.
+        "vc-streamer-mode-on-stream" => {
+            with_pref_object("desktop.appearance", &|m| {
+                let Some(streamer) = m.get_mut("streamer").and_then(|v| v.as_object_mut()) else {
+                    return 0;
+                };
+                let mut n = 0;
+                for (k, v) in [("enabled", true), ("hide_personal_info", true), ("hide_invites", true)] {
+                    if streamer.get(k) != Some(&serde_json::json!(v)) {
+                        streamer.insert(k.into(), v.into());
+                        n += 1;
+                    }
+                }
+                n
+            });
+        }
+        other => println!("warning: no pref implementation for plugin '{other}'"),
+    }
+}
+
 fn apply_perf_profile() {
     let prefs_path = match home() {
         Ok(h) => h.join(".local/share/discord-phoenix/device_prefs.json"),

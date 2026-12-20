@@ -1,0 +1,16 @@
+{
+  "id": "vc-jump-to-top",
+  "name": "jumpToTop",
+  "description": "Adds a button to jump to the first message in a channel",
+  "status": "planned",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/jumpToTop",
+  "notes": "Concept port feasible: small web surface (0 React/CSS/DOM refs over 54 lines; webpack=4). Needs a native Phoenix reimplementation.",
+  "category": "other",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

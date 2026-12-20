@@ -1,0 +1,17 @@
+{
+  "id": "vc-experiments",
+  "name": "experiments",
+  "description": "Change the Help (?) toolbar button (top right in chat) to Discord's developer menu",
+  "status": "available",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/experiments",
+  "notes": "Covered by the Cat-Cord experiments-unlock built-in plugin (Experiments settings page).",
+  "category": "other",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false,
+  "mechanism": "patch"
+}

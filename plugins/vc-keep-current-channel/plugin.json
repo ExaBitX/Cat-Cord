@@ -1,0 +1,16 @@
+{
+  "id": "vc-keep-current-channel",
+  "name": "keepCurrentChannel",
+  "description": "Attempt to navigate to the channel you were in before switching accounts or loading Discord.",
+  "status": "planned",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/keepCurrentChannel",
+  "notes": "Concept port feasible: small web surface (0 React/CSS/DOM refs over 112 lines; webpack=1). Needs a native Phoenix reimplementation.",
+  "category": "other",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

@@ -1,0 +1,16 @@
+{
+  "id": "vc-review-db",
+  "name": "reviewDB",
+  "description": "Review other users (Adds a new settings to profiles)",
+  "status": "not-applicable",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/reviewDB",
+  "notes": "UI-heavy web-client plugin: 67 React/CSS/DOM refs over 1566 lines (webpack=23); tied to Discord's web UI, no native Phoenix equivalent.",
+  "category": "other",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

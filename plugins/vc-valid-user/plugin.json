@@ -1,0 +1,16 @@
+{
+  "id": "vc-valid-user",
+  "name": "validUser",
+  "description": "Active Developer",
+  "status": "not-applicable",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/validUser",
+  "notes": "UI-heavy web-client plugin: 15 React/CSS/DOM refs over 207 lines (webpack=2); tied to Discord's web UI, no native Phoenix equivalent.",
+  "category": "other",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

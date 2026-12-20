@@ -2,11 +2,11 @@
   "id": "eq-whitelisted-emojis",
   "name": "whitelistedEmojis",
   "description": "Hide default Unicode emojis from the autocomplete unless whitelisted.",
-  "status": "planned",
+  "status": "not-applicable",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+  "notes": "UI-heavy web-client plugin: 20 React/CSS/DOM refs over 457 lines (webpack=1); tied to Discord's web UI, no native Phoenix equivalent.",
   "tags": [
     "equicord-port"
   ],

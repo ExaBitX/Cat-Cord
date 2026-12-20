@@ -1,0 +1,16 @@
+{
+  "id": "vc-valid-reply",
+  "name": "validReply",
+  "description": "Fixes \"Message could not be loaded\" upon hovering over the reply",
+  "status": "planned",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/validReply",
+  "notes": "Concept port feasible: small web surface (0 React/CSS/DOM refs over 109 lines; webpack=2). Needs a native Phoenix reimplementation.",
+  "category": "other",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

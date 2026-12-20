@@ -1,0 +1,16 @@
+{
+  "id": "vc-crash-handler",
+  "name": "crashHandler",
+  "description": "Whether to attempt to prevent Discord crashes.",
+  "status": "planned",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/crashHandler",
+  "notes": "Concept port feasible: small web surface (1 React/CSS/DOM refs over 211 lines; webpack=2). Needs a native Phoenix reimplementation.",
+  "category": "other",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

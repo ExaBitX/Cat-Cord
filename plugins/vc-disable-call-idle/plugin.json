@@ -1,0 +1,16 @@
+{
+  "id": "vc-disable-call-idle",
+  "name": "disableCallIdle",
+  "description": "Disables automatically getting kicked from a DM voice call after 3 minutes and being moved to an AFK voice channel.",
+  "status": "planned",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/disableCallIdle",
+  "notes": "Concept port feasible: small web surface (0 React/CSS/DOM refs over 45 lines; webpack=0). Needs a native Phoenix reimplementation.",
+  "category": "other",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

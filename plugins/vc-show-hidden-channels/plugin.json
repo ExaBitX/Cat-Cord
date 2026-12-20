@@ -1,0 +1,16 @@
+{
+  "id": "vc-show-hidden-channels",
+  "name": "showHiddenChannels",
+  "description": "Which hidden channels to show. Other hidden channels only show their name and topic if Discord didn't hide them, but in voice channels you can still see who's connected.",
+  "status": "not-applicable",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/showHiddenChannels",
+  "notes": "UI-heavy web-client plugin: 50 React/CSS/DOM refs over 1034 lines (webpack=8); tied to Discord's web UI, no native Phoenix equivalent.",
+  "category": "other",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}
