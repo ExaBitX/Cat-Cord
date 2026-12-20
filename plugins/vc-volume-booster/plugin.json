@@ -2,12 +2,12 @@
   "id": "vc-volume-booster",
   "name": "volumeBooster",
   "description": "Volume Multiplier",
-  "status": "planned",
+  "status": "partial",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
   "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/volumeBooster",
-  "notes": "No UI code in source (jsx=0 react=0 dom=0 css=0 webpack=0 vencord-api=1 lines=151); logic-level plugin, so the concept can be reimplemented natively in Cat-Cord.",
+  "notes": "Pref port: sets libdiscord.voice.output_volume to 200 (verified on a prefs copy). In-app effect unverified.",
   "category": "other",
   "tags": [
     "equicord-port"
@@ -21,5 +21,6 @@
     "css": 0,
     "webpack": 0,
     "vencord_api": 1
-  }
+  },
+  "mechanism": "prefs"
 }

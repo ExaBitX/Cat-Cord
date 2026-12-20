@@ -428,6 +428,7 @@ const BUILTIN_PLUGINS: &[BuiltinPlugin] = &[
     BuiltinPlugin { id: "keep-stream-preview", name: "Keep Stream Preview", description: "Keeps your own stream preview running when Discord is unfocused.", kind: "prefs", default_enabled: false },
     BuiltinPlugin { id: "start-minimized", name: "Start Minimized", description: "Starts Discord minimized to the tray (key created if missing).", kind: "prefs", default_enabled: false },
     BuiltinPlugin { id: "minimize-to-tray", name: "Minimize to Tray", description: "Minimizing hides Discord to the tray (key created if missing).", kind: "prefs", default_enabled: false },
+    BuiltinPlugin { id: "vc-volume-booster", name: "Volume Booster", description: "Raises voice output volume past 100%.", kind: "prefs", default_enabled: false },
 ];
 
 const EXE_CANDIDATES: [&str; 4] = ["DiscordCanary", "DiscordDevelopment", "DiscordPTB", "Discord"];
@@ -2117,6 +2118,11 @@ fn apply_named_pref_plugin(id: &str) {
         }
         "minimize-to-tray" => {
             set_scalar_pref_opts("desktop.system.minimize_to_tray", serde_json::json!(true), true)
+        }
+        // Vencord volumeBooster: raise the voice output volume past the
+        // slider's 100% cap.
+        "vc-volume-booster" => {
+            set_scalar_pref("libdiscord.voice.output_volume", serde_json::json!(200))
         }
         // Cat-Cord original: don't duck other audio while streaming.
         "no-stream-attenuation" => {
