@@ -1,0 +1,14 @@
+{
+  "id": "eq-better-time-mention",
+  "name": "betterTimeMention",
+  "description": "Lets @time take durations like 24m or 2 hours and zoned times like UTC 02:45, 0300 GMT+2 or Europe/Berlin 15:00.",
+  "status": "planned",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

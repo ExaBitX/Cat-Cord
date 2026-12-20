@@ -1,0 +1,14 @@
+{
+  "id": "eq-streaming-codec-disabler",
+  "name": "streamingCodecDisabler",
+  "description": "Make Discord not consider using AV1 for streaming and cameras.",
+  "status": "planned",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

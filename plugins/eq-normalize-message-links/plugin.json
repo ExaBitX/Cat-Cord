@@ -1,0 +1,14 @@
+{
+  "id": "eq-normalize-message-links",
+  "name": "normalizeMessageLinks",
+  "description": "Strip canary/ptb from message links",
+  "status": "planned",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

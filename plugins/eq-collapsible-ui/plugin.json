@@ -1,0 +1,14 @@
+{
+  "id": "eq-collapsible-ui",
+  "name": "collapsibleUi",
+  "description": "Native collapsible channel, member, chat button, and user area surfaces.",
+  "status": "planned",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

@@ -1,0 +1,14 @@
+{
+  "id": "eq-base-decoder",
+  "name": "baseDecoder",
+  "description": "Change the button to decode base64 content of any message.",
+  "status": "planned",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

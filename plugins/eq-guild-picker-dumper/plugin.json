@@ -1,0 +1,14 @@
+{
+  "id": "eq-guild-picker-dumper",
+  "name": "guildPickerDumper",
+  "description": "Context menu to dump and download a server's emojis and stickers.",
+  "status": "planned",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

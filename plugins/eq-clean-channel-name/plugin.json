@@ -1,0 +1,14 @@
+{
+  "id": "eq-clean-channel-name",
+  "name": "cleanChannelName",
+  "description": "Comma separated list of channel IDs to leave untouched.",
+  "status": "planned",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

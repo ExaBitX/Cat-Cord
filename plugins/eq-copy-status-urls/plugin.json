@@ -1,0 +1,14 @@
+{
+  "id": "eq-copy-status-urls",
+  "name": "copyStatusUrls",
+  "description": "Copy the users status url when you right-click it",
+  "status": "planned",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

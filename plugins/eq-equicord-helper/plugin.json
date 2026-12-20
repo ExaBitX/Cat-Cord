@@ -1,0 +1,14 @@
+{
+  "id": "eq-equicord-helper",
+  "name": "equicordHelper",
+  "description": "Used to provide support and fix discord caused crashes.",
+  "status": "planned",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

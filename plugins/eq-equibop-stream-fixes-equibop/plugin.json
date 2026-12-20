@@ -1,0 +1,14 @@
+{
+  "id": "eq-equibop-stream-fixes-equibop",
+  "name": "equibopStreamFixes.equibop",
+  "description": "Unlock stream quality options regardless of Nitro status",
+  "status": "planned",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

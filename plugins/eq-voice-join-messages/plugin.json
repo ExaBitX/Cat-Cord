@@ -1,0 +1,14 @@
+{
+  "id": "eq-voice-join-messages",
+  "name": "voiceJoinMessages",
+  "description": "Recieve notifications in your friends' DMs when they join a voice channel",
+  "status": "planned",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

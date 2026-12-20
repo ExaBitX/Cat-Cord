@@ -1,0 +1,14 @@
+{
+  "id": "eq-client-side-block",
+  "name": "clientSideBlock",
+  "description": "Hide voice channels containing blocked users.",
+  "status": "planned",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

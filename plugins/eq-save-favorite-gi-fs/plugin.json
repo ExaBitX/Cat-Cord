@@ -1,0 +1,14 @@
+{
+  "id": "eq-save-favorite-gi-fs",
+  "name": "saveFavoriteGIFs",
+  "description": "Show 'Save Favorite GIFs' button in Equicord Toolbox (Requires Reload)",
+  "status": "planned",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

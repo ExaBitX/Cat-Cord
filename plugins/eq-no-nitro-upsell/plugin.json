@@ -1,0 +1,14 @@
+{
+  "id": "eq-no-nitro-upsell",
+  "name": "noNitroUpsell",
+  "description": "Removes all of Discord's nitro upsells by tricking the client into thinking you have nitro.",
+  "status": "planned",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

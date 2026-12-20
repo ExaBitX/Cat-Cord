@@ -1,0 +1,14 @@
+{
+  "id": "eq-custom-status-timeouts",
+  "name": "customStatusTimeouts",
+  "description": "Show the Forever option at the top of the list instead of the bottom.",
+  "status": "planned",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

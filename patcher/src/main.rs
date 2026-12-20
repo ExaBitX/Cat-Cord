@@ -408,6 +408,7 @@ USAGE:
                   [--perf-profile]       reduce animations (reduced motion, no gif/emoji/sticker autoplay)
                   [--disable-plugin ID]  disable a built-in plugin (can be repeated)
                   [--enable-plugin ID]   enable a built-in plugin (can be repeated)
+                  [--plugin-config FILE] read plugin enable/disable map from JSON
     catcord-patch --list-plugins
     catcord-patch --uninstall [--install-dir DIR]
     catcord-patch --help
@@ -514,6 +515,11 @@ fn parse_args(args: &[String]) -> Result<Opts> {
                 let id = args.get(i).ok_or("--enable-plugin needs a plugin id")?;
                 apply_plugin_toggle(&mut opts, id, true)?;
             }
+            "--plugin-config" => {
+                i += 1;
+                let p = args.get(i).ok_or("--plugin-config needs a file path")?;
+                apply_plugin_config(&mut opts, Path::new(p))?;
+            }
             other => return Err(format!("unknown argument '{other}'\n\n{USAGE}").into()),
         }
         i += 1;
@@ -541,6 +547,17 @@ fn apply_plugin_toggle(opts: &mut Opts, id: &str, enabled: bool) -> Result<()> {
     }
     let state = if enabled { "enabled" } else { "disabled" };
     println!("plugin {state}: {id}");
+    Ok(())
+}
+
+fn apply_plugin_config(opts: &mut Opts, path: &Path) -> Result<()> {
+    let text = fs::read_to_string(path)?;
+    let v: serde_json::Value = serde_json::from_str(&text)?;
+    let obj = v.as_object().ok_or("plugin config must be a JSON object")?;
+    for (id, val) in obj {
+        let enabled = val.as_bool().ok_or_else(|| format!("plugin '{id}' value must be true/false"))?;
+        apply_plugin_toggle(opts, id, enabled)?;
+    }
     Ok(())
 }
 

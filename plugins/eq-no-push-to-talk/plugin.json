@@ -1,0 +1,14 @@
+{
+  "id": "eq-no-push-to-talk",
+  "name": "noPushToTalk",
+  "description": "Bypasses the push-to-talk requirement for voice activity in channels that enforce it.",
+  "status": "planned",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

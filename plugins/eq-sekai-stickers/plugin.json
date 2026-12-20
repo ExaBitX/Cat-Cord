@@ -1,0 +1,14 @@
+{
+  "id": "eq-sekai-stickers",
+  "name": "sekaiStickers",
+  "description": "Auto close modal when done",
+  "status": "planned",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

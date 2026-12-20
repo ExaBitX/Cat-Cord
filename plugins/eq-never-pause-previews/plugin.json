@@ -1,0 +1,14 @@
+{
+  "id": "eq-never-pause-previews",
+  "name": "neverPausePreviews",
+  "description": "Prevents in-call/PiP previews (screenshare, streams, etc) from pausing even if the client loses focus",
+  "status": "planned",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

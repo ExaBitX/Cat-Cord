@@ -1,0 +1,14 @@
+{
+  "id": "eq-middle-click-tweaks",
+  "name": "middleClickTweaks",
+  "description": "Prevent middle clicking on these content types from opening them.",
+  "status": "planned",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

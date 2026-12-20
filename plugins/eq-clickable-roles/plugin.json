@@ -1,0 +1,14 @@
+{
+  "id": "eq-clickable-roles",
+  "name": "clickableRoles",
+  "description": "Click on roles in user profiles and the member list to see which members have them.",
+  "status": "planned",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

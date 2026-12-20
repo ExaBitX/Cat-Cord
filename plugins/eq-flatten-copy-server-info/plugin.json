@@ -1,0 +1,14 @@
+{
+  "id": "eq-flatten-copy-server-info",
+  "name": "flattenCopyServerInfo",
+  "description": "Moves the Copy Server Info submenu items back into the server context menu.",
+  "status": "planned",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

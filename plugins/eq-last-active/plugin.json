@@ -1,0 +1,14 @@
+{
+  "id": "eq-last-active",
+  "name": "lastActive",
+  "description": "A plugin to jump to last active message from yourself or another user in a channel/server.",
+  "status": "planned",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

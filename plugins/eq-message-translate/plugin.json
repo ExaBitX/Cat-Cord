@@ -1,0 +1,14 @@
+{
+  "id": "eq-message-translate",
+  "name": "messageTranslate",
+  "description": "Auto translate messages to your language with caching, per-channel toggles, and more options.",
+  "status": "planned",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

@@ -1,0 +1,14 @@
+{
+  "id": "eq-better-invites",
+  "name": "betterInvites",
+  "description": "See invites expiration date, view inviter profile and preview servers before joining by clicking the name",
+  "status": "planned",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}

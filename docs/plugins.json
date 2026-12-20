@@ -15,34 +15,6 @@
     "defaultEnabled": true
   },
   {
-    "id": "experiments-unlock",
-    "name": "Experiments Unlock",
-    "description": "Makes the Experiments settings page visible in Phoenix (desktop).",
-    "status": "available",
-    "type": "patch",
-    "tags": [
-      "settings",
-      "experiments"
-    ],
-    "source": "catcord",
-    "portedFrom": null,
-    "defaultEnabled": true
-  },
-  {
-    "id": "telemetry-block",
-    "name": "Telemetry Block",
-    "description": "Neutralizes Sentry/analytics/telemetry upload endpoints at the binary level (fail-closed).",
-    "status": "available",
-    "type": "patch",
-    "tags": [
-      "privacy",
-      "telemetry"
-    ],
-    "source": "catcord",
-    "portedFrom": "Equicord/NoTrack (concept)",
-    "defaultEnabled": true
-  },
-  {
     "id": "background-updates",
     "name": "Background Updates",
     "description": "Checks for new Discord Phoenix builds, updates silently in the background after exit, then shows a friendly restart prompt.",
@@ -71,18 +43,18 @@
     "defaultEnabled": true
   },
   {
-    "id": "perf-profile",
-    "name": "Performance Profile",
-    "description": "Optional reduced-motion/animation settings for lighter Phoenix sessions.",
+    "id": "experiments-unlock",
+    "name": "Experiments Unlock",
+    "description": "Makes the Experiments settings page visible in Phoenix (desktop).",
     "status": "available",
-    "type": "setting",
+    "type": "patch",
     "tags": [
-      "performance",
-      "accessibility"
+      "settings",
+      "experiments"
     ],
     "source": "catcord",
     "portedFrom": null,
-    "defaultEnabled": false
+    "defaultEnabled": true
   },
   {
     "id": "no-cef",
@@ -99,43 +71,73 @@
     "defaultEnabled": false
   },
   {
-    "id": "eq-advanced-ermissions",
+    "id": "perf-profile",
+    "name": "Performance Profile",
+    "description": "Optional reduced-motion/animation settings for lighter Phoenix sessions.",
+    "status": "available",
+    "type": "setting",
+    "tags": [
+      "performance",
+      "accessibility"
+    ],
+    "source": "catcord",
+    "portedFrom": null,
+    "defaultEnabled": false
+  },
+  {
+    "id": "telemetry-block",
+    "name": "Telemetry Block",
+    "description": "Neutralizes Sentry/analytics/telemetry upload endpoints at the binary level (fail-closed).",
+    "status": "available",
+    "type": "patch",
+    "tags": [
+      "privacy",
+      "telemetry"
+    ],
+    "source": "catcord",
+    "portedFrom": "Equicord/NoTrack (concept)",
+    "defaultEnabled": true
+  },
+  {
+    "id": "eq-advanced-permissions",
     "name": "advancedPermissions",
     "description": "What to do with Discord's simplified permissions card",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-alt-risp-witch",
+    "id": "eq-alt-krisp-switch",
     "name": "altKrispSwitch",
     "description": "Makes the Noise Suppression Popout switch between None and Krisp instead of Krisp and Standard",
     "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port",
-      "voice"
-    ],
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
-    "defaultEnabled": false
-  },
-  {
-    "id": "eq-always-xpand-rofiles",
-    "name": "alwaysExpandProfiles",
-    "description": "Always expands profile popouts to the full modal",
-    "status": "planned",
-    "type": "plugin",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
+    "defaultEnabled": false
+  },
+  {
+    "id": "eq-always-expand-profiles",
+    "name": "alwaysExpandProfiles",
+    "description": "Always expands profile popouts to the full modal",
+    "status": "planned",
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
     "defaultEnabled": false
   },
   {
@@ -143,568 +145,601 @@
     "name": "animalese",
     "description": "Volume of the animalese sound",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-at-omeone",
+    "id": "eq-at-someone",
     "name": "atSomeone",
     "description": "Mention someone randomly",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-auto-ump-o-essage",
+    "id": "eq-auto-jump-to-message",
     "name": "autoJumpToMessage",
     "description": "Only automatically jump to messages when Discord's window is unfocused.",
     "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port",
-      "chat"
-    ],
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
     "defaultEnabled": false
   },
   {
-    "id": "eq-auto-ipper",
+    "id": "eq-auto-zipper",
     "name": "autoZipper",
     "description": "Comma-separated list of file extensions to auto-zip (e.g., .psd,.blend,.exe,.dmg)",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-banners-verywhere",
+    "id": "eq-banners-everywhere",
     "name": "bannersEverywhere",
     "description": "Animate banners",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-base-ecoder",
+    "id": "eq-base-decoder",
     "name": "baseDecoder",
     "description": "Change the button to decode base64 content of any message.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-better-ctivities",
+    "id": "eq-better-activities",
     "name": "betterActivities",
     "description": "Shows activity icons in the member list and allows showing all activities",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-better-udio-layer",
+    "id": "eq-better-audio-player-desktop",
     "name": "betterAudioPlayer.desktop",
     "description": "Enable oscilloscope visualizer.",
     "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port",
-      "voice"
-    ],
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
     "defaultEnabled": false
   },
   {
-    "id": "eq-better-ackreading",
+    "id": "eq-better-backreading",
     "name": "betterBackreading",
     "description": "How far ahead to load images, in pixels (300-3000).",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-better-an-easons",
+    "id": "eq-better-ban-reasons",
     "name": "betterBanReasons",
     "description": "Your custom reasons",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-better-locked-sers",
+    "id": "eq-better-blocked-users",
     "name": "betterBlockedUsers",
     "description": "Allows you to search in blocked users list, make names selectable in settings, skips blocked profile prompt, and groups blocked / ignored messages.",
     "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port",
-      "privacy"
-    ],
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
     "defaultEnabled": false
   },
   {
-    "id": "eq-better-ommands",
+    "id": "eq-better-commands",
     "name": "betterCommands",
     "description": "Automatically fill command with all arguments instead of just required ones.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-better-orwards",
+    "id": "eq-better-forwards",
     "name": "betterForwards",
     "description": "This will attempt to resend a forwarded message if the forward fails. Could cause unintentional pings or text spam. Bypasses NSFW restrictions.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-better-mage-ditor",
+    "id": "eq-better-image-editor",
     "name": "betterImageEditor",
     "description": "How many pictures to keep on each shelf.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-better-nvites",
+    "id": "eq-better-invites",
     "name": "betterInvites",
     "description": "See invites expiration date, view inviter profile and preview servers before joining by clicking the name",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-better-utual-ervers",
+    "id": "eq-better-mutual-servers",
     "name": "betterMutualServers",
     "description": "Shows roles and join dates in the Mutual Servers list.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-better-lus-eacts",
+    "id": "eq-better-plus-reacts",
     "name": "betterPlusReacts",
     "description": "The amount of plus before :emoji: is the message to add it to",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-better-oll-etails",
+    "id": "eq-better-poll-details",
     "name": "betterPollDetails",
     "description": "Shows poll percentages and vote counts before voting or expiration without disabling the ability to vote",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-better-ime-ention",
+    "id": "eq-better-time-mention",
     "name": "betterTimeMention",
     "description": "Lets @time take durations like 24m or 2 hours and zoned times like UTC 02:45, 0300 GMT+2 or Europe/Berlin 15:00.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-block-eywords",
+    "id": "eq-block-keywords",
     "name": "blockKeywords",
     "description": "Comma-separated list of words to block",
     "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port",
-      "privacy"
-    ],
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
     "defaultEnabled": false
   },
   {
-    "id": "eq-block-risp",
+    "id": "eq-block-krisp",
     "name": "blockKrisp",
     "description": "Prevent Krisp from loading",
     "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port",
-      "voice",
-      "privacy"
-    ],
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
     "defaultEnabled": false
   },
   {
-    "id": "eq-bypass-in-rompt",
+    "id": "eq-bypass-pin-prompt",
     "name": "bypassPinPrompt",
     "description": "Bypass the pin prompt when using the pin functions",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-bypass-tatus",
+    "id": "eq-bypass-status",
     "name": "bypassStatus",
     "description": "Guilds to let bypass (notified when pinged anywhere in guild)",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-channel-adges",
+    "id": "eq-channel-badges",
     "name": "channelBadges",
     "description": "Adds badges to channels based on their type",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-channel-abs",
+    "id": "eq-channel-tabs",
     "name": "channelTabs",
     "description": "Group your commonly visited channels in tabs, like a browser",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-clean-hannel-ame",
+    "id": "eq-clean-channel-name",
     "name": "cleanChannelName",
     "description": "Comma separated list of channel IDs to leave untouched.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-cleaner-hannel-roups",
+    "id": "eq-cleaner-channel-groups",
     "name": "cleanerChannelGroups",
     "description": "Hides all channels in collapsed categories, even if they have unread messages.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-clickable-oles",
+    "id": "eq-clickable-roles",
     "name": "clickableRoles",
     "description": "Click on roles in user profiles and the member list to see which members have them.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-client-ide-lock",
+    "id": "eq-client-side-block",
     "name": "clientSideBlock",
     "description": "Hide voice channels containing blocked users.",
     "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port",
-      "privacy"
-    ],
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
-    "defaultEnabled": false
-  },
-  {
-    "id": "eq-clip-pload",
-    "name": "clipUpload.desktop",
-    "description": "Adds a button to upload a local video file as a Discord clip.",
-    "status": "planned",
-    "type": "plugin",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-clips-nhancements-discord-esktop",
+    "id": "eq-clips-enhancements-discord-desktop",
     "name": "clipsEnhancements.discordDesktop",
     "description": "When should clips be tagged with the current Rich Presence?",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-collapsible-i",
+    "id": "eq-clip-upload-desktop",
+    "name": "clipUpload.desktop",
+    "description": "Adds a button to upload a local video file as a Discord clip.",
+    "status": "planned",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
+    "defaultEnabled": false
+  },
+  {
+    "id": "eq-collapsible-ui",
     "name": "collapsibleUi",
     "description": "Native collapsible channel, member, chat button, and user area surfaces.",
     "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port",
-      "ui"
-    ],
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
     "defaultEnabled": false
   },
   {
-    "id": "eq-command-alette",
+    "id": "eq-command-palette",
     "name": "commandPalette",
     "description": "Raycast style command palette for running actions anywhere in Discord",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-content-arning",
+    "id": "eq-content-warning",
     "name": "contentWarning",
     "description": "Only show trigger content on click instead of hover",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-copy-rofile-olors",
+    "id": "eq-copy-profile-colors",
     "name": "copyProfileColors",
     "description": "A plugin to copy people's profile gradient colors to clipboard.",
     "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port",
-      "ui"
-    ],
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
     "defaultEnabled": false
   },
   {
-    "id": "eq-copy-tatus-rls",
+    "id": "eq-copy-status-urls",
     "name": "copyStatusUrls",
     "description": "Copy the users status url when you right-click it",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-copy-ser-ention",
+    "id": "eq-copy-user-mention",
     "name": "copyUserMention",
     "description": "Adds a button to copy user's mention on the user context menu, works best with ValidUser.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-cursor-uddy",
+    "id": "eq-cursor-buddy",
     "name": "cursorBuddy",
     "description": "Pick a cursor buddy",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-custom-older-cons",
+    "id": "eq-custom-folder-icons",
     "name": "customFolderIcons",
     "description": "Customize folder icons with any png",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-custom-ounds",
+    "id": "eq-custom-sounds",
     "name": "customSounds",
     "description": "Override for ${type.name}",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-custom-tatus-imeouts",
+    "id": "eq-custom-status-timeouts",
     "name": "customStatusTimeouts",
     "description": "Show the Forever option at the top of the list instead of the bottom.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-custom-imestamps",
+    "id": "eq-custom-timestamps",
     "name": "customTimestamps",
     "description": "Customize the timestamp formats",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-custom-ser-olors",
+    "id": "eq-custom-user-colors",
     "name": "customUserColors",
     "description": "Users with custom colors defined will have their name in the dm list colored",
     "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port",
-      "ui"
-    ],
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
     "defaultEnabled": false
   },
   {
@@ -712,77 +747,83 @@
     "name": "declutter",
     "description": "Remove avatar decorations. This is/will be disabled if Decor is enabled.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-disable-ameras",
+    "id": "eq-disable-cameras",
     "name": "disableCameras",
     "description": "Disables cameras in a call by default",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-discord-ev-anner",
+    "id": "eq-discord-dev-banner",
     "name": "discordDevBanner",
     "description": "Enables the Discord developer banner, in which displays the build-ID",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-download-ll-ttachments",
+    "id": "eq-download-all-attachments",
     "name": "downloadAllAttachments",
     "description": "Also download non-media attachments. Only enable this if you trust what people send you.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-draft-avigator",
+    "id": "eq-draft-navigator",
     "name": "draftNavigator",
     "description": "Search unsent drafts, preview their text, and jump to the channel.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-drag-avorite-motes",
+    "id": "eq-drag-favorite-emotes",
     "name": "dragFavoriteEmotes",
     "description": "Adds the ability to change the order of your favorite emotes",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
@@ -790,94 +831,83 @@
     "name": "dragify",
     "description": "User drop output.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-duplicate-ategory",
+    "id": "eq-duplicate-category",
     "name": "duplicateCategory",
     "description": "Adds an option to duplicate a category with the same permissions.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-element-ighlighter-dev",
+    "id": "eq-element-highlighter-dev",
     "name": "elementHighlighter.dev",
     "description": "Toggle Highlighter",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-equi-weaks",
-    "name": "equiTweaks",
-    "description": "Prevents the camera from being mirrored on your screen",
-    "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port",
-      "ui"
-    ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
-    "defaultEnabled": false
-  },
-  {
-    "id": "eq-equibop-tream-ixes-equibop",
+    "id": "eq-equibop-stream-fixes-equibop",
     "name": "equibopStreamFixes.equibop",
     "description": "Unlock stream quality options regardless of Nitro status",
     "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port",
-      "ui"
-    ],
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
     "defaultEnabled": false
   },
   {
-    "id": "eq-equicord-elper",
+    "id": "eq-equicord-helper",
     "name": "equicordHelper",
     "description": "Used to provide support and fix discord caused crashes.",
     "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port",
-      "ui"
-    ],
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
     "defaultEnabled": false
   },
   {
-    "id": "eq-equicord-oolbox",
+    "id": "eq-equicord-toolbox",
     "name": "equicordToolbox",
     "description": "Show the plugins menu in the toolbox",
     "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port",
-      "ui"
-    ],
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
     "defaultEnabled": false
   },
   {
@@ -885,224 +915,251 @@
     "name": "equissant",
     "description": "amount of clicks to trigger crossant",
     "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port",
-      "ui"
-    ],
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
     "defaultEnabled": false
   },
   {
-    "id": "eq-exit-ounds",
+    "id": "eq-equi-tweaks",
+    "name": "equiTweaks",
+    "description": "Prevents the camera from being mirrored on your screen",
+    "status": "planned",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
+    "defaultEnabled": false
+  },
+  {
+    "id": "eq-exit-sounds",
     "name": "exitSounds",
     "description": "Select the server containing the sound.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-export-essages",
+    "id": "eq-export-messages",
     "name": "exportMessages",
     "description": "Open the exported file in the default file handler after export",
     "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port",
-      "chat"
-    ],
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
     "defaultEnabled": false
   },
   {
-    "id": "eq-fast-elete-hannels",
+    "id": "eq-fast-delete-channels",
     "name": "fastDeleteChannels",
     "description": "The key to toggle trash when pressed.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-favorite-nything",
+    "id": "eq-favorite-anything",
     "name": "favoriteAnything",
     "description": "Generate file thumbnails locally instead of using an external service (placeholder.nin0.dev). Not compatible with mobile. Toggling this option will not affect existing favorites.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-file-pload",
+    "id": "eq-file-upload",
     "name": "fileUpload",
     "description": "Upload files to hosting services like Zipline, Nest, S3, and WebDAV",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-find-eply",
+    "id": "eq-find-reply",
     "name": "findReply",
     "description": "Will also search for messages that @ the author directly",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-fix-ile-xtensions",
+    "id": "eq-fix-file-extensions",
     "name": "fixFileExtensions",
     "description": "Fixes file extensions by renaming them to a compatible supported format if possible",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-flatten-opy-erver-nfo",
+    "id": "eq-flatten-copy-server-info",
     "name": "flattenCopyServerInfo",
     "description": "Moves the Copy Server Info submenu items back into the server context menu.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-folder-otification-ettings",
+    "id": "eq-folder-notification-settings",
     "name": "folderNotificationSettings",
     "description": "Adds notification settings to folders for bulk changes",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-follow-oice-ser",
+    "id": "eq-follow-voice-user",
     "name": "followVoiceUser",
     "description": "Only follow the user when you are in a voice channel",
     "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port",
-      "voice"
-    ],
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
     "defaultEnabled": false
   },
   {
-    "id": "eq-font-oader",
+    "id": "eq-font-loader",
     "name": "fontLoader",
     "description": "Currently selected font",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-frequent-uick-witcher",
+    "id": "eq-frequent-quick-switcher",
     "name": "frequentQuickSwitcher",
     "description": "Rewrites and filters the quick switcher results to be your most frequent channels",
     "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port",
-      "ui"
-    ],
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
     "defaultEnabled": false
   },
   {
-    "id": "eq-friend-odes",
+    "id": "eq-friend-codes",
     "name": "friendCodes",
     "description": "Generate FriendCodes to easily add friends",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-friend-ags",
-    "name": "friendTags",
-    "description": "The tag configuration component",
-    "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port"
-    ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
-    "defaultEnabled": false
-  },
-  {
-    "id": "eq-friendship-anks",
+    "id": "eq-friendship-ranks",
     "name": "friendshipRanks",
     "description": "Show a friend icon on messages from friends.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-full-c-fp",
-    "name": "fullVcPfp",
-    "description": "Makes avatars take up the entire vc tile",
+    "id": "eq-friend-tags",
+    "name": "friendTags",
+    "description": "The tag configuration component",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
+    "defaultEnabled": false
+  },
+  {
+    "id": "eq-full-vc-pfp",
+    "name": "fullVcPfp",
+    "description": "Makes avatars take up the entire vc tile",
+    "status": "planned",
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
     "defaultEnabled": false
   },
   {
@@ -1110,158 +1167,167 @@
     "name": "ghosted",
     "description": "Show the ghost counter at the top of the server list",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-gif-ollections",
+    "id": "eq-gif-collections",
     "name": "gifCollections",
     "description": "Allows you to create collections of gifs.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-gif-aker",
+    "id": "eq-gif-maker",
     "name": "gifMaker",
     "description": "Port of Equicord plugin 'gifMaker' for Cat-Cord/Phoenix.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-github-epos",
+    "id": "eq-github-repos",
     "name": "githubRepos",
     "description": "Show repository stars",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-global-adges",
+    "id": "eq-global-badges",
     "name": "globalBadges",
     "description": "Adds global badges from other client mods",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-google-hat",
+    "id": "eq-google-that",
     "name": "googleThat",
     "description": "If the sent link should hyperlink with the query as the label",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-guild-icker-umper",
+    "id": "eq-guild-picker-dumper",
     "name": "guildPickerDumper",
     "description": "Context menu to dump and download a server's emojis and stickers.",
     "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port",
-      "ui"
-    ],
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
     "defaultEnabled": false
   },
   {
-    "id": "eq-hide-hat-uttons",
+    "id": "eq-hide-chat-buttons",
     "name": "hideChatButtons",
     "description": "Color it red on open",
     "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port",
-      "chat"
-    ],
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
     "defaultEnabled": false
   },
   {
-    "id": "eq-hide-essages",
+    "id": "eq-hide-messages",
     "name": "hideMessages",
     "description": "Hide the hide button in the message popover.",
     "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port",
-      "chat"
-    ],
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
     "defaultEnabled": false
   },
   {
-    "id": "eq-hide-ervers",
+    "id": "eq-hide-servers",
     "name": "hideServers",
     "description": "Allows you to hide servers from the guild list and quick switcher by right clicking them",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-home-yping",
+    "id": "eq-home-typing",
     "name": "homeTyping",
     "description": "Changes the home button to a typing indicator if someone in your dms is typing",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-hop-n",
+    "id": "eq-hop-on",
     "name": "hopOn",
     "description": "Regex to trigger on",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
@@ -1269,77 +1335,55 @@
     "name": "husk",
     "description": "Attempt to find emoji of same name in server before using ID in settings (useful if no nitro)",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-i-emember-ou",
-    "name": "iRememberYou",
-    "description": "Locally saves everyone you've been communicating with (including servers), in case of lose",
-    "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port"
-    ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
-    "defaultEnabled": false
-  },
-  {
-    "id": "eq-icon-iewer",
+    "id": "eq-icon-viewer",
     "name": "iconViewer",
     "description": "Adds a new tab to settings to preview all icons.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-idle-uto-estart",
+    "id": "eq-idle-auto-restart",
     "name": "idleAutoRestart",
     "description": "Enable automatic restart after idle",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-ignore-alls",
+    "id": "eq-ignore-calls",
     "name": "ignoreCalls",
     "description": "User IDs (comma + space) who should be permanetly ignored",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
-    "defaultEnabled": false
-  },
-  {
-    "id": "eq-in-ole",
-    "name": "inRole",
-    "description": "Know who is in a role with the role context menu or /inrole command (read plugin info!)",
-    "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port"
-    ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
@@ -1347,347 +1391,391 @@
     "name": "ingtoninator",
     "description": "Show a button to toggle the Ingtoninator plugin",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-instant-creenshare",
+    "id": "eq-in-role",
+    "name": "inRole",
+    "description": "Know who is in a role with the role context menu or /inrole command (read plugin info!)",
+    "status": "planned",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
+    "defaultEnabled": false
+  },
+  {
+    "id": "eq-instant-screenshare",
     "name": "instantScreenshare",
     "description": "Instantly screenshare when joining a voice channel with support for desktop sources, windows, and video input devices (cameras, capture cards)",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-invisible-hat",
+    "id": "eq-invisible-chat-desktop",
     "name": "invisibleChat.desktop",
     "description": "Saved Passwords (Seperated with a , )",
     "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port",
-      "chat"
-    ],
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
     "defaultEnabled": false
   },
   {
-    "id": "eq-invite-efaults",
+    "id": "eq-invite-defaults",
     "name": "inviteDefaults",
     "description": "Invite Duration",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-jump-o",
+    "id": "eq-i-remember-you",
+    "name": "iRememberYou",
+    "description": "Locally saves everyone you've been communicating with (including servers), in case of lose",
+    "status": "planned",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
+    "defaultEnabled": false
+  },
+  {
+    "id": "eq-jump-to",
     "name": "jumpTo",
     "description": "Adds context menu options to jump to the start or bottom of a channel/DM.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-keyboard-avigation",
+    "id": "eq-keyboard-navigation",
     "name": "keyboardNavigation",
     "description": "The hotkey to open the command palette.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-keyboard-ounds",
+    "id": "eq-keyboard-sounds",
     "name": "keyboardSounds",
     "description": "Volume of the keyboard sounds.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-keyword-otify",
+    "id": "eq-keyword-notify",
     "name": "keywordNotify",
     "description": "Ignore messages from bots",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-last-ctive",
+    "id": "eq-last-active",
     "name": "lastActive",
     "description": "A plugin to jump to last active message from yourself or another user in a channel/server.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-limitless-creenshare",
+    "id": "eq-limitless-screenshare",
     "name": "limitlessScreenshare",
     "description": "Adds a slider for screenshare resolution and fps.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-login-ith",
+    "id": "eq-login-with-qr",
     "name": "loginWithQR",
     "description": "Scan a QR code",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-markdown-ables",
+    "id": "eq-markdown-tables",
     "name": "markdownTables",
     "description": "Hide the Table/Raw toggle and always show rendered tables.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-media-layback-peed",
+    "id": "eq-media-playback-speed",
     "name": "mediaPlaybackSpeed",
     "description": "Voice messages",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-message-urst",
+    "id": "eq-message-burst",
     "name": "messageBurst",
     "description": "The duration of bursts (in seconds).",
     "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port",
-      "chat"
-    ],
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
     "defaultEnabled": false
   },
   {
-    "id": "eq-message-olors",
+    "id": "eq-message-colors",
     "name": "messageColors",
     "description": "Displays color codes like #FF0042 inside of messages",
     "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port",
-      "chat",
-      "ui"
-    ],
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
     "defaultEnabled": false
   },
   {
-    "id": "eq-message-etch-imer",
+    "id": "eq-message-fetch-timer",
     "name": "messageFetchTimer",
     "description": "Show fetch time icon in message bar",
     "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port",
-      "chat"
-    ],
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
     "defaultEnabled": false
   },
   {
-    "id": "eq-message-ink-ooltip",
+    "id": "eq-message-link-tooltip",
     "name": "messageLinkTooltip",
     "description": "Show tooltip when hovering over message links",
     "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port",
-      "chat"
-    ],
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
     "defaultEnabled": false
   },
   {
-    "id": "eq-message-ogger-nhanced",
+    "id": "eq-message-logger-enhanced",
     "name": "messageLoggerEnhanced",
     "description": "Improves MessageLogger with edited message history, ghost ping detection and more",
     "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port",
-      "chat"
-    ],
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
     "defaultEnabled": false
   },
   {
-    "id": "eq-message-otifier",
+    "id": "eq-message-notifier",
     "name": "messageNotifier",
     "description": "Comma separated list of user ids to get message toasts for",
     "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port",
-      "chat"
-    ],
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
     "defaultEnabled": false
   },
   {
-    "id": "eq-message-eek",
+    "id": "eq-message-peek",
     "name": "messagePeek",
     "description": "Hide message previews and timestamps for muted DMs and group chats.",
     "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port",
-      "chat"
-    ],
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
     "defaultEnabled": false
   },
   {
-    "id": "eq-message-ranslate",
+    "id": "eq-message-translate",
     "name": "messageTranslate",
     "description": "Auto translate messages to your language with caching, per-channel toggles, and more options.",
     "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port",
-      "chat"
-    ],
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
     "defaultEnabled": false
   },
   {
-    "id": "eq-mic-oopback-ester",
+    "id": "eq-mic-loopback-tester",
     "name": "micLoopbackTester",
     "description": "Adds mic loopback test icon to the user panel",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-middle-lick-weaks",
+    "id": "eq-middle-click-tweaks",
     "name": "middleClickTweaks",
     "description": "Prevent middle clicking on these content types from opening them.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-more-ommands",
+    "id": "eq-more-commands",
     "name": "moreCommands",
     "description": "Adds various fun and useful commands",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-more-tickers",
+    "id": "eq-more-stickers-desktop",
     "name": "moreStickers.desktop",
     "description": "Inserts the sticker into your chatbar instead of sending immediately",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-more-ser-ags",
+    "id": "eq-more-user-tags",
     "name": "moreUserTags",
     "description": "Adds tags for webhooks and moderative roles (owner, admin, etc.)",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
@@ -1695,234 +1783,251 @@
     "name": "moyai",
     "description": "Volume of the 🗿🗿🗿",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-music-ontrols",
+    "id": "eq-music-controls",
     "name": "musicControls",
     "description": "Music Controls and Lyrics for multiple services",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-never-ause-reviews",
+    "id": "eq-never-pause-previews",
     "name": "neverPausePreviews",
     "description": "Prevents in-call/PiP previews (screenshare, streams, etc) from pausing even if the client loses focus",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-new-lugins-anager",
+    "id": "eq-new-plugins-manager",
     "name": "newPluginsManager",
     "description": "Utility that notifies you when new plugins are added to Equicord",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-no-itro-psell",
+    "id": "eq-no-nitro-upsell",
     "name": "noNitroUpsell",
     "description": "Removes all of Discord's nitro upsells by tricking the client into thinking you have nitro.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-no-ush-o-alk",
+    "id": "eq-no-push-to-talk",
     "name": "noPushToTalk",
     "description": "Bypasses the push-to-talk requirement for voice activity in channels that enforce it.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-no-discord-esktop",
-    "name": "noRPC.discordDesktop",
-    "description": "Disables Discord's RPC server.",
-    "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port"
-    ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
-    "defaultEnabled": false
-  },
-  {
-    "id": "eq-no-ole-eaders",
-    "name": "noRoleHeaders",
-    "description": "We are all equal!! Removes the role headers in the member list.",
-    "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port"
-    ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
-    "defaultEnabled": false
-  },
-  {
-    "id": "eq-normalize-essage-inks",
+    "id": "eq-normalize-message-links",
     "name": "normalizeMessageLinks",
     "description": "Strip canary/ptb from message links",
     "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port",
-      "chat"
-    ],
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
     "defaultEnabled": false
   },
   {
-    "id": "eq-notification-itle-discord-esktop",
+    "id": "eq-no-role-headers",
+    "name": "noRoleHeaders",
+    "description": "We are all equal!! Removes the role headers in the member list.",
+    "status": "planned",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
+    "defaultEnabled": false
+  },
+  {
+    "id": "eq-no-rpc-discord-desktop",
+    "name": "noRPC.discordDesktop",
+    "description": "Disables Discord's RPC server.",
+    "status": "planned",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
+    "defaultEnabled": false
+  },
+  {
+    "id": "eq-notification-title-discord-desktop",
     "name": "notificationTitle.discordDesktop",
     "description": "Makes desktop notifications more informative",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-open-n-pv",
+    "id": "eq-open-in-mpv",
     "name": "openInMpv",
     "description": "Open videos in mpv when clicked. Hold Alt, Shift, Ctrl or Meta to play them inline.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-orbolay-ridge",
+    "id": "eq-orbolay-bridge",
     "name": "orbolayBridge",
     "description": "Port to connect to",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-party-ode",
+    "id": "eq-party-mode",
     "name": "partyMode",
     "description": "Party intensity",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-pending-riend-equest",
+    "id": "eq-pending-friend-request",
     "name": "pendingFriendRequest",
     "description": "Adds a way to cancel outgoing friend requests from profiles.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-pin-con",
-    "name": "pinIcon",
-    "description": "Adds a pin icon to pinned messages",
-    "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port"
-    ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
-    "defaultEnabled": false
-  },
-  {
-    "id": "eq-ping-otifications",
+    "id": "eq-ping-notifications",
     "name": "pingNotifications",
     "description": "Notify when friends send messages in servers",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-polish-ording",
+    "id": "eq-pin-icon",
+    "name": "pinIcon",
+    "description": "Adds a pin icon to pinned messages",
+    "status": "planned",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
+    "defaultEnabled": false
+  },
+  {
+    "id": "eq-polish-wording",
     "name": "polishWording",
     "description": "Quick disable. Turns off message modifying without requiring a client reload.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-profile-ets",
+    "id": "eq-profile-sets",
     "name": "profileSets",
     "description": "Avatar size in preset list.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
@@ -1930,26 +2035,27 @@
     "name": "questify",
     "description": "Enhance specific Quest features, disable annoyances, or completely remove Quests.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-quick-heme-witcher-discord-esktop",
+    "id": "eq-quick-theme-switcher-discord-desktop",
     "name": "quickThemeSwitcher.discordDesktop",
     "description": "Include local themes",
     "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port",
-      "ui"
-    ],
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
     "defaultEnabled": false
   },
   {
@@ -1957,52 +2063,55 @@
     "name": "quoter",
     "description": "Font for quote text (author/username always use M PLUS Rounded 1c)",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-random-oice",
+    "id": "eq-random-voice",
     "name": "randomVoice",
     "description": "Show the random voice keybind controls",
     "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port",
-      "voice"
-    ],
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
     "defaultEnabled": false
   },
   {
-    "id": "eq-reaction-imestamps",
+    "id": "eq-reaction-timestamps",
     "name": "reactionTimestamps",
     "description": "Shows each reaction time in the reaction popout.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-recent-witcher",
+    "id": "eq-recent-dm-switcher",
     "name": "recentDMSwitcher",
     "description": "Visual indicator style while cycling",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
@@ -2010,253 +2119,265 @@
     "name": "remix",
     "description": "Revives Remix and brings it to Desktop",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-repeat-essages",
+    "id": "eq-repeat-messages",
     "name": "repeatMessages",
     "description": "Allows you to repeat messages quickly. If you hold shift while clicking the Repeat option, it will reply to the message.",
     "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port",
-      "chat"
-    ],
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
     "defaultEnabled": false
   },
   {
-    "id": "eq-reply-ing-ontrol",
+    "id": "eq-reply-ping-control",
     "name": "replyPingControl",
     "description": "Always get pinged when someone replies to your messages",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-rich-agnet-inks",
+    "id": "eq-rich-magnet-links",
     "name": "richMagnetLinks",
     "description": "Renders magnet links like message links",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-rich-resence",
+    "id": "eq-rich-presence",
     "name": "richPresence",
     "description": "Unified rich presence hub for AudioBookShelf, osu!, stats.fm, Jellyfin, Plex, Navidrome, and Gensokyo Radio.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-rpc-ditor",
+    "id": "eq-rpc-editor",
     "name": "rpcEditor",
     "description": "Port of Equicord plugin 'rpcEditor' for Cat-Cord/Phoenix.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-save-avorite-s",
+    "id": "eq-save-favorite-gi-fs",
     "name": "saveFavoriteGIFs",
     "description": "Show 'Save Favorite GIFs' button in Equicord Toolbox (Requires Reload)",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-scheduled-essages",
+    "id": "eq-scheduled-messages",
     "name": "scheduledMessages",
     "description": "Max scheduled messages per channel that can fire in the same minute.",
     "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port",
-      "chat"
-    ],
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
     "defaultEnabled": false
   },
   {
-    "id": "eq-screen-ecorder-equibop",
+    "id": "eq-screen-recorder-equibop",
     "name": "screenRecorder.equibop",
     "description": "Adds an option to record your screen and upload the recording to the channel",
     "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port",
-      "ui"
-    ],
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
     "defaultEnabled": false
   },
   {
-    "id": "eq-search-ix",
+    "id": "eq-search-fix",
     "name": "searchFix",
     "description": "Fixes the annoying \"We dropped the magnifying glass!\" error.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-sed-nhanced",
+    "id": "eq-sed-enhanced",
     "name": "sedEnhanced",
     "description": "Inverts the `r` flag, so using the `r` flag enables non-regex mode, and omitting it uses regex mode.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-sekai-tickers",
+    "id": "eq-sekai-stickers",
     "name": "sekaiStickers",
     "description": "Auto close modal when done",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-server-earch",
+    "id": "eq-server-search",
     "name": "serverSearch",
     "description": "Navigate your servers better with a quick search button",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-show-adges-n-hat",
+    "id": "eq-show-badges-in-chat",
     "name": "showBadgesInChat",
     "description": "Shows the message author's badges beside their name in chat.",
     "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port",
-      "chat"
-    ],
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
     "defaultEnabled": false
   },
   {
-    "id": "eq-show-essage-mbeds",
+    "id": "eq-show-message-embeds",
     "name": "showMessageEmbeds",
     "description": "Adds a context menu option to show embeds for links that don't have one",
     "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port",
-      "chat"
-    ],
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
     "defaultEnabled": false
   },
   {
-    "id": "eq-show-esource-hannels",
+    "id": "eq-show-resource-channels",
     "name": "showResourceChannels",
     "description": "shows the channels hidden behind the server resources in the channel list",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-show-oles-n-hat",
+    "id": "eq-show-roles-in-chat",
     "name": "showRolesInChat",
     "description": "Whether to show the highest role on bots.",
     "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port",
-      "chat"
-    ],
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
-    "defaultEnabled": false
-  },
-  {
-    "id": "eq-show-ong-ame",
-    "name": "showSongName",
-    "description": "Shows song name instead of artist for Spotify activity",
-    "status": "planned",
-    "type": "plugin",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-sidebar-hat",
+    "id": "eq-show-song-name",
+    "name": "showSongName",
+    "description": "Shows song name instead of artist for Spotify activity",
+    "status": "planned",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
+    "defaultEnabled": false
+  },
+  {
+    "id": "eq-sidebar-chat",
     "name": "sidebarChat",
     "description": "Open a channel or DM as a sidebar or a popout.",
     "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port",
-      "chat"
-    ],
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
     "defaultEnabled": false
   },
   {
@@ -2264,25 +2385,27 @@
     "name": "signature",
     "description": "The signature that will be added to the end of your messages",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-silence-sers",
+    "id": "eq-silence-users",
     "name": "silenceUsers",
     "description": "Comma-separated Discord user IDs to silence pings and server badges.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
@@ -2290,118 +2413,125 @@
     "name": "snowfall",
     "description": "Change the type of snow displayed (Affects performance).",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-song-ink",
+    "id": "eq-song-link-desktop",
     "name": "songLink.desktop",
     "description": "settings for services",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-song-potlight",
+    "id": "eq-song-spotlight-desktop",
     "name": "songSpotlight.desktop",
     "description": "Show off songs on your profile",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-split-arge-essages",
+    "id": "eq-split-large-messages",
     "name": "splitLargeMessages",
     "description": "Minimum delay between each chunk in seconds.",
     "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port",
-      "chat"
-    ],
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
     "defaultEnabled": false
   },
   {
-    "id": "eq-status-resets",
+    "id": "eq-status-presets",
     "name": "statusPresets",
     "description": "Status Presets",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-status-hile-ctive",
+    "id": "eq-status-while-active-desktop",
     "name": "statusWhileActive.desktop",
     "description": "Status to set while in a voice channel.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-steam-tatus-ync",
+    "id": "eq-steam-status-sync",
     "name": "steamStatusSync",
     "description": "Steam status when on Online",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-sticker-locker",
+    "id": "eq-sticker-blocker",
     "name": "stickerBlocker",
     "description": "Whether to show a snazzy cat gif",
     "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port",
-      "privacy"
-    ],
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
-    "defaultEnabled": false
-  },
-  {
-    "id": "eq-stop-uto-nread",
-    "name": "stopAutoUnread",
-    "description": "Stops Discord from automatically bumping a channels notification setting to \"All Messages\"",
-    "status": "planned",
-    "type": "plugin",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
+    "defaultEnabled": false
+  },
+  {
+    "id": "eq-stop-auto-unread",
+    "name": "stopAutoUnread",
+    "description": "Stops Discord from automatically bumping a channels notification setting to \"All Messages\"",
+    "status": "planned",
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
     "defaultEnabled": false
   },
   {
@@ -2409,65 +2539,69 @@
     "name": "streaks",
     "description": "Shows a streak next to a user when you exchange DMs with them on consecutive days.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-streaming-odec-isabler",
+    "id": "eq-streaming-codec-disabler",
     "name": "streamingCodecDisabler",
     "description": "Make Discord not consider using AV1 for streaming and cameras.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-talk-n-everse",
+    "id": "eq-talk-in-reverse",
     "name": "talkInReverse",
     "description": "Reverses the message content before sending it.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-theme-ibrary",
+    "id": "eq-theme-library",
     "name": "themeLibrary",
     "description": "A library of themes for Vencord.",
     "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port",
-      "ui"
-    ],
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
-    "defaultEnabled": false
-  },
-  {
-    "id": "eq-tidal-mbeds",
-    "name": "tidalEmbeds",
-    "description": "Embeds TIDAL songs to make them playable in Discord.",
-    "status": "planned",
-    "type": "plugin",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
+    "defaultEnabled": false
+  },
+  {
+    "id": "eq-tidal-embeds",
+    "name": "tidalEmbeds",
+    "description": "Embeds TIDAL songs to make them playable in Discord.",
+    "status": "planned",
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
     "defaultEnabled": false
   },
   {
@@ -2475,12 +2609,13 @@
     "name": "timezones",
     "description": "Show your own timezone in profiles and message headers",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
@@ -2488,142 +2623,153 @@
     "name": "title",
     "description": "Window title prefix",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-toast-otifications",
+    "id": "eq-toast-notifications",
     "name": "toastNotifications",
     "description": "The position of the toast notification.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-toggle-ideo-ind",
+    "id": "eq-toggle-video-bind",
     "name": "toggleVideoBind",
     "description": "The key to toggle webcam when pressed.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-tone-ndicators",
+    "id": "eq-tone-indicators",
     "name": "toneIndicators",
     "description": "Prefix character(s) for tone indicators.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-translate-lus",
+    "id": "eq-translate-plus",
     "name": "translatePlus",
     "description": "Vencord's translate plugin but with support for artistic languages!",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-trivia",
+    "id": "eq-trivia-ai",
     "name": "triviaAI",
     "description": "A plugin that helps you answer trivia questions using AI.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-unit-onverter",
+    "id": "eq-unit-converter",
     "name": "unitConverter",
     "description": "the units you use and want things converted to. defaults to imperial",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-universal-ention",
+    "id": "eq-universal-mention",
     "name": "universalMention",
     "description": "Mention users from any server, not just the current one",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-unlimited-ccounts",
+    "id": "eq-unlimited-accounts",
     "name": "unlimitedAccounts",
     "description": "Number of accounts that can be added, or 0 for no limit",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-unread-adge-ount",
+    "id": "eq-unread-badge-count",
     "name": "unreadBadgeCount",
     "description": "Show unread count on muted channels",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-url-ighlighter",
+    "id": "eq-url-highlighter",
     "name": "urlHighlighter",
     "description": "URL patterns to highlight using glob patterns.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
@@ -2631,245 +2777,251 @@
     "name": "userpfp",
     "description": "Override server avatars with custom avatars or the default user avatar if no custom avatar is set.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-userplugin-nstaller-dev",
+    "id": "eq-userplugin-installer-dev",
     "name": "userpluginInstaller.dev",
     "description": "Comma separated list of channels where the Install Plugin button should be displayed. It is always displayed in the Vencord Userplugin channels",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-vc-anel-ettings",
+    "id": "eq-vc-panel-settings",
     "name": "vcPanelSettings",
     "description": "Port of Equicord plugin 'vcPanelSettings' for Cat-Cord/Phoenix.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-voice-uttons",
+    "id": "eq-voice-buttons",
     "name": "voiceButtons",
     "description": "Quickly DM, mute, or deafen any user right from the voice-call panel.",
     "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port",
-      "voice"
-    ],
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
     "defaultEnabled": false
   },
   {
-    "id": "eq-voice-hannel-og",
+    "id": "eq-voice-channel-log",
     "name": "voiceChannelLog",
     "description": "Logs voice channel activity including joins, leaves, soundboard, mute, camera, screenshare, and more.",
     "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port",
-      "voice"
-    ],
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
     "defaultEnabled": false
   },
   {
-    "id": "eq-voice-hat-tils",
+    "id": "eq-voice-chat-utils",
     "name": "voiceChatUtils",
     "description": "Amount of API actions to perform before waiting (to avoid rate limits)",
     "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port",
-      "voice",
-      "chat"
-    ],
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
     "defaultEnabled": false
   },
   {
-    "id": "eq-voice-oin-essages",
+    "id": "eq-voice-join-messages",
     "name": "voiceJoinMessages",
     "description": "Recieve notifications in your friends' DMs when they join a voice channel",
     "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port",
-      "voice",
-      "chat"
-    ],
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
     "defaultEnabled": false
   },
   {
-    "id": "eq-voice-essage-ranscriber",
-    "name": "voiceMessageTranscriber.desktop",
-    "description": "On-device transcriptions for voice messages powered by Whisper",
-    "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port",
-      "voice",
-      "chat"
-    ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
-    "defaultEnabled": false
-  },
-  {
-    "id": "eq-voice-essages-n-ackground",
+    "id": "eq-voice-messages-in-background",
     "name": "voiceMessagesInBackground",
     "description": "Keeps voice messages playing across chats with a synchronized mini player.",
     "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port",
-      "voice",
-      "chat"
-    ],
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
     "defaultEnabled": false
   },
   {
-    "id": "eq-voice-ejoin",
+    "id": "eq-voice-message-transcriber-desktop",
+    "name": "voiceMessageTranscriber.desktop",
+    "description": "On-device transcriptions for voice messages powered by Whisper",
+    "status": "planned",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
+    "defaultEnabled": false
+  },
+  {
+    "id": "eq-voice-rejoin",
     "name": "voiceRejoin",
     "description": "Set Delay before rejoining voice channel.",
     "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port",
-      "voice"
-    ],
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
     "defaultEnabled": false
   },
   {
-    "id": "eq-voice-tats",
+    "id": "eq-voice-stats",
     "name": "voiceStats",
     "description": "Shows how long you've spent in voice with each user in their profile",
     "status": "planned",
-    "type": "plugin",
-    "tags": [
-      "equicord-port",
-      "voice"
-    ],
+    "type": "port",
     "source": "equicord",
     "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+    "tags": [
+      "equicord-port"
+    ],
     "defaultEnabled": false
   },
   {
-    "id": "eq-wait-or-lot",
+    "id": "eq-wait-for-slot",
     "name": "waitForSlot",
     "description": "Join the channel immediately instead of showing a notice.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-webpack-arball",
+    "id": "eq-webpack-tarball",
     "name": "webpackTarball",
     "description": "Include patched modules",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-whitelisted-mojis",
+    "id": "eq-whitelisted-emojis",
     "name": "whitelistedEmojis",
     "description": "Hide default Unicode emojis from the autocomplete unless whitelisted.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-whos-atching",
+    "id": "eq-whos-watching",
     "name": "whosWatching",
     "description": "Show spectators under screenshare panel",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-wiggly-ext",
+    "id": "eq-wiggly-text",
     "name": "wigglyText",
     "description": "Animation intensity in px",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-write-pper-ase",
+    "id": "eq-write-upper-case",
     "name": "writeUpperCase",
     "description": "Strings not to capitilise (seperate with a comma)",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   },
   {
-    "id": "eq-zip-review",
+    "id": "eq-zip-preview",
     "name": "zipPreview",
     "description": "Previews ZIP contents inside file attachments.",
     "status": "planned",
-    "type": "plugin",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
     "tags": [
       "equicord-port"
     ],
-    "source": "equicord",
-    "portedFrom": "Equicord",
     "defaultEnabled": false
   }
 ]

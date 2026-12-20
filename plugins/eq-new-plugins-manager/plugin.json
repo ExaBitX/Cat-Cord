@@ -1,0 +1,14 @@
+{
+  "id": "eq-new-plugins-manager",
+  "name": "newPluginsManager",
+  "description": "Utility that notifies you when new plugins are added to Equicord",
+  "status": "planned",
+  "type": "port",
+  "source": "equicord",
+  "portedFrom": "Equicord",
+  "notes": "Mapped from Equicord. Native Phoenix port pending (Cat-Cord is a binary patcher, not a web client mod).",
+  "tags": [
+    "equicord-port"
+  ],
+  "defaultEnabled": false
+}
