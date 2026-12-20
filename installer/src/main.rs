@@ -162,6 +162,24 @@ enum Msg {
     Done(bool),
     Versions(Vec<(String, String)>),
     VersionError(String),
+    Plugins(Vec<PluginEntry>),
+    PluginError(String),
+}
+
+// One row of `catcord-patch --list-plugins --json`.
+#[derive(Debug, Clone, Deserialize)]
+struct PluginEntry {
+    id: String,
+    #[serde(default)]
+    name: Option<String>,
+    #[serde(default)]
+    description: Option<String>,
+    #[serde(default)]
+    kind: Option<String>,
+    #[serde(default, rename = "defaultEnabled")]
+    default_enabled: bool,
+    #[serde(default)]
+    source: Option<String>,
 }
 
 fn home_dir() -> Option<PathBuf> {
@@ -326,6 +344,28 @@ fn fetch_versions(tx: Sender<Msg>) {
     let _ = tx.send(Msg::Versions(out));
 }
 
+// Asks the patcher for the plugin list (built-in + installed hook
+// plugins) so the installer can show a checkbox for each one.
+fn fetch_plugins(tx: Sender<Msg>) {
+    std::thread::spawn(move || {
+        let Some(patcher) = find_patcher() else {
+            let _ = tx.send(Msg::PluginError("catcord-patch binary not found".to_string()));
+            return;
+        };
+        let out = Command::new(&patcher)
+            .args(["--list-plugins", "--json"])
+            .output();
+        match out {
+            Ok(o) if o.status.success() => match serde_json::from_slice::<Vec<PluginEntry>>(&o.stdout) {
+                Ok(list) => { let _ = tx.send(Msg::Plugins(list)); }
+                Err(e) => { let _ = tx.send(Msg::PluginError(format!("plugin list did not parse: {e}"))); }
+            },
+            Ok(o) => { let _ = tx.send(Msg::PluginError(format!("catcord-patch exited with {}", o.status))); }
+            Err(e) => { let _ = tx.send(Msg::PluginError(format!("could not run catcord-patch: {e}"))); }
+        }
+    });
+}
+
 fn spawn_child(patcher: PathBuf, args: Vec<String>, tx: Sender<Msg>) {
     std::thread::spawn(move || {
         let child: Child = match Command::new(&patcher)
@@ -393,6 +433,8 @@ struct InstallerApp {
     cef: bool,
     perf_profile: bool,
     pref_plugins: Vec<String>,
+    plugins: Vec<PluginEntry>,
+    plugin_error: Option<String>,
     log: Vec<String>,
     last_was_progress: bool,
     running: bool,
@@ -425,6 +467,8 @@ impl InstallerApp {
             cef,
             perf_profile,
             pref_plugins,
+            plugins: Vec::new(),
+            plugin_error: None,
             log: Vec::new(),
             last_was_progress: false,
             running: false,
@@ -438,6 +482,7 @@ impl InstallerApp {
         };
         let tx_versions = app.tx.clone();
         std::thread::spawn(move || fetch_versions(tx_versions));
+        fetch_plugins(app.tx.clone());
         app
     }
 
@@ -566,6 +611,11 @@ impl InstallerApp {
                     self.version_error = None;
                 }
                 Msg::VersionError(e) => self.version_error = Some(e),
+                Msg::Plugins(list) => {
+                    self.plugin_error = None;
+                    self.plugins = list;
+                }
+                Msg::PluginError(e) => self.plugin_error = Some(e),
                 Msg::Done(success) => {
                     self.running = false;
                     self.last_was_progress = false;
@@ -791,25 +841,38 @@ impl eframe::App for InstallerApp {
                 egui::RichText::new(format!("{I_ZAP} Reduce animations (performance profile)")).size(14.0)));
             ui.label(egui::RichText::new("Turns on reduced motion and disables GIF/emoji/sticker autoplay in Discord. Reversible in Discord's appearance settings.")
                 .size(12.0).color(TEXT_DIM));
-            let mut ap = self.pref_plugins.iter().any(|p| p == "eq-advanced-permissions");
-            if ui.add(egui::Checkbox::new(&mut ap,
-                egui::RichText::new(format!("{I_SLIDERS} Advanced permissions editor")).size(14.0))).changed() {
-                self.pref_plugins.retain(|p| p != "eq-advanced-permissions");
-                if ap { self.pref_plugins.push("eq-advanced-permissions".to_string()); }
+            ui.add_space(8.0);
+            ui.horizontal(|ui| {
+                ui.label(egui::RichText::new(format!("{I_SLIDERS} Plugins")).size(14.0).strong());
+                if self.plugins.is_empty() && self.plugin_error.is_none() {
+                    ui.spinner();
+                    ui.label(egui::RichText::new("loading...").size(12.0).color(TEXT_DIM));
+                } else if ui.add_enabled(!self.running,
+                    egui::Button::new(egui::RichText::new("Refresh").size(12.0)).frame(false)).clicked() {
+                    fetch_plugins(self.tx.clone());
+                }
+            });
+            if let Some(e) = &self.plugin_error {
+                ui.label(egui::RichText::new(format!("{I_INFO} {e}")).size(12.0).color(DANGER));
             }
-            let mut anim = self.pref_plugins.iter().any(|p| p == "vc-always-animate");
-            if ui.add(egui::Checkbox::new(&mut anim,
-                egui::RichText::new(format!("{I_ZAP} Always animate emoji, stickers and GIFs")).size(14.0))).changed() {
-                self.pref_plugins.retain(|p| p != "vc-always-animate");
-                if anim { self.pref_plugins.push("vc-always-animate".to_string()); }
+            let mut changes: Vec<(String, bool)> = Vec::new();
+            for p in &self.plugins {
+                if p.kind.as_deref() != Some("prefs") { continue; }
+                let mut on = self.pref_plugins.iter().any(|x| x == &p.id);
+                let label = format!("{} {}", I_ZAP, p.name.clone().unwrap_or_else(|| p.id.clone()));
+                let resp = ui.add(egui::Checkbox::new(&mut on, egui::RichText::new(label).size(13.5)));
+                if let Some(desc) = &p.description {
+                    resp.clone().on_hover_text(desc);
+                }
+                if resp.changed() {
+                    changes.push((p.id.clone(), on));
+                }
             }
-            let mut streamer = self.pref_plugins.iter().any(|p| p == "vc-streamer-mode-on-stream");
-            if ui.add(egui::Checkbox::new(&mut streamer,
-                egui::RichText::new(format!("{I_SHIELD} Streamer mode (hide personal info and invites)")).size(14.0))).changed() {
-                self.pref_plugins.retain(|p| p != "vc-streamer-mode-on-stream");
-                if streamer { self.pref_plugins.push("vc-streamer-mode-on-stream".to_string()); }
+            for (id, on) in changes {
+                self.pref_plugins.retain(|x| x != &id);
+                if on { self.pref_plugins.push(id); }
             }
-            ui.label(egui::RichText::new("These are pref plugins: they seed Discord's own settings, so they are reversible there.")
+            ui.label(egui::RichText::new("Pref plugins seed Discord's own settings, so they are reversible there. Hook plugins are listed under --list-plugins.")
                 .size(12.0).color(TEXT_DIM));
             ui.add_space(12.0);
             section_heading(ui, I_DOWNLOAD, "3 · Install");
