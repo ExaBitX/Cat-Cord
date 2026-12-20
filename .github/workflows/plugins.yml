@@ -1,0 +1,22 @@
+name: Check Plugin Catalog
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'plugins/**'
+      - 'docs/plugins.json'
+      - 'scripts/check-plugins.py'
+  pull_request:
+    paths:
+      - 'plugins/**'
+      - 'docs/plugins.json'
+      - 'scripts/check-plugins.py'
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate plugin manifests and website catalog
+        run: python3 scripts/check-plugins.py
