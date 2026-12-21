@@ -182,6 +182,8 @@ if [ "${CATCORD_PROXY:-}" = "1" ] || [ "$plugin_proxy" = "true" ]; then
   done
   if [ -n "$PROXY_BIN" ]; then
     mkdir -p "$PROXY_DIR" 2>/dev/null
+    _pt=$(tr -d '\n' < "$RECEIPT_EARLY" 2>/dev/null | sed -n 's/.*"proxy_transforms"[[:space:]]*:[[:space:]]*\[\([^]]*\)\].*/\1/p' | tr ',' '\n' | sed 's/^[[:space:]]*//; s/^"//; s/"[[:space:]]*$//')
+    [ -n "$_pt" ] && printf '%s\n' "$_pt" > "$PROXY_DIR/transforms.conf"
     # One proxy at a time: the lock is held by the running proxy.
     if command -v flock >/dev/null 2>&1; then
       ( flock -n 9 || exit 0
@@ -572,6 +574,7 @@ USAGE:
                   [--plugin-config FILE] read plugin enable/disable map from JSON
                   [--prefetch]           download and verify the latest build into the cache only
                   [--proxy]              route Discord through the Cat-Cord proxy (fakeNitro emoji links)
+                  [--proxy-transform ID] enable one proxy transform (can be repeated)
     catcord-patch --version
     catcord-patch --check-update [--json]
     catcord-patch --locate STRING --binary PATH
@@ -605,6 +608,7 @@ struct Opts {
     pref_plugins: Vec<String>,
     prefetch: bool,
     proxy: bool,
+    proxy_transforms: Vec<String>,
 }
 
 struct Manifest {
@@ -920,6 +924,7 @@ fn parse_args(args: &[String]) -> Result<Opts> {
         pref_plugins: Vec::new(),
         prefetch: false,
         proxy: false,
+        proxy_transforms: Vec::new(),
     };
     let mut i = 0;
     while i < args.len() {
@@ -948,6 +953,11 @@ fn parse_args(args: &[String]) -> Result<Opts> {
             "--perf-profile" => opts.perf_profile = true,
             "--prefetch" => opts.prefetch = true,
             "--proxy" => opts.proxy = true,
+            "--proxy-transform" => {
+                i += 1;
+                let id = args.get(i).ok_or("--proxy-transform needs an id")?;
+                opts.proxy_transforms.push(id.clone());
+            }
             "--disable-plugin" => {
                 i += 1;
                 let id = args.get(i).ok_or("--disable-plugin needs a plugin id")?;
@@ -1379,6 +1389,7 @@ fn run(opts: Opts) -> Result<()> {
         "plugins": plugins_state,
         "pref_plugins": opts.pref_plugins,
         "proxy": opts.proxy,
+        "proxy_transforms": opts.proxy_transforms,
         "exe": exe.to_string_lossy(),
         "installed_at": installed_at,
     });
