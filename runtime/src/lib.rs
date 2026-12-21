@@ -9,6 +9,11 @@
 //!
 //! The gateway hooks are opt-in until verified against a real session:
 //! `CATCORD_RUNTIME_HOOK_GATEWAY=1`.
+//!
+//! The registries are `static mut` on purpose: they are only mutated from
+//! the single-threaded constructor and afterwards read-only from the
+//! gateway thread. The lint is allowed crate-wide with that contract.
+#![allow(static_mut_refs)]
 
 use std::io::Write;
 use std::sync::atomic::{AtomicI32, AtomicUsize, Ordering};
@@ -52,6 +57,10 @@ pub struct CatcordApi {
     /// Phoenix handles it (return a null pointer to keep it). The
     /// returned buffer must stay valid for the duration of the call.
     pub on_event_rewrite: unsafe extern "C" fn(*const u8, usize, RewriteCallback),
+    /// v5: registers a filter; returning 1 drops the event (Phoenix's
+    /// handler is not called and a well-formed Ok result is returned).
+    /// Only active when the Ok discriminant was discovered.
+    pub on_event_filter: unsafe extern "C" fn(*const u8, usize, FilterCallback),
 }
 
 #[repr(C)]
@@ -70,6 +79,14 @@ static mut CALLBACKS: Vec<(Vec<u8>, EventCallback)> = Vec::new();
 
 unsafe extern "C" fn api_on_message_create(cb: EventCallback) {
     CALLBACKS.push((b"MESSAGE_CREATE".to_vec(), cb));
+}
+
+unsafe extern "C" fn api_on_event_filter(name: *const u8, len: usize, cb: FilterCallback) {
+    if name.is_null() {
+        return;
+    }
+    let name = std::slice::from_raw_parts(name, len).to_vec();
+    FILTERS.push((name, cb));
 }
 
 unsafe extern "C" fn api_on_event_rewrite(name: *const u8, len: usize, cb: RewriteCallback) {
@@ -175,11 +192,12 @@ fn load_native_plugins() {
             }
             let init: PluginInit = std::mem::transmute(sym);
             let api = CatcordApi {
-                version: 4,
+                version: 5,
                 log: api_log,
                 on_message_create: api_on_message_create,
                 on_event: api_on_event,
                 on_event_rewrite: api_on_event_rewrite,
+                on_event_filter: api_on_event_filter,
             };
             let rc = init(&api);
             log(&format!("native plugin {id}: loaded (init -> {rc})"));
@@ -221,6 +239,11 @@ struct HookEntry {
 }
 
 static mut HOOKS: Vec<HookEntry> = Vec::new();
+// Discovered Ok discriminant of HandlerResult; 0 = not (yet) known.
+static OK_WORD: AtomicUsize = AtomicUsize::new(0);
+// Filter callbacks: return 1 to drop the event.
+type FilterCallback = unsafe extern "C" fn(*const u8, usize) -> u32;
+static mut FILTERS: Vec<(Vec<u8>, FilterCallback)> = Vec::new();
 static CALLS: AtomicUsize = AtomicUsize::new(0);
 static LOG_FD: AtomicI32 = AtomicI32::new(-1);
 
@@ -283,9 +306,38 @@ unsafe extern "C" fn detour(
             (*(event as *mut GatewayEvent)).data = current;
         }
     }
-    let result = match original {
-        Some(orig) => orig(ctx, event, arg),
-        None => HandlerResult { words: [0; 12] },
+    // Filters decide whether Phoenix's handler runs at all. Dropping is
+    // only allowed once the Ok discriminant is known: a wrong one crashes
+    // the client.
+    let mut drop = false;
+    if !event.is_null() {
+        let ok = OK_WORD.load(Ordering::Relaxed);
+        if ok != 0 {
+            let name = slice_of((*event).name);
+            let data = (*event).data;
+            for (cb_name, cb) in &*std::ptr::addr_of!(FILTERS) {
+                if cb_name == name {
+                    if let Ok(verdict) =
+                        std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| cb(data.ptr, data.len)))
+                    {
+                        if verdict == 1 {
+                            drop = true;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    let result = if drop {
+        let mut words = [0u64; 12];
+        words[0] = OK_WORD.load(Ordering::Relaxed) as u64;
+        HandlerResult { words }
+    } else {
+        match original {
+            Some(orig) => orig(ctx, event, arg),
+            None => HandlerResult { words: [0; 12] },
+        }
     };
     if let Some(data) = saved {
         (*(event as *mut GatewayEvent)).data = data;
@@ -438,6 +490,115 @@ unsafe fn install_event(segs: &Segments, name: &[u8]) -> usize {
     installed
 }
 
+// --- Ok-niche discovery -------------------------------------------
+// HandlerResult is a Rust Result: word 0 is the discriminant. Its Ok
+// value is build-specific, so decode the gateway handlers and collect
+// the constant they store at [sret] offset 0, then vote. Nothing is
+// dropped until this has been cross-checked.
+
+fn find_ok_word(handlers: &[usize]) -> Option<u64> {
+    use iced_x86::{Decoder, DecoderOptions, Instruction, Mnemonic, OpKind, Register};
+    use std::collections::HashMap;
+
+    let mut votes: HashMap<u64, usize> = HashMap::new();
+    let mut unique: Vec<usize> = handlers.to_vec();
+    unique.sort_unstable();
+    unique.dedup();
+
+    for &addr in &unique {
+        // Linear sweep, generous bound: Phoenix handlers can span tens
+        // of KB between their success exits.
+        let code = unsafe { std::slice::from_raw_parts(addr as *const u8, 65536) };
+        let mut decoder = Decoder::with_ip(64, code, addr as u64, DecoderOptions::NONE);
+        let mut instr = Instruction::default();
+        // sret arrives in RDI (SysV hidden pointer for a 96-byte result).
+        // `alive` is the set of registers currently holding it; a spill
+        // map remembers stack slots that held it.
+        let mut alive: Vec<Register> = vec![Register::RDI];
+        let mut spills: Vec<(Register, i64)> = Vec::new();
+        let mut seen: Vec<u64> = Vec::new();
+        while decoder.can_decode() {
+            decoder.decode_out(&mut instr);
+            if instr.is_invalid() {
+                break;
+            }
+            if instr.mnemonic() == Mnemonic::Mov && instr.op_count() == 2 {
+                match (instr.op0_kind(), instr.op1_kind()) {
+                    (OpKind::Register, OpKind::Register) => {
+                        let (dst, src) = (instr.op0_register(), instr.op1_register());
+                        if alive.contains(&src) {
+                            if !alive.contains(&dst) {
+                                alive.push(dst);
+                            }
+                        } else {
+                            alive.retain(|r| *r != dst);
+                        }
+                    }
+                    (OpKind::Memory, OpKind::Register) => {
+                        let src = instr.op1_register();
+                        if alive.contains(&src) && matches!(instr.memory_base(), Register::RSP | Register::RBP) {
+                            spills.push((instr.memory_base(), instr.memory_displacement64() as i64));
+                        }
+                    }
+                    (OpKind::Register, OpKind::Memory) => {
+                        let dst = instr.op0_register();
+                        let hit = matches!(instr.memory_base(), Register::RSP | Register::RBP)
+                            && spills.contains(&(instr.memory_base(), instr.memory_displacement64() as i64));
+                        if hit {
+                            if !alive.contains(&dst) {
+                                alive.push(dst);
+                            }
+                        } else {
+                            alive.retain(|r| *r != dst);
+                        }
+                    }
+                    (OpKind::Memory, kind) => {
+                        if instr.memory_base() != Register::None
+                            && alive.contains(&instr.memory_base())
+                            && instr.memory_displacement64() == 0
+                        {
+                            let stored = match kind {
+                                OpKind::Immediate64 => Some(instr.immediate64()),
+                                OpKind::Immediate32 => Some(instr.immediate32() as i32 as i64 as u64),
+                                OpKind::Immediate32to64 => Some(instr.immediate32to64() as u64),
+                                _ => None,
+                            };
+                            if let Some(v) = stored {
+                                seen.push(v);
+                            }
+                        }
+                    }
+                    _ => {}
+                }
+            } else if instr.op_count() > 0 && instr.op0_kind() == OpKind::Register {
+                // Any other write to a register kills its sret alias.
+                let dst = instr.op0_register();
+                alive.retain(|r| *r != dst);
+            }
+        }
+        let mut distinct = seen.clone();
+        distinct.sort_unstable();
+        distinct.dedup();
+        log(&format!(
+            "niche: handler {addr:#x} stores {}",
+            distinct
+                .iter()
+                .map(|v| format!("{v:#x}"))
+                .collect::<Vec<_>>()
+                .join(", ")
+        ));
+        if distinct.len() == 1 && distinct[0] != 0 {
+            *votes.entry(distinct[0]).or_default() += 1;
+        }
+    }
+    let mut ranked: Vec<(u64, usize)> = votes.into_iter().collect();
+    ranked.sort_by(|a, b| b.1.cmp(&a.1));
+    match ranked.as_slice() {
+        [(word, count), rest @ ..] if *count >= 2 && rest.first().map(|(_, c)| *count >= 2 * c).unwrap_or(true) => Some(*word),
+        _ => None,
+    }
+}
+
 extern "C" fn init() {
     let pid = std::process::id();
     let plugins = plugin_dir()
@@ -473,6 +634,26 @@ extern "C" fn init() {
 
     archive_init();
     load_native_plugins();
+
+    // Drop verdicts need the Ok discriminant; discover it whenever hooks
+    // and at least one filter are in play (cheap: a few handlers).
+    let has_hooks = unsafe { !(*std::ptr::addr_of!(HOOKS)).is_empty() };
+    let has_filters = unsafe { !(*std::ptr::addr_of!(FILTERS)).is_empty() };
+    if has_hooks && has_filters {
+        let handlers: Vec<usize> = unsafe {
+            (*std::ptr::addr_of!(HOOKS))
+                .iter()
+                .map(|h| h.original as usize)
+                .collect()
+        };
+        match find_ok_word(&handlers) {
+            Some(word) => {
+                OK_WORD.store(word as usize, Ordering::Relaxed);
+                log(&format!("ok niche: {word:#x} (drop verdicts enabled)"));
+            }
+            None => log("ok niche: no consensus; drop verdicts stay disabled"),
+        }
+    }
 }
 
 // Runs the constructor when the library is preloaded.
@@ -483,7 +664,7 @@ static INIT: extern "C" fn() = init;
 /// Version of the runtime ABI, for plugins to check.
 #[no_mangle]
 pub extern "C" fn catcord_runtime_version() -> u32 {
-    4
+    5
 }
 
 #[cfg(test)]
@@ -579,6 +760,51 @@ mod tests {
             assert_eq!(slice_of(ev.data), b"{\"content\":\"original\"}");
             HOOKS.clear();
             REWRITERS.clear();
+        }
+    }
+
+    unsafe extern "C" fn drop_all(_ptr: *const u8, _len: usize) -> u32 {
+        1
+    }
+
+    static ORIG_CALLS: AtomicUsize = AtomicUsize::new(0);
+
+    unsafe extern "C" fn count_handler(
+        _ctx: *mut libc::c_void,
+        _event: *const GatewayEvent,
+        _arg: *mut libc::c_void,
+    ) -> HandlerResult {
+        ORIG_CALLS.fetch_add(1, Ordering::Relaxed);
+        HandlerResult { words: [7; 12] }
+    }
+
+    #[test]
+    fn filter_drops_only_with_a_known_ok_word() {
+        unsafe {
+            HOOKS.clear();
+            FILTERS.clear();
+            HOOKS.push(HookEntry { name: b"MESSAGE_CREATE".to_vec(), original: count_handler });
+            FILTERS.push((b"MESSAGE_CREATE".to_vec(), drop_all));
+            let ev = event(b"MESSAGE_CREATE", b"{}");
+
+            // Unknown Ok word: the filter is ignored and the original runs.
+            OK_WORD.store(0, Ordering::Relaxed);
+            let before = ORIG_CALLS.load(Ordering::Relaxed);
+            let kept = detour(std::ptr::null_mut(), &ev, std::ptr::null_mut());
+            assert_eq!(kept.words, [7; 12]);
+            assert_eq!(ORIG_CALLS.load(Ordering::Relaxed), before + 1);
+
+            // Known Ok word: the event is dropped, original not called.
+            OK_WORD.store(0xffff_ffff_ffff_fffe, Ordering::Relaxed);
+            let before = ORIG_CALLS.load(Ordering::Relaxed);
+            let dropped = detour(std::ptr::null_mut(), &ev, std::ptr::null_mut());
+            assert_eq!(dropped.words[0], 0xffff_ffff_ffff_fffe);
+            assert_eq!(dropped.words[1..], [0; 11]);
+            assert_eq!(ORIG_CALLS.load(Ordering::Relaxed), before);
+
+            OK_WORD.store(0, Ordering::Relaxed);
+            HOOKS.clear();
+            FILTERS.clear();
         }
     }
 
