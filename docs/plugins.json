@@ -599,6 +599,32 @@
     "defaultEnabled": false
   },
   {
+    "id": "eq-talk-in-reverse",
+    "name": "talkInReverse",
+    "description": "Reverses the message content before sending it.",
+    "status": "partial",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Proxy transform: reverses outgoing message content (CATCORD_PROXY_REVERSE=1). No in-app toggle yet.",
+    "tags": [
+      "equicord-port"
+    ],
+    "defaultEnabled": false,
+    "category": "other",
+    "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/talkInReverse",
+    "sourceStats": {
+      "lines": 75,
+      "jsx": 1,
+      "react": 4,
+      "dom": 0,
+      "css": 0,
+      "webpack": 1,
+      "vencord_api": 2
+    },
+    "mechanism": "proxy"
+  },
+  {
     "id": "vc-text-replace",
     "name": "textReplace",
     "description": "Rules for replacing text using string matching.",
@@ -8255,31 +8281,6 @@
       "css": 0,
       "webpack": 1,
       "vencord_api": 1
-    }
-  },
-  {
-    "id": "eq-talk-in-reverse",
-    "name": "talkInReverse",
-    "description": "Reverses the message content before sending it.",
-    "status": "not-applicable",
-    "type": "port",
-    "source": "equicord",
-    "portedFrom": "Equicord",
-    "notes": "Web-client UI code in source (jsx=1 react=4 dom=0 css=0 webpack=1 vencord-api=2 lines=75); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
-    "tags": [
-      "equicord-port"
-    ],
-    "defaultEnabled": false,
-    "category": "other",
-    "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/talkInReverse",
-    "sourceStats": {
-      "lines": 75,
-      "jsx": 1,
-      "react": 4,
-      "dom": 0,
-      "css": 0,
-      "webpack": 1,
-      "vencord_api": 2
     }
   },
   {

@@ -30,6 +30,10 @@ pub struct OutgoingOptions {
     pub uppercase: bool,
     /// Trim common indentation inside code blocks (unindent).
     pub unindent: bool,
+    /// Text appended to every outgoing message (signature).
+    pub signature: Option<String>,
+    /// Reverse outgoing content (talkInReverse).
+    pub reverse: bool,
 }
 
 impl OutgoingOptions {
@@ -50,12 +54,15 @@ impl OutgoingOptions {
                 .collect(),
             uppercase: std::env::var_os("CATCORD_PROXY_UPPERCASE").is_some(),
             unindent: std::env::var_os("CATCORD_PROXY_UNINDENT").is_some(),
+            signature: std::env::var("CATCORD_PROXY_SIGNATURE").ok().filter(|s| !s.is_empty()),
+            reverse: std::env::var_os("CATCORD_PROXY_REVERSE").is_some(),
         }
     }
 
     pub fn is_default(&self) -> bool {
         !self.no_reply_mention && !self.silent && !self.clear_urls && !self.normalize_links
             && self.text_replace.is_empty() && !self.uppercase && !self.unindent
+            && self.signature.is_none() && !self.reverse
     }
 }
 
@@ -292,7 +299,13 @@ pub fn transform_body(body: &[u8], allowed: &EmojiSet, opts: &OutgoingOptions) -
         }
     }
     if value.get("content").and_then(|c| c.as_str()).is_some()
-        && (opts.clear_urls || opts.normalize_links || opts.uppercase || !opts.text_replace.is_empty())
+        && (opts.clear_urls
+            || opts.normalize_links
+            || opts.uppercase
+            || opts.unindent
+            || opts.reverse
+            || opts.signature.is_some()
+            || !opts.text_replace.is_empty())
     {
         let content = value["content"].as_str().unwrap_or("").to_string();
         let mut next = content.clone();
@@ -310,6 +323,17 @@ pub fn transform_body(body: &[u8], allowed: &EmojiSet, opts: &OutgoingOptions) -
         }
         if opts.uppercase {
             next = next.to_uppercase();
+        }
+        if opts.reverse {
+            next = next.chars().rev().collect();
+        }
+        if let Some(sig) = &opts.signature {
+            if !next.ends_with(sig.as_str()) {
+                if !next.is_empty() {
+                    next.push('\n');
+                }
+                next.push_str(sig);
+            }
         }
         if next != content {
             value["content"] = Value::String(next);
@@ -427,6 +451,18 @@ mod tests {
         assert_eq!(v["content"], "MY DOG");
 
         assert_eq!(unindent_code_blocks("```rs\n    fn a() {}\n      let x = 1;\n```"), "```rs\nfn a() {}\n  let x = 1;\n```");
+
+        let opts = OutgoingOptions { signature: Some("-- cat".into()), ..Default::default() };
+        let out = transform_body(br#"{"content":"hi"}"#, &set, &opts).unwrap();
+        let v: Value = serde_json::from_slice(&out).unwrap();
+        assert_eq!(v["content"], "hi\n-- cat");
+        // The signature is not appended twice.
+        assert!(transform_body(&out, &set, &opts).is_none());
+
+        let opts = OutgoingOptions { reverse: true, ..Default::default() };
+        let out = transform_body(br#"{"content":"abc"}"#, &set, &opts).unwrap();
+        let v: Value = serde_json::from_slice(&out).unwrap();
+        assert_eq!(v["content"], "cba");
         assert_eq!(unindent_code_blocks("no block\n    indented"), "no block\n    indented");
     }
 
