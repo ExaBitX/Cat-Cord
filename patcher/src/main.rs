@@ -161,6 +161,46 @@ run_hooks() {
 }
 run_hooks pre-launch
 
+# --- Cat-Cord proxy (opt-in until the message rewrite is complete) ---
+# Started here so Discord can be pointed at it: HTTPS_PROXY is ignored
+# by Phoenix, --proxy-server is honored, and SSL_CERT_FILE must hold
+# the system roots plus our constrained CA (it replaces the store).
+PROXY_ARG=""
+if [ "${CATCORD_PROXY:-}" = "1" ]; then
+  TOOLING=${XDG_DATA_HOME:-$HOME/.local/share}/catcord/tooling
+  PROXY_DIR=${XDG_DATA_HOME:-$HOME/.local/share}/catcord/proxy
+  PROXY_PORT=${CATCORD_PROXY_PORT:-18463}
+  PROXY_BIN=""
+  for _c in "$TOOLING/catcord-proxy" /usr/lib/catcord/catcord-proxy /usr/bin/catcord-proxy; do
+    [ -x "$_c" ] && { PROXY_BIN=$_c; break; }
+  done
+  if [ -n "$PROXY_BIN" ]; then
+    mkdir -p "$PROXY_DIR" 2>/dev/null
+    # One proxy at a time: the lock is held by the running proxy.
+    if command -v flock >/dev/null 2>&1; then
+      ( flock -n 9 || exit 0
+        exec "$PROXY_BIN" --port "$PROXY_PORT" --data-dir "$PROXY_DIR" \
+          --intercept discord.com --intercept canary.discord.com \
+          --intercept ptb.discord.com --intercept discordapp.com
+      ) 9>"$PROXY_DIR/.lock" >/dev/null 2>&1 &
+    fi
+    _n=0
+    while [ ! -f "$PROXY_DIR/ca.pem" ] && [ "$_n" -lt 20 ]; do
+      sleep 0.1 2>/dev/null || sleep 1
+      _n=$((_n + 1))
+    done
+    for _sys in /etc/ssl/certs/ca-certificates.crt /etc/pki/tls/certs/ca-bundle.crt /etc/ssl/cert.pem; do
+      [ -f "$_sys" ] || continue
+      cat "$_sys" "$PROXY_DIR/ca.pem" > "$PROXY_DIR/ca-bundle.pem" 2>/dev/null && break
+    done
+    if [ -f "$PROXY_DIR/ca-bundle.pem" ]; then
+      SSL_CERT_FILE=$PROXY_DIR/ca-bundle.pem
+      export SSL_CERT_FILE
+      PROXY_ARG="--proxy-server=http://127.0.0.1:$PROXY_PORT"
+    fi
+  fi
+fi
+
 # glibc defaults to 8 malloc arenas per core; in a 100+ thread process
 # that fragments tens of MB of RSS away. Two arenas is plenty here and
 # keeps the heap smaller. Respect an explicit user setting.
@@ -203,7 +243,7 @@ for _rt in "$TOOLING/libcatcord_runtime.so" /usr/lib/catcord/libcatcord_runtime.
 done
 
 if [ "${CATCORD_SKIP_UPDATE_CHECK:-}" = "1" ]; then
-  exec "$REAL" "$@"
+  exec "$REAL" $PROXY_ARG "$@"
 fi
 
 version_lt() {
@@ -328,7 +368,7 @@ if [ -f "$RECEIPT" ]; then
   pref_plugins=$(tr -d '\n' < "$RECEIPT" 2>/dev/null | sed -n 's/.*"pref_plugins"[[:space:]]*:[[:space:]]*\[\([^]]*\)\].*/\1/p' | tr ',' ' ' | tr -d '"')
 fi
 case $installed in
-  ''|*[!0-9.]*|.*.*.*.*) exec "$REAL" "$@" ;;
+  ''|*[!0-9.]*|.*.*.*.*) exec "$REAL" $PROXY_ARG "$@" ;;
 esac
 
 raw_arch=$(uname -m 2>/dev/null || printf x86_64)
@@ -348,11 +388,11 @@ if command -v curl >/dev/null 2>&1; then
   fi
 fi
 case $latest in
-  ''|*[!0-9.]*) exec "$REAL" "$@" ;;
+  ''|*[!0-9.]*) exec "$REAL" $PROXY_ARG "$@" ;;
 esac
 
 if [ "$plugin_background_updates" = "false" ]; then
-  exec "$REAL" "$@"
+  exec "$REAL" $PROXY_ARG "$@"
 fi
 
 if version_lt "$installed" "$latest"; then
@@ -465,7 +505,7 @@ Restart Discord whenever you're ready and the fresh update will be all set!"
   spawn_bg_update >/dev/null 2>&1 &
 fi
 
-exec "$REAL" "$@"
+exec "$REAL" $PROXY_ARG "$@"
 "##;
 
 const CHANNELS: [&str; 4] = ["canary", "ptb", "development", "stable"];
@@ -3057,6 +3097,9 @@ mod tests {
         assert!(LAUNCHER_WRAPPER.contains("--enable-plugin"));
         // The plugin-host runtime is preloaded when installed.
         assert!(LAUNCHER_WRAPPER.contains("libcatcord_runtime.so"));
+        // Opt-in proxy wiring: --proxy-server plus a CA bundle.
+        assert!(LAUNCHER_WRAPPER.contains("--proxy-server"));
+        assert!(LAUNCHER_WRAPPER.contains("ca-bundle.pem"));
         assert!(LAUNCHER_WRAPPER.contains("LD_PRELOAD"));
         // Silent Cat-Cord self-update from the latest GitHub release.
         assert!(LAUNCHER_WRAPPER.contains("api.github.com/repos/ExaBitX/Cat-Cord/releases/latest"));
