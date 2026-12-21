@@ -1042,17 +1042,22 @@ fn find_ok_word(handlers: &[usize]) -> Option<u64> {
 
 // GOT-slot probe: swaps a relocated function pointer with a detour
 // that logs and forwards the arguments unchanged.
-type ProbeFn = unsafe extern "C" fn(usize, usize, usize);
+// The hooked functions are Rust internals: arguments arrive in
+// rdi/rsi/rdx and the result (a word or the first half of a fat
+// pointer) in rax. Forwarding all three args and returning the word
+// keeps both sret-style and register-return callees intact.
+type ProbeFn = unsafe extern "C" fn(usize, usize, usize) -> usize;
 static mut PROBE_ORIGINAL: Option<ProbeFn> = None;
 static PROBE_CALLS: AtomicUsize = AtomicUsize::new(0);
 
-unsafe extern "C" fn probe_detour(a: usize, b: usize, c: usize) {
+unsafe extern "C" fn probe_detour(a: usize, b: usize, c: usize) -> usize {
     let n = PROBE_CALLS.fetch_add(1, Ordering::Relaxed);
     if n < 8 {
         log(&format!("probe: swapped function called (#{n})"));
     }
-    if let Some(original) = PROBE_ORIGINAL {
-        original(a, b, c);
+    match PROBE_ORIGINAL {
+        Some(original) => original(a, b, c),
+        None => 0,
     }
 }
 
