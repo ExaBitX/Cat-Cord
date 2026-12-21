@@ -157,6 +157,13 @@ pub fn strip_fake_embeds(json: &[u8]) -> Option<Vec<u8>> {
     serde_json::to_vec(&v).ok()
 }
 
+/// Whether an outgoing gateway payload is a typing indicator (op 3).
+pub fn is_typing_payload(json: &[u8]) -> bool {
+    serde_json::from_slice::<serde_json::Value>(json)
+        .map(|v| v["op"].as_i64() == Some(3))
+        .unwrap_or(false)
+}
+
 /// Records emoji ids from a dispatch payload (READY or GUILD_CREATE).
 pub fn observe(json: &[u8], set: &EmojiSet) {
     let Ok(v) = serde_json::from_slice::<Value>(json) else { return };
@@ -197,9 +204,24 @@ where
     let mut reencoding = false;
     let set2 = set.clone();
 
+    let silent_typing = std::env::var_os("CATCORD_PROXY_SILENT_TYPING").is_some();
     let client_to_up = async {
+        // Outgoing frames are compressed with the client's own context;
+        // we only ever *drop* whole frames, never modify them, so the
+        // upstream inflater stays in sync.
+        let mut cinflater = Inflater::default();
         while let Some(Ok(msg)) = client_rx.next().await {
-            if up_tx.send(msg).await.is_err() {
+            let mut forward = true;
+            if silent_typing {
+                if let Message::Binary(data) = &msg {
+                    if let Some(json) = cinflater.push(data) {
+                        if is_typing_payload(&json) {
+                            forward = false;
+                        }
+                    }
+                }
+            }
+            if forward && up_tx.send(msg).await.is_err() {
                 break;
             }
         }
@@ -266,6 +288,13 @@ mod tests {
         assert!(strip_fake_embeds(br#"{"op":0,"t":"MESSAGE_CREATE","d":{"content":"plain","embeds":[{"url":"https://cdn.discordapp.com/emojis/1.png"}]}}"#).is_none());
         // Other events are untouched.
         assert!(strip_fake_embeds(br#"{"op":0,"t":"PRESENCE_UPDATE","d":{"content":"https://cdn.discordapp.com/emojis/1.png"}}"#).is_none());
+    }
+
+    #[test]
+    fn typing_payloads_are_recognized() {
+        assert!(is_typing_payload(br#"{"op":3,"d":{"channel_id":"1"}}"#));
+        assert!(!is_typing_payload(br#"{"op":0,"t":"MESSAGE_CREATE","d":{}}"#));
+        assert!(!is_typing_payload(b"not json"));
     }
 
     #[test]
