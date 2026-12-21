@@ -73,6 +73,90 @@ impl Inflater {
     }
 }
 
+/// Streaming zlib compressor for re-encoded frames once we modify one.
+pub struct Deflater {
+    compress: flate2::Compress,
+}
+
+impl Default for Deflater {
+    fn default() -> Self {
+        Self { compress: flate2::Compress::new(flate2::Compression::default(), true) }
+    }
+}
+
+impl Deflater {
+    /// Deflates one JSON payload into a zlib-stream frame. One sync
+    /// flush is enough with a buffer sized for the worst case; a full
+    /// buffer is retried once with more space (never re-flushed in a
+    /// loop: each flush would emit another marker).
+    pub fn frame(&mut self, json: &[u8]) -> Vec<u8> {
+        let mut out = Vec::with_capacity(json.len() + 512);
+        if let Ok(flate2::Status::BufError) =
+            self.compress.compress_vec(json, &mut out, flate2::FlushCompress::Sync)
+        {
+            out.reserve(4096);
+            let _ = self.compress.compress_vec(&[], &mut out, flate2::FlushCompress::Sync);
+        }
+        // A sync flush already ends with the marker; add it only if the
+        // flush couldn't finish (full buffer).
+        if !out.ends_with(&[0x00, 0x00, 0xff, 0xff]) {
+            out.extend_from_slice(&[0x00, 0x00, 0xff, 0xff]);
+        }
+        out
+    }
+}
+
+/// Recognized fake emoji/sticker link URLs in a message's content.
+fn fake_link_urls(content: &str) -> Vec<String> {
+    let mut urls = Vec::new();
+    for token in content.split_whitespace() {
+        let token = token.trim_matches(|c| c == '(' || c == ')' || c == '<' || c == '>');
+        if !token.starts_with("https://cdn.discordapp.com/") {
+            continue;
+        }
+        if token.contains("/emojis/") || token.contains("/stickers/") || token.contains("/avatars/") {
+            urls.push(token.to_string());
+        }
+    }
+    urls
+}
+
+/// Removes embeds and attachments that Discord generated for fake
+/// emoji/sticker links. Returns the re-encoded JSON when changed.
+pub fn strip_fake_embeds(json: &[u8]) -> Option<Vec<u8>> {
+    let mut v: serde_json::Value = serde_json::from_slice(json).ok()?;
+    let event = v["t"].as_str().unwrap_or("");
+    if event != "MESSAGE_CREATE" && event != "MESSAGE_UPDATE" {
+        return None;
+    }
+    let content = v["d"]["content"].as_str()?.to_string();
+    let urls = fake_link_urls(&content);
+    if urls.is_empty() {
+        return None;
+    }
+    let mut changed = false;
+    if let Some(embeds) = v["d"]["embeds"].as_array_mut() {
+        let before = embeds.len();
+        embeds.retain(|e| {
+            let url = e["url"].as_str().unwrap_or("");
+            !urls.iter().any(|u| u == url)
+        });
+        changed |= embeds.len() != before;
+    }
+    if let Some(attachments) = v["d"]["attachments"].as_array_mut() {
+        let before = attachments.len();
+        attachments.retain(|a| {
+            let url = a["url"].as_str().unwrap_or("");
+            !urls.iter().any(|u| u == url)
+        });
+        changed |= attachments.len() != before;
+    }
+    if !changed {
+        return None;
+    }
+    serde_json::to_vec(&v).ok()
+}
+
 /// Records emoji ids from a dispatch payload (READY or GUILD_CREATE).
 pub fn observe(json: &[u8], set: &EmojiSet) {
     let Ok(v) = serde_json::from_slice::<Value>(json) else { return };
@@ -99,13 +183,18 @@ fn collect_emojis(emojis: &Value, set: &EmojiSet) {
 }
 
 /// Relays frames both ways, observing server frames on the way past.
-pub async fn bridge<S>(client: WebSocketStream<S>, mut upstream: WebSocketStream<UpstreamStream>, set: EmojiSet)
+pub async fn bridge<S>(client: WebSocketStream<S>, upstream: WebSocketStream<UpstreamStream>, set: EmojiSet)
 where
     S: tokio::io::AsyncRead + tokio::io::AsyncWrite + Unpin + Send + 'static,
 {
     let (mut client_tx, mut client_rx) = client.split();
     let (mut up_tx, mut up_rx) = upstream.split();
     let mut inflater = Inflater::default();
+    let mut deflater = Deflater::default();
+    // Once a frame is modified, every later frame to the client must be
+    // recompressed with our context: the client's inflater state has
+    // diverged from the upstream's.
+    let mut reencoding = false;
     let set2 = set.clone();
 
     let client_to_up = async {
@@ -117,17 +206,26 @@ where
     };
     let up_to_client = async {
         while let Some(Ok(msg)) = up_rx.next().await {
-            match &msg {
-                Message::Binary(data) => {
+            let mut outgoing = Some(msg);
+            match &outgoing {
+                Some(Message::Binary(data)) => {
                     if let Some(json) = inflater.push(data) {
                         observe(&json, &set2);
+                        let transformed = strip_fake_embeds(&json);
+                        if transformed.is_some() || reencoding {
+                            reencoding = true;
+                            let payload = transformed.unwrap_or(json);
+                            outgoing = Some(Message::Binary(deflater.frame(&payload).into()));
+                        }
                     }
                 }
-                Message::Text(text) => observe(text.as_bytes(), &set2),
+                Some(Message::Text(text)) => observe(text.as_bytes(), &set2),
                 _ => {}
             }
-            if client_tx.send(msg).await.is_err() {
-                break;
+            if let Some(msg) = outgoing {
+                if client_tx.send(msg).await.is_err() {
+                    break;
+                }
             }
         }
     };
@@ -154,6 +252,32 @@ mod tests {
         assert_eq!(set.len(), 3);
         assert!(set.contains(11) && set.contains(22) && set.contains(33));
         assert!(!set.contains(44));
+    }
+
+    #[test]
+    fn fake_links_strip_their_embeds_and_attachments() {
+        let msg = br#"{"op":0,"t":"MESSAGE_CREATE","d":{"content":"hi https://cdn.discordapp.com/emojis/123.png","embeds":[{"url":"https://cdn.discordapp.com/emojis/123.png"},{"url":"https://example.com"}],"attachments":[{"url":"https://cdn.discordapp.com/emojis/123.png"}]}}"#;
+        let out = strip_fake_embeds(msg).expect("changed");
+        let v: serde_json::Value = serde_json::from_slice(&out).unwrap();
+        assert_eq!(v["d"]["embeds"].as_array().unwrap().len(), 1);
+        assert_eq!(v["d"]["embeds"][0]["url"], "https://example.com");
+        assert_eq!(v["d"]["attachments"].as_array().unwrap().len(), 0);
+        // Nothing recognized -> untouched.
+        assert!(strip_fake_embeds(br#"{"op":0,"t":"MESSAGE_CREATE","d":{"content":"plain","embeds":[{"url":"https://cdn.discordapp.com/emojis/1.png"}]}}"#).is_none());
+        // Other events are untouched.
+        assert!(strip_fake_embeds(br#"{"op":0,"t":"PRESENCE_UPDATE","d":{"content":"https://cdn.discordapp.com/emojis/1.png"}}"#).is_none());
+    }
+
+    #[test]
+    fn deflate_then_inflate_roundtrips() {
+        let payload = br#"{"op":0,"t":"MESSAGE_CREATE","d":{"content":"x"}}"#;
+        let mut deflater = Deflater::default();
+        let mut inflater = Inflater::default();
+        let frame = deflater.frame(payload);
+        assert_eq!(inflater.push(&frame).expect("complete"), payload.to_vec());
+        // A second frame in the same stream context also roundtrips.
+        let frame2 = deflater.frame(payload);
+        assert_eq!(inflater.push(&frame2).expect("complete"), payload.to_vec());
     }
 
     #[test]
