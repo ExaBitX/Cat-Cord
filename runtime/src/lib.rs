@@ -413,13 +413,18 @@ fn mapping_protection(addr: usize) -> Option<(usize, usize, i32)> {
 unsafe fn write_pointer(slot: usize, value: u64) {
     let (start, end, prot) = mapping_protection(slot).unwrap_or((slot, slot + 8, libc::PROT_READ | libc::PROT_WRITE));
     let relaxed = prot & libc::PROT_WRITE == 0;
+    let mut rc = 0;
     if relaxed {
-        libc::mprotect(start as *mut libc::c_void, end - start, prot | libc::PROT_WRITE);
+        rc = libc::mprotect(start as *mut libc::c_void, end - start, prot | libc::PROT_WRITE);
     }
+    log(&format!(
+        "probe: write {slot:#x} prot={prot:#x} range={start:#x}-{end:#x} relaxed={relaxed} mprotect={rc}"
+    ));
     std::ptr::write_volatile(slot as *mut u64, value);
     if relaxed {
         libc::mprotect(start as *mut libc::c_void, end - start, prot);
     }
+    log(&format!("probe: wrote {slot:#x}"));
 }
 
 // Every aligned pointer-sized word in readable segments equal to
