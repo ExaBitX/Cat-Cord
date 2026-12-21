@@ -437,6 +437,24 @@
     "defaultEnabled": false
   },
   {
+    "id": "thread-log",
+    "name": "Thread Log",
+    "description": "Logs thread create/update/delete gateway events to a JSONL file.",
+    "status": "partial",
+    "type": "plugin",
+    "source": "catcord",
+    "portedFrom": null,
+    "mechanism": "runtime",
+    "notes": "Runtime observer plugin on THREAD_CREATE/UPDATE/DELETE. Enable with CATCORD_RUNTIME_THREAD_LOG=1; no in-app UI.",
+    "category": "chat",
+    "tags": [
+      "runtime",
+      "threads",
+      "logging"
+    ],
+    "defaultEnabled": false
+  },
+  {
     "id": "vc-clear-ur-ls",
     "name": "clearURLs",
     "description": "Automatically removes tracking elements from URLs you send",

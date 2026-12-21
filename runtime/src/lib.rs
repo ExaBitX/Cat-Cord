@@ -129,6 +129,7 @@ static CHANNEL_FD: AtomicI32 = AtomicI32::new(-1);
 static PRESENCE_FD: AtomicI32 = AtomicI32::new(-1);
 static CALL_FD: AtomicI32 = AtomicI32::new(-1);
 static INTERACTION_FD: AtomicI32 = AtomicI32::new(-1);
+static THREAD_FD: AtomicI32 = AtomicI32::new(-1);
 static RELATION_FD: AtomicI32 = AtomicI32::new(-1);
 
 fn open_record_log(name: &str) -> i32 {
@@ -191,6 +192,18 @@ unsafe extern "C" fn reaction_add_cb(p: *const u8, l: usize) {
 unsafe extern "C" fn reaction_remove_cb(p: *const u8, l: usize) {
     write_record(REACTION_FD.load(Ordering::Relaxed), "MESSAGE_REACTION_REMOVE", std::slice::from_raw_parts(p, l));
 }
+unsafe extern "C" fn relationship_add_cb(p: *const u8, l: usize) {
+    write_record(RELATION_FD.load(Ordering::Relaxed), "RELATIONSHIP_ADD", std::slice::from_raw_parts(p, l));
+}
+unsafe extern "C" fn thread_create_cb(p: *const u8, l: usize) {
+    write_record(THREAD_FD.load(Ordering::Relaxed), "THREAD_CREATE", std::slice::from_raw_parts(p, l));
+}
+unsafe extern "C" fn thread_update_cb(p: *const u8, l: usize) {
+    write_record(THREAD_FD.load(Ordering::Relaxed), "THREAD_UPDATE", std::slice::from_raw_parts(p, l));
+}
+unsafe extern "C" fn thread_delete_cb(p: *const u8, l: usize) {
+    write_record(THREAD_FD.load(Ordering::Relaxed), "THREAD_DELETE", std::slice::from_raw_parts(p, l));
+}
 unsafe extern "C" fn relationship_remove_cb(p: *const u8, l: usize) {
     write_record(RELATION_FD.load(Ordering::Relaxed), "RELATIONSHIP_REMOVE", std::slice::from_raw_parts(p, l));
 }
@@ -206,6 +219,18 @@ fn observer_init() {
             VOICE_FD.store(fd, Ordering::Relaxed);
             unsafe { CALLBACKS.push((b"VOICE_STATE_UPDATE".to_vec(), voice_log_cb)); }
             log("voice log enabled -> voice-log.jsonl");
+        }
+    }
+    if std::env::var_os("CATCORD_RUNTIME_THREAD_LOG").is_some() {
+        let fd = open_record_log("thread-log.jsonl");
+        if fd >= 0 {
+            THREAD_FD.store(fd, Ordering::Relaxed);
+            unsafe {
+                CALLBACKS.push((b"THREAD_CREATE".to_vec(), thread_create_cb));
+                CALLBACKS.push((b"THREAD_UPDATE".to_vec(), thread_update_cb));
+                CALLBACKS.push((b"THREAD_DELETE".to_vec(), thread_delete_cb));
+            }
+            log("thread log enabled -> thread-log.jsonl");
         }
     }
     if std::env::var_os("CATCORD_RUNTIME_INTERACTION_LOG").is_some() {
@@ -285,6 +310,7 @@ fn observer_init() {
         if fd >= 0 {
             RELATION_FD.store(fd, Ordering::Relaxed);
             unsafe {
+                CALLBACKS.push((b"RELATIONSHIP_ADD".to_vec(), relationship_add_cb));
                 CALLBACKS.push((b"RELATIONSHIP_REMOVE".to_vec(), relationship_remove_cb));
                 CALLBACKS.push((b"GUILD_DELETE".to_vec(), guild_delete_cb));
             }
@@ -1379,6 +1405,9 @@ extern "C" fn init() {
             b"CALL_DELETE",
             b"MESSAGE_DELETE_BULK",
             b"INTERACTION_CREATE",
+            b"THREAD_CREATE",
+            b"THREAD_UPDATE",
+            b"THREAD_DELETE",
         ] {
             let n = unsafe { install_event(&segs, name) };
             log(&format!(
