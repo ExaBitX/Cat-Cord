@@ -382,6 +382,46 @@ fn call_sites(img: &ImageInfo, target: u64) -> Vec<u64> {
     out
 }
 
+// Current protection of `addr` from /proc/self/maps: (start, end, prot).
+fn mapping_protection(addr: usize) -> Option<(usize, usize, i32)> {
+    let maps = std::fs::read_to_string("/proc/self/maps").ok()?;
+    for line in maps.lines() {
+        let mut parts = line.split_whitespace();
+        let range = parts.next()?;
+        let perms = parts.next()?;
+        let (a, b) = range.split_once('-')?;
+        let a = usize::from_str_radix(a, 16).ok()?;
+        let b = usize::from_str_radix(b, 16).ok()?;
+        if addr >= a && addr < b {
+            let mut prot = 0;
+            if perms.contains('r') {
+                prot |= libc::PROT_READ;
+            }
+            if perms.contains('w') {
+                prot |= libc::PROT_WRITE;
+            }
+            if perms.contains('x') {
+                prot |= libc::PROT_EXEC;
+            }
+            return Some((a, b, prot));
+        }
+    }
+    None
+}
+
+// Writes a pointer-sized value, relaxing page protection if needed.
+unsafe fn write_pointer(slot: usize, value: u64) {
+    let (start, end, prot) = mapping_protection(slot).unwrap_or((slot, slot + 8, libc::PROT_READ | libc::PROT_WRITE));
+    let relaxed = prot & libc::PROT_WRITE == 0;
+    if relaxed {
+        libc::mprotect(start as *mut libc::c_void, end - start, prot | libc::PROT_WRITE);
+    }
+    std::ptr::write_volatile(slot as *mut u64, value);
+    if relaxed {
+        libc::mprotect(start as *mut libc::c_void, end - start, prot);
+    }
+}
+
 // Every aligned pointer-sized word in readable segments equal to
 // `target` (GOT slots, vtables, function-pointer tables).
 fn pointer_slots(img: &ImageInfo, target: u64) -> Vec<u64> {
@@ -1049,7 +1089,7 @@ extern "C" fn init() {
             if let Ok(slot) = u64::from_str_radix(v.trim().trim_start_matches("0x"), 16) {
                 unsafe {
                     let original = std::ptr::read_volatile(slot as *const ProbeFn);
-                    std::ptr::write_volatile(slot as *mut ProbeFn, probe_detour as ProbeFn);
+                    write_pointer(slot as usize, probe_detour as usize as u64);
                     PROBE_ORIGINAL = Some(original);
                 }
                 log(&format!("probe: swapped slot {slot:#x} directly"));
@@ -1089,7 +1129,7 @@ extern "C" fn init() {
                 }
                 unsafe {
                     let original = std::ptr::read_volatile(*slot as *const ProbeFn);
-                    std::ptr::write_volatile(*slot as *mut ProbeFn, probe_detour as ProbeFn);
+                    write_pointer(*slot as usize, probe_detour as usize as u64);
                     PROBE_ORIGINAL = Some(original);
                 }
                 log(&format!("probe: swapped slot {slot:#x} (was {target:#x})"));
