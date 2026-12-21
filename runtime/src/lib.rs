@@ -359,6 +359,29 @@ fn lea_refs(img: &ImageInfo, targets: &std::collections::HashSet<u64>) -> Vec<(u
     out
 }
 
+// Direct `call rel32` sites (E8) in executable segments to `target`.
+// Immediates can look like a call opcode, so these are candidates.
+fn call_sites(img: &ImageInfo, target: u64) -> Vec<u64> {
+    let mut out = Vec::new();
+    for &(start, len, flags) in &img.segs {
+        if flags & libc::PF_X as i32 == 0 {
+            continue;
+        }
+        let code = unsafe { std::slice::from_raw_parts(start as *const u8, len) };
+        for i in memchr::memchr_iter(0xE8, code) {
+            if i + 5 > code.len() {
+                break;
+            }
+            let pc = start as u64 + i as u64;
+            let rel = i32::from_le_bytes(code[i + 1..i + 5].try_into().unwrap()) as i64;
+            if pc.checked_add_signed(5 + rel) == Some(target) {
+                out.push(pc);
+            }
+        }
+    }
+    out
+}
+
 // --- gateway handler ABI (Phoenix's Rust layout, x86-64) -----------
 // The validated registry record is {name_ptr, name_len, handler}.
 // The event is {name, data, rest} and the desktop handler returns a
@@ -991,6 +1014,24 @@ extern "C" fn init() {
         let img = main_image();
         let relocs = relative_relocations(&img);
         log(&format!("probe: base {:#x}, {} RELATIVE relocation(s)", img.base, relocs.len()));
+        if let Ok(v) = std::env::var("CATCORD_RUNTIME_PROBE_CALLS") {
+            if let Ok(target) = u64::from_str_radix(v.trim().trim_start_matches("0x"), 16) {
+                let sites = call_sites(&img, target);
+                let eh = EhHdr::new(&img);
+                let mut funcs: Vec<u64> = sites
+                    .iter()
+                    .filter_map(|pc| eh.as_ref().and_then(|e| e.find(*pc)).map(|(start, _)| start))
+                    .collect();
+                funcs.sort_unstable();
+                funcs.dedup();
+                log(&format!(
+                    "probe: {target:#x}: {} call site(s) in {} function(s): {}",
+                    sites.len(),
+                    funcs.len(),
+                    sites.iter().take(6).map(|p| format!("{p:#x}")).collect::<Vec<_>>().join(", ")
+                ));
+            }
+        }
         if let Ok(v) = std::env::var("CATCORD_RUNTIME_PROBE_SLOT") {
             if let Ok(slot) = u64::from_str_radix(v.trim().trim_start_matches("0x"), 16) {
                 match relocs.iter().find(|(s, _)| *s == slot) {
