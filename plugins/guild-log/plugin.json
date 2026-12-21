@@ -1,0 +1,18 @@
+{
+  "id": "guild-log",
+  "name": "Guild Log",
+  "description": "Logs guild, channel and role changes to a JSONL file.",
+  "status": "partial",
+  "type": "plugin",
+  "source": "catcord",
+  "portedFrom": null,
+  "mechanism": "runtime",
+  "notes": "Runtime observer plugin on GUILD_UPDATE, CHANNEL_UPDATE and GUILD_ROLE_CREATE/UPDATE/DELETE. Enable with CATCORD_RUNTIME_GUILD_LOG=1; no in-app UI.",
+  "category": "tools",
+  "tags": [
+    "runtime",
+    "guilds",
+    "logging"
+  ],
+  "defaultEnabled": false
+}

@@ -130,6 +130,7 @@ static PRESENCE_FD: AtomicI32 = AtomicI32::new(-1);
 static CALL_FD: AtomicI32 = AtomicI32::new(-1);
 static INTERACTION_FD: AtomicI32 = AtomicI32::new(-1);
 static THREAD_FD: AtomicI32 = AtomicI32::new(-1);
+static GUILD_FD: AtomicI32 = AtomicI32::new(-1);
 static RELATION_FD: AtomicI32 = AtomicI32::new(-1);
 
 fn open_record_log(name: &str) -> i32 {
@@ -192,6 +193,21 @@ unsafe extern "C" fn reaction_add_cb(p: *const u8, l: usize) {
 unsafe extern "C" fn reaction_remove_cb(p: *const u8, l: usize) {
     write_record(REACTION_FD.load(Ordering::Relaxed), "MESSAGE_REACTION_REMOVE", std::slice::from_raw_parts(p, l));
 }
+unsafe extern "C" fn guild_update_cb(p: *const u8, l: usize) {
+    write_record(GUILD_FD.load(Ordering::Relaxed), "GUILD_UPDATE", std::slice::from_raw_parts(p, l));
+}
+unsafe extern "C" fn channel_update_cb(p: *const u8, l: usize) {
+    write_record(GUILD_FD.load(Ordering::Relaxed), "CHANNEL_UPDATE", std::slice::from_raw_parts(p, l));
+}
+unsafe extern "C" fn role_create_cb(p: *const u8, l: usize) {
+    write_record(GUILD_FD.load(Ordering::Relaxed), "GUILD_ROLE_CREATE", std::slice::from_raw_parts(p, l));
+}
+unsafe extern "C" fn role_update_cb(p: *const u8, l: usize) {
+    write_record(GUILD_FD.load(Ordering::Relaxed), "GUILD_ROLE_UPDATE", std::slice::from_raw_parts(p, l));
+}
+unsafe extern "C" fn role_delete_cb(p: *const u8, l: usize) {
+    write_record(GUILD_FD.load(Ordering::Relaxed), "GUILD_ROLE_DELETE", std::slice::from_raw_parts(p, l));
+}
 unsafe extern "C" fn relationship_add_cb(p: *const u8, l: usize) {
     write_record(RELATION_FD.load(Ordering::Relaxed), "RELATIONSHIP_ADD", std::slice::from_raw_parts(p, l));
 }
@@ -219,6 +235,20 @@ fn observer_init() {
             VOICE_FD.store(fd, Ordering::Relaxed);
             unsafe { CALLBACKS.push((b"VOICE_STATE_UPDATE".to_vec(), voice_log_cb)); }
             log("voice log enabled -> voice-log.jsonl");
+        }
+    }
+    if std::env::var_os("CATCORD_RUNTIME_GUILD_LOG").is_some() {
+        let fd = open_record_log("guild-log.jsonl");
+        if fd >= 0 {
+            GUILD_FD.store(fd, Ordering::Relaxed);
+            unsafe {
+                CALLBACKS.push((b"GUILD_UPDATE".to_vec(), guild_update_cb));
+                CALLBACKS.push((b"CHANNEL_UPDATE".to_vec(), channel_update_cb));
+                CALLBACKS.push((b"GUILD_ROLE_CREATE".to_vec(), role_create_cb));
+                CALLBACKS.push((b"GUILD_ROLE_UPDATE".to_vec(), role_update_cb));
+                CALLBACKS.push((b"GUILD_ROLE_DELETE".to_vec(), role_delete_cb));
+            }
+            log("guild log enabled -> guild-log.jsonl");
         }
     }
     if std::env::var_os("CATCORD_RUNTIME_THREAD_LOG").is_some() {
@@ -1408,6 +1438,11 @@ extern "C" fn init() {
             b"THREAD_CREATE",
             b"THREAD_UPDATE",
             b"THREAD_DELETE",
+            b"GUILD_UPDATE",
+            b"CHANNEL_UPDATE",
+            b"GUILD_ROLE_CREATE",
+            b"GUILD_ROLE_UPDATE",
+            b"GUILD_ROLE_DELETE",
         ] {
             let n = unsafe { install_event(&segs, name) };
             log(&format!(
