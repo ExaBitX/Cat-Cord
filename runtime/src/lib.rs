@@ -1095,6 +1095,18 @@ extern "C" fn init() {
                 log(&format!("probe: swapped slot {slot:#x} (was {target:#x})"));
                 swapped += 1;
             }
+            if swapped == 0 {
+                // Not a RELATIVE reloc: swap the live pointer slot(s).
+                for slot in pointer_slots(&img, target) {
+                    unsafe {
+                        let original = std::ptr::read_volatile(slot as *const ProbeFn);
+                        std::ptr::write_volatile(slot as *mut ProbeFn, probe_detour as ProbeFn);
+                        PROBE_ORIGINAL = Some(original);
+                    }
+                    log(&format!("probe: swapped live slot {slot:#x} (was {target:#x})"));
+                    swapped += 1;
+                }
+            }
             log(&format!("probe: swap {target:#x}: {swapped} slot(s)"));
         }
         let full_probe = std::env::var_os("CATCORD_RUNTIME_PROBE").is_some();
