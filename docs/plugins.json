@@ -392,6 +392,34 @@
     "defaultEnabled": false
   },
   {
+    "id": "eq-keyword-notify",
+    "name": "keywordNotify",
+    "description": "Collects messages that match your keywords into a JSONL file.",
+    "status": "partial",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Runtime observer: CATCORD_RUNTIME_NOTIFY_KEYWORDS=\"a,b\" plus CATCORD_RUNTIME_HOOK_GATEWAY=1 writes matches to keyword-hits.jsonl. No in-app notifications yet.",
+    "tags": [
+      "equicord-port",
+      "runtime",
+      "keywords"
+    ],
+    "defaultEnabled": false,
+    "category": "chat",
+    "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/keywordNotify",
+    "sourceStats": {
+      "lines": 791,
+      "jsx": 47,
+      "react": 11,
+      "dom": 0,
+      "css": 24,
+      "webpack": 8,
+      "vencord_api": 3
+    },
+    "mechanism": "runtime"
+  },
+  {
     "id": "message-archive",
     "name": "Message Archive",
     "description": "Saves gateway message create/update/delete events to a JSONL file (messageLogger-style history).",
@@ -6943,31 +6971,6 @@
       "dom": 10,
       "css": 19,
       "webpack": 5,
-      "vencord_api": 3
-    }
-  },
-  {
-    "id": "eq-keyword-notify",
-    "name": "keywordNotify",
-    "description": "Ignore messages from bots",
-    "status": "not-applicable",
-    "type": "port",
-    "source": "equicord",
-    "portedFrom": "Equicord",
-    "notes": "Web-client UI code in source (jsx=47 react=11 dom=0 css=24 webpack=8 vencord-api=3 lines=791); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
-    "tags": [
-      "equicord-port"
-    ],
-    "defaultEnabled": false,
-    "category": "other",
-    "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/keywordNotify",
-    "sourceStats": {
-      "lines": 791,
-      "jsx": 47,
-      "react": 11,
-      "dom": 0,
-      "css": 24,
-      "webpack": 8,
       "vencord_api": 3
     }
   },

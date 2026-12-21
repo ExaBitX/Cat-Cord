@@ -1,17 +1,19 @@
 {
   "id": "eq-keyword-notify",
   "name": "keywordNotify",
-  "description": "Ignore messages from bots",
-  "status": "not-applicable",
+  "description": "Collects messages that match your keywords into a JSONL file.",
+  "status": "partial",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "Web-client UI code in source (jsx=47 react=11 dom=0 css=24 webpack=8 vencord-api=3 lines=791); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
+  "notes": "Runtime observer: CATCORD_RUNTIME_NOTIFY_KEYWORDS=\"a,b\" plus CATCORD_RUNTIME_HOOK_GATEWAY=1 writes matches to keyword-hits.jsonl. No in-app notifications yet.",
   "tags": [
-    "equicord-port"
+    "equicord-port",
+    "runtime",
+    "keywords"
   ],
   "defaultEnabled": false,
-  "category": "other",
+  "category": "chat",
   "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/keywordNotify",
   "sourceStats": {
     "lines": 791,
@@ -21,5 +23,6 @@
     "css": 24,
     "webpack": 8,
     "vencord_api": 3
-  }
+  },
+  "mechanism": "runtime"
 }
