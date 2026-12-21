@@ -295,6 +295,24 @@
     "defaultEnabled": false
   },
   {
+    "id": "message-archive",
+    "name": "Message Archive",
+    "description": "Saves gateway message create/update/delete events to a JSONL file (messageLogger-style history).",
+    "status": "partial",
+    "type": "plugin",
+    "source": "catcord",
+    "portedFrom": "Equicord/messageLogger (concept)",
+    "mechanism": "runtime",
+    "notes": "Implemented in the Cat-Cord runtime through the native plugin API. Capture only - no in-app viewer. Enable with CATCORD_RUNTIME_MESSAGE_ARCHIVE=1.",
+    "category": "chat",
+    "tags": [
+      "runtime",
+      "messages",
+      "logging"
+    ],
+    "defaultEnabled": false
+  },
+  {
     "id": "vc-fake-nitro",
     "name": "fakeNitro",
     "description": "Allows sending fake emojis (also bypasses missing permission to use custom emojis)",

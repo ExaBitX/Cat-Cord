@@ -76,6 +76,60 @@ unsafe extern "C" fn api_log(ptr: *const u8, len: usize) {
     }
 }
 
+// --- built-in message archive plugin ------------------------------
+// Kept as a plugin (same registry as native plugins), enabled with
+// CATCORD_RUNTIME_MESSAGE_ARCHIVE=1: appends gateway message events
+// to a JSONL file so messageLogger-style history survives restarts.
+
+static ARCHIVE_FD: AtomicI32 = AtomicI32::new(-1);
+
+fn archive_record(tag: &str, data: &[u8]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(tag.len() + data.len() + 16);
+    out.extend_from_slice(b"{\"event\":\"");
+    out.extend_from_slice(tag.as_bytes());
+    out.extend_from_slice(b"\",\"data\":");
+    out.extend_from_slice(data);
+    out.extend_from_slice(b"}\n");
+    out
+}
+
+unsafe fn archive_write(tag: &str, data: &[u8]) {
+    let fd = ARCHIVE_FD.load(Ordering::Relaxed);
+    if fd < 0 {
+        return;
+    }
+    let rec = archive_record(tag, data);
+    libc::write(fd, rec.as_ptr() as *const libc::c_void, rec.len());
+}
+
+unsafe extern "C" fn archive_create(p: *const u8, l: usize) {
+    archive_write("MESSAGE_CREATE", std::slice::from_raw_parts(p, l));
+}
+unsafe extern "C" fn archive_update(p: *const u8, l: usize) {
+    archive_write("MESSAGE_UPDATE", std::slice::from_raw_parts(p, l));
+}
+unsafe extern "C" fn archive_delete(p: *const u8, l: usize) {
+    archive_write("MESSAGE_DELETE", std::slice::from_raw_parts(p, l));
+}
+
+fn archive_init() {
+    if std::env::var_os("CATCORD_RUNTIME_MESSAGE_ARCHIVE").is_none() {
+        return;
+    }
+    let Some(dir) = plugin_dir().and_then(|d| d.parent().map(|p| p.to_path_buf())) else { return };
+    let _ = std::fs::create_dir_all(&dir);
+    let path = dir.join("message-archive.jsonl");
+    let Ok(f) = std::fs::OpenOptions::new().create(true).append(true).open(&path) else { return };
+    use std::os::unix::io::IntoRawFd;
+    ARCHIVE_FD.store(f.into_raw_fd(), Ordering::Relaxed);
+    unsafe {
+        CALLBACKS.push((b"MESSAGE_CREATE".to_vec(), archive_create));
+        CALLBACKS.push((b"MESSAGE_UPDATE".to_vec(), archive_update));
+        CALLBACKS.push((b"MESSAGE_DELETE".to_vec(), archive_delete));
+    }
+    log(&format!("message archive enabled -> {}", path.display()));
+}
+
 fn load_native_plugins() {
     let Some(dir) = plugin_dir() else { return };
     let Ok(entries) = std::fs::read_dir(&dir) else { return };
@@ -371,6 +425,7 @@ extern "C" fn init() {
         }
     }
 
+    archive_init();
     load_native_plugins();
 }
 
@@ -438,6 +493,13 @@ mod tests {
             HOOKS.clear();
             CALLBACKS.clear();
         }
+    }
+
+    #[test]
+    fn archive_records_are_json_lines() {
+        let rec = archive_record("MESSAGE_CREATE", b"{\"id\":\"1\"}");
+        assert_eq!(rec, b"{\"event\":\"MESSAGE_CREATE\",\"data\":{\"id\":\"1\"}}\n".to_vec());
+        assert_eq!(archive_record("MESSAGE_DELETE", b"{}"), b"{\"event\":\"MESSAGE_DELETE\",\"data\":{}}\n".to_vec());
     }
 
     #[test]
