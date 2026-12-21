@@ -26,9 +26,19 @@ jobs:
           - os: windows-latest
             artifact: catcord-installer-windows-x64
             bin: catcord-installer.exe
+          - os: windows-latest
+            artifact: catcord-installer-windows-arm64
+            bin: catcord-installer.exe
+            target: aarch64-pc-windows-msvc
           - os: macos-latest
             artifact: catcord-installer-macos-arm64
             bin: catcord-installer
+            macarch: arm64
+          - os: macos-latest
+            artifact: catcord-installer-macos-x64
+            bin: catcord-installer
+            macarch: x64
+            target: x86_64-apple-darwin
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
@@ -47,12 +57,28 @@ jobs:
       - name: Build patcher for embedding (Windows)
         if: runner.os == 'Windows'
         shell: bash
-        run: cargo build --release --manifest-path patcher/Cargo.toml
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          if [ -n "$TARGET" ]; then
+            rustup target add "$TARGET"
+            cargo build --release --target "$TARGET" --manifest-path patcher/Cargo.toml
+          else
+            cargo build --release --manifest-path patcher/Cargo.toml
+          fi
 
       - name: Build patcher for the macOS bundle
         if: runner.os == 'macOS'
         shell: bash
-        run: cargo build --release --manifest-path patcher/Cargo.toml
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          if [ -n "$TARGET" ]; then
+            rustup target add "$TARGET"
+            cargo build --release --target "$TARGET" --manifest-path patcher/Cargo.toml
+          else
+            cargo build --release --manifest-path patcher/Cargo.toml
+          fi
 
       - name: Test installer
         shell: bash
@@ -61,12 +87,23 @@ jobs:
       - name: Build installer
         shell: bash
         env:
-          CATCORD_PATCHER_BIN: ${{ runner.os == 'Windows' && 'patcher/target/release/catcord-patch.exe' || '' }}
-        run: cargo build --release --manifest-path installer/Cargo.toml
+          TARGET: ${{ matrix.target }}
+          CATCORD_PATCHER_BIN: ${{ runner.os == 'Windows' && (matrix.target != '' && format('patcher/target/{0}/release/catcord-patch.exe', matrix.target) || 'patcher/target/release/catcord-patch.exe') || '' }}
+        run: |
+          if [ -n "$TARGET" ]; then
+            rustup target add "$TARGET"
+            cargo build --release --target "$TARGET" --manifest-path installer/Cargo.toml
+          else
+            cargo build --release --manifest-path installer/Cargo.toml
+          fi
 
       - name: Smoke check binary exists
         shell: bash
-        run: ls -lh installer/target/release/${{ matrix.bin }}
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          if [ -n "$TARGET" ]; then DIR="installer/target/$TARGET/release"; else DIR="installer/target/release"; fi
+          ls -lh "$DIR/${{ matrix.bin }}"
 
       - name: Package macOS app (.app, .dmg, .pkg)
         if: runner.os == 'macOS'
@@ -77,8 +114,9 @@ jobs:
           APP="Cat-Cord.app"
           rm -rf "$APP"
           mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-          cp installer/target/release/catcord-installer "$APP/Contents/MacOS/"
-          cp patcher/target/release/catcord-patch "$APP/Contents/MacOS/"
+          if [ -n "${{ matrix.target }}" ]; then PBASE="patcher/target/${{ matrix.target }}/release"; IBASE="installer/target/${{ matrix.target }}/release"; else PBASE="patcher/target/release"; IBASE="installer/target/release"; fi
+          cp "$IBASE/catcord-installer" "$APP/Contents/MacOS/"
+          cp "$PBASE/catcord-patch" "$APP/Contents/MacOS/"
           cp assets/brand/catcord-halo-256.png "$APP/Contents/Resources/catcord.png"
           cat > "$APP/Contents/Info.plist" <<EOF
           <?xml version="1.0" encoding="UTF-8"?>
@@ -95,23 +133,23 @@ jobs:
           <key>NSHighResolutionCapable</key><true/>
           </dict></plist>
           EOF
-          hdiutil create -volname "Cat-Cord" -srcfolder "$APP" -ov -format UDZO "Cat-Cord-$VER-arm64.dmg"
+          hdiutil create -volname "Cat-Cord" -srcfolder "$APP" -ov -format UDZO "Cat-Cord-$VER-${{ matrix.macarch }}.dmg"
           pkgbuild --component "$APP" --install-location /Applications \
-            --identifier tools.catcord.installer --version "$VER" "Cat-Cord-$VER-arm64.pkg"
+            --identifier tools.catcord.installer --version "$VER" "Cat-Cord-$VER-${{ matrix.macarch }}.pkg"
           ls -lh ./*.dmg ./*.pkg
 
       - name: Upload installer binary
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
-          path: installer/target/release/${{ matrix.bin }}
+          path: ${{ matrix.target != '' && format('installer/target/{0}/release/{1}', matrix.target, matrix.bin) || format('installer/target/release/{0}', matrix.bin) }}
           if-no-files-found: error
 
       - name: Upload macOS packages
         if: runner.os == 'macOS'
         uses: actions/upload-artifact@v4
         with:
-          name: catcord-macos-packages
+          name: catcord-macos-packages-${{ matrix.macarch }}
           path: |
             *.dmg
             *.pkg

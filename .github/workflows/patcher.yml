@@ -25,9 +25,17 @@ jobs:
           - os: windows-latest
             artifact: catcord-patch-windows-x64
             bin: catcord-patch.exe
+          - os: windows-latest
+            artifact: catcord-patch-windows-arm64
+            bin: catcord-patch.exe
+            target: aarch64-pc-windows-msvc
           - os: macos-latest
             artifact: catcord-patch-macos-arm64
             bin: catcord-patch
+          - os: macos-latest
+            artifact: catcord-patch-macos-x64
+            bin: catcord-patch
+            target: x86_64-apple-darwin
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
@@ -43,9 +51,18 @@ jobs:
 
       - name: Build patcher
         shell: bash
-        run: cargo build --release --manifest-path patcher/Cargo.toml
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          if [ -n "$TARGET" ]; then
+            rustup target add "$TARGET"
+            cargo build --release --target "$TARGET" --manifest-path patcher/Cargo.toml
+          else
+            cargo build --release --manifest-path patcher/Cargo.toml
+          fi
 
       - name: Smoke test --help
+        if: matrix.target == ''
         shell: bash
         run: ./patcher/target/release/${{ matrix.bin }} --help
 
@@ -53,5 +70,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
-          path: patcher/target/release/${{ matrix.bin }}
+          path: ${{ matrix.target != '' && format('patcher/target/{0}/release/{1}', matrix.target, matrix.bin) || format('patcher/target/release/{0}', matrix.bin) }}
           if-no-files-found: error
