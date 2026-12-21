@@ -871,6 +871,23 @@ unsafe extern "C" fn message_filter(ptr: *const u8, len: usize) -> u32 {
     }
 }
 
+// Keeps deleted messages visible in chat by dropping the delete events
+// before Phoenix's store sees them (no "deleted" marker; opt-in).
+unsafe extern "C" fn keep_deleted_filter(_ptr: *const u8, _len: usize) -> u32 {
+    1
+}
+
+fn keep_deleted_init() {
+    if std::env::var_os("CATCORD_RUNTIME_KEEP_DELETED").is_none() {
+        return;
+    }
+    unsafe {
+        FILTERS.push((b"MESSAGE_DELETE".to_vec(), keep_deleted_filter));
+        FILTERS.push((b"MESSAGE_DELETE_BULK".to_vec(), keep_deleted_filter));
+    }
+    log("keep deleted messages enabled (delete events dropped)");
+}
+
 fn filter_init() {
     let words: Vec<String> = std::env::var("CATCORD_RUNTIME_BLOCK_KEYWORDS")
         .unwrap_or_default()
@@ -1477,6 +1494,7 @@ extern "C" fn init() {
     clean_links_init();
     observer_init();
     filter_init();
+    keep_deleted_init();
     load_native_plugins();
 
     // Drop verdicts need the Ok discriminant; discover it whenever hooks

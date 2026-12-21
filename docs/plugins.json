@@ -375,6 +375,23 @@
     "defaultEnabled": false
   },
   {
+    "id": "keep-deleted",
+    "name": "Keep Deleted Messages",
+    "description": "Keeps deleted messages visible in the chat by dropping the delete gateway events.",
+    "status": "partial",
+    "type": "plugin",
+    "source": "catcord",
+    "portedFrom": "Equicord/messageLogger (concept)",
+    "mechanism": "runtime",
+    "notes": "Runtime filter plugin: drops MESSAGE_DELETE/MESSAGE_DELETE_BULK when CATCORD_RUNTIME_KEEP_DELETED=1, so the client never removes them. No 'deleted' marker; local only.",
+    "category": "chat",
+    "tags": [
+      "runtime",
+      "messages"
+    ],
+    "defaultEnabled": false
+  },
+  {
     "id": "message-archive",
     "name": "Message Archive",
     "description": "Saves gateway message create/update/delete events to a JSONL file (messageLogger-style history).",
