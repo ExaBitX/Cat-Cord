@@ -1010,6 +1010,24 @@ fn disasm(binary: &Path, start: u64, len: usize) -> Result<()> {
     use iced_x86::{Decoder, DecoderOptions, Formatter, Instruction, IntelFormatter, OpKind};
     let file = fs::File::open(binary)?;
     let bin = Bin::open(file).ok_or("not a parseable ELF binary")?;
+    // GOT slot -> target, so `call qword ptr [rip+slot]` can show what
+    // it calls (cross-crate Rust calls go through these).
+    let mut reloc_map: std::collections::HashMap<u64, u64> = std::collections::HashMap::new();
+    if let Some(rela) = section_by_name(&bin.secs, ".rela.dyn") {
+        let mut roff = rela.off;
+        let end = rela.off + rela.size;
+        while roff + 24 <= end {
+            let mut e = [0u8; 24];
+            if bin.read_at(roff, &mut e).is_none() { break; }
+            let r_offset = u64::from_le_bytes(e[0..8].try_into().unwrap());
+            let r_info = u64::from_le_bytes(e[8..16].try_into().unwrap());
+            let r_addend = i64::from_le_bytes(e[16..24].try_into().unwrap());
+            if r_info & 0xffff_ffff == 8 {
+                reloc_map.insert(r_offset, r_addend as u64);
+            }
+            roff += 24;
+        }
+    }
     let off = va_to_off(&bin.secs, start).ok_or("address is not in a mapped section")?;
     let mut code = vec![0u8; len];
     bin.read_at(off as u64, &mut code);
@@ -1043,6 +1061,9 @@ fn disasm(binary: &Path, start: u64, len: usize) -> Result<()> {
                     }
                 } else {
                     note = format!("  ; {target:#x}");
+                }
+                if let Some(dest) = reloc_map.get(&target) {
+                    note.push_str(&format!(" -> {dest:#x}"));
                 }
             }
         }
