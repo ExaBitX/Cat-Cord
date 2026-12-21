@@ -524,6 +524,7 @@ USAGE:
     catcord-patch --version
     catcord-patch --check-update [--json]
     catcord-patch --locate STRING --binary PATH
+    catcord-patch --disasm ADDR --binary PATH [--len BYTES]
     catcord-patch --self-update
     catcord-patch --list-plugins [--json]
     catcord-patch --install-plugin DIR
@@ -708,6 +709,36 @@ fn main() {
             std::process::exit(1);
         };
         match locate(Path::new(path), needle) {
+            Ok(()) => {}
+            Err(e) => {
+                eprintln!("catcord-patch: {e}");
+                std::process::exit(1);
+            }
+        }
+        return;
+    }
+    if let Some(i) = args.iter().position(|a| a == "--disasm") {
+        let Some(addr) = args.get(i + 1).and_then(|a| {
+            u64::from_str_radix(a.trim_start_matches("0x"), 16).ok()
+        }) else {
+            eprintln!("catcord-patch: --disasm needs a hex address");
+            std::process::exit(1);
+        };
+        let Some(j) = args.iter().position(|a| a == "--binary") else {
+            eprintln!("catcord-patch: --disasm needs --binary PATH");
+            std::process::exit(1);
+        };
+        let Some(path) = args.get(j + 1) else {
+            eprintln!("catcord-patch: --binary needs a path");
+            std::process::exit(1);
+        };
+        let len = args
+            .iter()
+            .position(|a| a == "--len")
+            .and_then(|k| args.get(k + 1))
+            .and_then(|v| v.parse::<usize>().ok())
+            .unwrap_or(512);
+        match disasm(Path::new(path), addr, len) {
             Ok(()) => {}
             Err(e) => {
                 eprintln!("catcord-patch: {e}");
@@ -970,6 +1001,52 @@ fn prefetch_distro(channel: &str) -> Result<()> {
     fs::create_dir_all(&cache_dir)?;
     let (version, path) = ensure_distro(channel, &cache_dir)?;
     println!("prefetched Phoenix {version} to {} (nothing installed)", path.display());
+    Ok(())
+}
+
+// --disasm: prints instructions at a virtual address, annotating
+// RIP-relative references with the bytes they point at.
+fn disasm(binary: &Path, start: u64, len: usize) -> Result<()> {
+    use iced_x86::{Decoder, DecoderOptions, Formatter, Instruction, IntelFormatter, OpKind};
+    let file = fs::File::open(binary)?;
+    let bin = Bin::open(file).ok_or("not a parseable ELF binary")?;
+    let off = va_to_off(&bin.secs, start).ok_or("address is not in a mapped section")?;
+    let mut code = vec![0u8; len];
+    bin.read_at(off as u64, &mut code);
+    let mut decoder = Decoder::with_ip(64, &code, start, DecoderOptions::NONE);
+    let mut instr = Instruction::default();
+    let mut fmt = IntelFormatter::new();
+    let mut out = String::new();
+    while decoder.can_decode() {
+        decoder.decode_out(&mut instr);
+        if instr.is_invalid() {
+            println!("{:#x}: (invalid)", instr.ip());
+            break;
+        }
+        out.clear();
+        fmt.format(&instr, &mut out);
+        let mut note = String::new();
+        if instr.op_count() > 0 && instr.op0_kind() == OpKind::Memory {
+            let base = instr.memory_base();
+            if base == iced_x86::Register::RIP {
+                let target = instr.ip_rel_memory_address();
+                if let Some(toff) = va_to_off(&bin.secs, target) {
+                    let mut buf = [0u8; 48];
+                    if bin.read_at(toff as u64, &mut buf).is_some() {
+                        let printable: String = buf
+                            .iter()
+                            .take_while(|b| **b != 0)
+                            .map(|b| if b.is_ascii_graphic() || *b == b' ' { *b as char } else { '.' })
+                            .collect();
+                        note = format!("  ; {target:#x} \"{printable}\"");
+                    }
+                } else {
+                    note = format!("  ; {target:#x}");
+                }
+            }
+        }
+        println!("{:#x}: {out}{note}", instr.ip());
+    }
     Ok(())
 }
 
