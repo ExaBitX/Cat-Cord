@@ -1073,6 +1073,7 @@ fn locate(binary: &Path, needle: &str) -> Result<()> {
     // PIE those pointers are RELATIVE relocations: the slot is zero in the
     // file and the address lives in the relocation addend.
     let mut targets = targets;
+    let mut reloc_map: std::collections::HashMap<u64, u64> = std::collections::HashMap::new();
     if let Some(rela) = section_by_name(&bin.secs, ".rela.dyn") {
         // Every RELATIVE relocation: slot VA -> addend (the address it
         // will point at once the loader applies it).
@@ -1107,6 +1108,7 @@ fn locate(binary: &Path, needle: &str) -> Result<()> {
             }
         }
         println!("  {found} pointer relocation(s) in .rela.dyn (of {} RELATIVE)", relocs.len());
+        reloc_map = relocs.into_iter().collect();
     }
     for sec in &bin.secs {
         if sec.name != ".data.rel.ro" && sec.name != ".data" {
@@ -1137,7 +1139,9 @@ fn locate(binary: &Path, needle: &str) -> Result<()> {
     }
     println!("{} referencing function(s):", funcs.len());
     let func_targets: HashSet<u64> = funcs.keys().copied().filter(|f| *f != 0).collect();
-    let calls = bin.call_refs(text, &func_targets);
+    let mut calls = bin.call_refs(text, &func_targets);
+    calls.extend(bin.indirect_call_refs(text, &reloc_map, &func_targets));
+    println!("  {} direct + indirect call site(s)", calls.len());
     let mut callers: BTreeMap<u64, BTreeSet<u64>> = BTreeMap::new();
     for (pc, target) in calls {
         let caller = eh.as_ref().and_then(|e| e.find(&bin, pc)).map(|(start, _)| start).unwrap_or(0);
@@ -2101,6 +2105,38 @@ impl Bin {
                 if let Some(target) = pc.checked_add_signed(5 + rel) {
                     if targets.contains(&target) {
                         out.push((pc, target));
+                    }
+                }
+            }
+            base += want as u64;
+        }
+        out
+    }
+
+    // `call qword ptr [rip+disp32]` (FF 15) sites whose GOT slot is a
+    // RELATIVE relocation to a target function. Cross-crate Rust calls
+    // often go through such slots, so direct E8 scanning misses them.
+    fn indirect_call_refs(&self, text: &Section, relocs: &std::collections::HashMap<u64, u64>, targets: &HashSet<u64>) -> Vec<(u64, u64)> {
+        let mut out = Vec::new();
+        let mut base = text.off;
+        let end = text.off + text.size;
+        while base < end {
+            let want = std::cmp::min(self.chunk as u64, end - base) as usize;
+            let ext = std::cmp::min(want + 6, (self.len - base) as usize);
+            let Some(code) = self.read_range(base, ext) else { break };
+            for i in memchr::memchr_iter(0xFF, &code) {
+                if i >= want || i + 6 > code.len() {
+                    break;
+                }
+                if code[i + 1] != 0x15 {
+                    continue;
+                }
+                let pc = text.addr + (base - text.off) + i as u64;
+                let disp = i32::from_le_bytes(code[i + 2..i + 6].try_into().unwrap()) as i64;
+                let Some(slot) = pc.checked_add_signed(6 + disp) else { continue };
+                if let Some(target) = relocs.get(&slot) {
+                    if targets.contains(target) {
+                        out.push((pc, *target));
                     }
                 }
             }
