@@ -48,7 +48,21 @@ pub struct CatcordApi {
     /// (e.g. b"MESSAGE_CREATE"). Callbacks run on the gateway thread,
     /// must be quick, and a panic is caught and ignored.
     pub on_event: unsafe extern "C" fn(*const u8, usize, EventCallback),
+    /// v4: registers a rewriter that may replace an event's JSON before
+    /// Phoenix handles it (return a null pointer to keep it). The
+    /// returned buffer must stay valid for the duration of the call.
+    pub on_event_rewrite: unsafe extern "C" fn(*const u8, usize, RewriteCallback),
 }
+
+#[repr(C)]
+pub struct Rewritten {
+    pub ptr: *const u8,
+    pub len: usize,
+}
+
+pub type RewriteCallback = unsafe extern "C" fn(*const u8, usize) -> Rewritten;
+
+static mut REWRITERS: Vec<(Vec<u8>, RewriteCallback)> = Vec::new();
 
 type PluginInit = unsafe extern "C" fn(*const CatcordApi) -> i32;
 
@@ -56,6 +70,14 @@ static mut CALLBACKS: Vec<(Vec<u8>, EventCallback)> = Vec::new();
 
 unsafe extern "C" fn api_on_message_create(cb: EventCallback) {
     CALLBACKS.push((b"MESSAGE_CREATE".to_vec(), cb));
+}
+
+unsafe extern "C" fn api_on_event_rewrite(name: *const u8, len: usize, cb: RewriteCallback) {
+    if name.is_null() {
+        return;
+    }
+    let name = std::slice::from_raw_parts(name, len).to_vec();
+    REWRITERS.push((name, cb));
 }
 
 unsafe extern "C" fn api_on_event(name: *const u8, len: usize, cb: EventCallback) {
@@ -153,10 +175,11 @@ fn load_native_plugins() {
             }
             let init: PluginInit = std::mem::transmute(sym);
             let api = CatcordApi {
-                version: 3,
+                version: 4,
                 log: api_log,
                 on_message_create: api_on_message_create,
                 on_event: api_on_event,
+                on_event_rewrite: api_on_event_rewrite,
             };
             let rc = init(&api);
             log(&format!("native plugin {id}: loaded (init -> {rc})"));
@@ -224,6 +247,7 @@ unsafe extern "C" fn detour(
         }
     }
     let mut original: Option<GatewayHandler> = None;
+    let mut saved: Option<RawStr> = None;
     if !event.is_null() {
         let name = slice_of((*event).name);
         for entry in &*std::ptr::addr_of!(HOOKS) {
@@ -240,11 +264,33 @@ unsafe extern "C" fn detour(
                 }
             }
         }
+        // Rewriters may replace the event JSON for the duration of the
+        // original call; the event struct is restored afterwards.
+        let mut current = data;
+        for (cb_name, cb) in &*std::ptr::addr_of!(REWRITERS) {
+            if cb_name != name {
+                continue;
+            }
+            let rewritten = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| cb(current.ptr, current.len)));
+            if let Ok(r) = rewritten {
+                if !r.ptr.is_null() && r.len > 0 {
+                    current = RawStr { ptr: r.ptr, len: r.len };
+                }
+            }
+        }
+        if current.ptr != data.ptr || current.len != data.len {
+            saved = Some(data);
+            (*(event as *mut GatewayEvent)).data = current;
+        }
     }
-    match original {
+    let result = match original {
         Some(orig) => orig(ctx, event, arg),
         None => HandlerResult { words: [0; 12] },
+    };
+    if let Some(data) = saved {
+        (*(event as *mut GatewayEvent)).data = data;
     }
+    result
 }
 
 // Protection of `addr` from /proc/self/maps: (start, end, writable).
@@ -437,7 +483,7 @@ static INIT: extern "C" fn() = init;
 /// Version of the runtime ABI, for plugins to check.
 #[no_mangle]
 pub extern "C" fn catcord_runtime_version() -> u32 {
-    3
+    4
 }
 
 #[cfg(test)]
@@ -500,6 +546,40 @@ mod tests {
         let rec = archive_record("MESSAGE_CREATE", b"{\"id\":\"1\"}");
         assert_eq!(rec, b"{\"event\":\"MESSAGE_CREATE\",\"data\":{\"id\":\"1\"}}\n".to_vec());
         assert_eq!(archive_record("MESSAGE_DELETE", b"{}"), b"{\"event\":\"MESSAGE_DELETE\",\"data\":{}}\n".to_vec());
+    }
+
+    unsafe extern "C" fn capture_handler(
+        _ctx: *mut libc::c_void,
+        event: *const GatewayEvent,
+        _arg: *mut libc::c_void,
+    ) -> HandlerResult {
+        SEEN = slice_of((*event).data).to_vec();
+        HandlerResult { words: [9; 12] }
+    }
+
+    unsafe extern "C" fn rewrite_to_static(ptr: *const u8, len: usize) -> Rewritten {
+        let _ = (ptr, len);
+        static REPLACED: &[u8] = b"{\"content\":\"rewritten\"}";
+        Rewritten { ptr: REPLACED.as_ptr(), len: REPLACED.len() }
+    }
+
+    #[test]
+    fn rewrite_replaces_event_data_for_the_original_and_restores_it() {
+        unsafe {
+            HOOKS.clear();
+            REWRITERS.clear();
+            HOOKS.push(HookEntry { name: b"MESSAGE_CREATE".to_vec(), original: capture_handler });
+            REWRITERS.push((b"MESSAGE_CREATE".to_vec(), rewrite_to_static));
+            let ev = event(b"MESSAGE_CREATE", b"{\"content\":\"original\"}");
+            let result = detour(std::ptr::null_mut(), &ev, std::ptr::null_mut());
+            assert_eq!(result.words, [9; 12]);
+            // The original handler saw the rewritten JSON...
+            assert_eq!(SEEN, b"{\"content\":\"rewritten\"}".to_vec());
+            // ...and the event struct was restored afterwards.
+            assert_eq!(slice_of(ev.data), b"{\"content\":\"original\"}");
+            HOOKS.clear();
+            REWRITERS.clear();
+        }
     }
 
     #[test]
