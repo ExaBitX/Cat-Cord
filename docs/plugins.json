@@ -260,6 +260,23 @@
     "category": "privacy"
   },
   {
+    "id": "developer-options",
+    "name": "Developer Options",
+    "description": "Shows Discord's Developer Options settings page (devtools, premium type override, and more).",
+    "status": "available",
+    "type": "plugin",
+    "source": "catcord",
+    "portedFrom": null,
+    "mechanism": "prefs",
+    "notes": "Pref port: creates libdiscord.developer_options = \"true\" (verified: Phoenix keeps the normalized value).",
+    "category": "tools",
+    "tags": [
+      "prefs",
+      "developer"
+    ],
+    "defaultEnabled": false
+  },
+  {
     "id": "keep-stream-preview",
     "name": "Keep Stream Preview",
     "description": "Keeps your own stream preview running when Discord is unfocused.",
