@@ -951,6 +951,22 @@ fn find_ok_word(handlers: &[usize]) -> Option<u64> {
     }
 }
 
+// GOT-slot probe: swaps a relocated function pointer with a detour
+// that logs and forwards the arguments unchanged.
+type ProbeFn = unsafe extern "C" fn(usize, usize, usize);
+static mut PROBE_ORIGINAL: Option<ProbeFn> = None;
+static PROBE_CALLS: AtomicUsize = AtomicUsize::new(0);
+
+unsafe extern "C" fn probe_detour(a: usize, b: usize, c: usize) {
+    let n = PROBE_CALLS.fetch_add(1, Ordering::Relaxed);
+    if n < 8 {
+        log(&format!("probe: swapped function called (#{n})"));
+    }
+    if let Some(original) = PROBE_ORIGINAL {
+        original(a, b, c);
+    }
+}
+
 extern "C" fn init() {
     let pid = std::process::id();
     let plugins = plugin_dir()
@@ -965,13 +981,37 @@ extern "C" fn init() {
         .unwrap_or(0);
     log(&format!("runtime loaded into pid {pid} ({plugins} plugins found)"));
 
-    // UI probe (opt-in): parse the loader relocations and report the
-    // Location slots of the message-row / send / picker anchors.
-    if std::env::var_os("CATCORD_RUNTIME_PROBE").is_some() {
+    // UI probe (opt-in): parse the loader relocations, report the
+    // Location slots of the message-row / send / picker anchors, and
+    // optionally swap one relocated function pointer.
+    let probe_swap = std::env::var("CATCORD_RUNTIME_PROBE_SWAP")
+        .ok()
+        .and_then(|v| u64::from_str_radix(v.trim().trim_start_matches("0x"), 16).ok());
+    if std::env::var_os("CATCORD_RUNTIME_PROBE").is_some() || probe_swap.is_some() {
         let img = main_image();
         let relocs = relative_relocations(&img);
         log(&format!("probe: base {:#x}, {} RELATIVE relocation(s)", img.base, relocs.len()));
+        if let Some(target) = probe_swap {
+            let mut swapped = 0;
+            for (slot, addend) in &relocs {
+                if *addend != target {
+                    continue;
+                }
+                unsafe {
+                    let original = std::ptr::read_volatile(*slot as *const ProbeFn);
+                    std::ptr::write_volatile(*slot as *mut ProbeFn, probe_detour as ProbeFn);
+                    PROBE_ORIGINAL = Some(original);
+                }
+                log(&format!("probe: swapped slot {slot:#x} (was {target:#x})"));
+                swapped += 1;
+            }
+            log(&format!("probe: swap {target:#x}: {swapped} slot(s)"));
+        }
+        let full_probe = std::env::var_os("CATCORD_RUNTIME_PROBE").is_some();
         for needle in [b"row_body.rs".as_slice(), b"ops/messages.rs", b"ops/emoji_picker.rs"] {
+            if !full_probe {
+                break;
+            }
             let hits = find_bytes(&img.segs, needle);
             let mut slots = Vec::new();
             for hit in &hits {
