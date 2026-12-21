@@ -152,6 +152,8 @@ struct InstallInfo {
     perf_profile: bool,
     #[serde(default)]
     pref_plugins: Vec<String>,
+    #[serde(default)]
+    proxy: bool,
     exe: String,
     installed_at: u64,
 }
@@ -299,7 +301,7 @@ fn find_patcher() -> Option<PathBuf> {
     None
 }
 
-fn build_args(channel: &str, experiments: bool, telemetry_blocked: bool, cef: bool, perf_profile: bool, pref_plugins: &[String]) -> Vec<String> {
+fn build_args(channel: &str, experiments: bool, telemetry_blocked: bool, cef: bool, perf_profile: bool, pref_plugins: &[String], proxy: bool) -> Vec<String> {
     let mut args = vec!["--channel".to_string(), channel.to_string()];
     if !experiments {
         args.push("--no-experiments".to_string());
@@ -316,6 +318,9 @@ fn build_args(channel: &str, experiments: bool, telemetry_blocked: bool, cef: bo
     for id in pref_plugins {
         args.push("--enable-plugin".to_string());
         args.push(id.clone());
+    }
+    if proxy {
+        args.push("--proxy".to_string());
     }
     args
 }
@@ -483,6 +488,7 @@ struct InstallerApp {
     cef: bool,
     perf_profile: bool,
     pref_plugins: Vec<String>,
+    proxy: bool,
     plugins: Vec<PluginEntry>,
     plugin_error: Option<String>,
     update_available: Option<String>,
@@ -512,6 +518,7 @@ impl InstallerApp {
         // keeps the user's options unless they change them.
         let (channel_idx, experiments, telemetry_blocked, cef, perf_profile) = controls_from_install(&installed);
         let pref_plugins = installed.as_ref().map(|i| i.pref_plugins.clone()).unwrap_or_default();
+        let proxy = installed.as_ref().map(|i| i.proxy).unwrap_or(false);
         let app = Self {
             channel_idx,
             experiments,
@@ -519,6 +526,7 @@ impl InstallerApp {
             cef,
             perf_profile,
             pref_plugins,
+            proxy,
             plugins: Vec::new(),
             plugin_error: None,
             update_available: None,
@@ -562,7 +570,7 @@ impl InstallerApp {
 
     fn start_install(&mut self) {
         let channel = CHANNELS[self.channel_idx].1.to_string();
-        let args = build_args(&channel, self.experiments, self.telemetry_blocked, self.cef, self.perf_profile, &self.pref_plugins);
+        let args = build_args(&channel, self.experiments, self.telemetry_blocked, self.cef, self.perf_profile, &self.pref_plugins, self.proxy);
         self.start_patch(args, format!("Installing Phoenix ({channel})"));
     }
 
@@ -570,7 +578,7 @@ impl InstallerApp {
     // the install receipt, so updating never silently changes them.
     fn start_update(&mut self) {
         let Some(info) = self.installed.clone() else { return };
-        let args = build_args(&info.channel, info.experiments, info.telemetry_blocked, !info.cef_removed, info.perf_profile, &info.pref_plugins);
+        let args = build_args(&info.channel, info.experiments, info.telemetry_blocked, !info.cef_removed, info.perf_profile, &info.pref_plugins, info.proxy);
         self.start_patch(args, format!("Updating Phoenix ({})", info.channel));
     }
 
@@ -943,6 +951,10 @@ impl eframe::App for InstallerApp {
             }
             ui.label(egui::RichText::new("Pref plugins seed Discord's own settings, so they are reversible there. Hook plugins are listed under --list-plugins.")
                 .size(12.0).color(TEXT_DIM));
+            ui.add(egui::Checkbox::new(&mut self.proxy,
+                egui::RichText::new(format!("{I_SHIELD} Route Discord through Cat-Cord proxy (fakeNitro emoji links)")).size(14.0)));
+            ui.label(egui::RichText::new("Local MITM proxy on 127.0.0.1: turns un-sendable emoji into links and unlocks client-side Nitro UI. Needs the catcord-proxy binary.")
+                .size(12.0).color(TEXT_DIM));
             ui.add_space(12.0);
             section_heading(ui, I_DOWNLOAD, "3 · Install");
             if let Some(v) = self.update_available.clone() {
@@ -1042,9 +1054,11 @@ mod tests {
 
     #[test]
     fn args_reflect_options() {
-        assert_eq!(build_args("canary", true, true, true, false, &[]),
+        assert_eq!(build_args("canary", true, true, true, false, &[], false),
             vec!["--channel".to_string(), "canary".to_string()]);
-        assert_eq!(build_args("stable", false, false, false, true, &["eq-advanced-permissions".to_string()]),
+        assert_eq!(build_args("canary", true, true, true, false, &[], true),
+            vec!["--channel".to_string(), "canary".to_string(), "--proxy".to_string()]);
+        assert_eq!(build_args("stable", false, false, false, true, &["eq-advanced-permissions".to_string()], false),
             vec!["--channel".to_string(), "stable".to_string(),
                  "--no-experiments".to_string(), "--allow-telemetry".to_string(), "--no-cef".to_string(),
                  "--perf-profile".to_string(),

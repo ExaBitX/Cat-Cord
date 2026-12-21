@@ -166,7 +166,13 @@ run_hooks pre-launch
 # by Phoenix, --proxy-server is honored, and SSL_CERT_FILE must hold
 # the system roots plus our constrained CA (it replaces the store).
 PROXY_ARG=""
-if [ "${CATCORD_PROXY:-}" = "1" ]; then
+plugin_proxy=false
+RECEIPT_EARLY=$INSTALL_DIR/.catcord-install.json
+if [ -f "$RECEIPT_EARLY" ]; then
+  _px=$(sed -n 's/.*"proxy"[[:space:]]*:[[:space:]]*\([^,}]*\).*/\1/p' "$RECEIPT_EARLY" | head -n 1 | tr -d ' ')
+  [ -n "$_px" ] && plugin_proxy=$_px
+fi
+if [ "${CATCORD_PROXY:-}" = "1" ] || [ "$plugin_proxy" = "true" ]; then
   TOOLING=${XDG_DATA_HOME:-$HOME/.local/share}/catcord/tooling
   PROXY_DIR=${XDG_DATA_HOME:-$HOME/.local/share}/catcord/proxy
   PROXY_PORT=${CATCORD_PROXY_PORT:-18463}
@@ -369,6 +375,7 @@ if [ -f "$RECEIPT" ]; then
   [ -n "$su" ] && plugin_self_update=$su
   [ -n "$bu" ] && plugin_background_updates=$bu
   pref_plugins=$(tr -d '\n' < "$RECEIPT" 2>/dev/null | sed -n 's/.*"pref_plugins"[[:space:]]*:[[:space:]]*\[\([^]]*\)\].*/\1/p' | tr ',' ' ' | tr -d '"')
+
 fi
 case $installed in
   ''|*[!0-9.]*|.*.*.*.*) exec "$REAL" $PROXY_ARG "$@" ;;
@@ -564,6 +571,7 @@ USAGE:
                   [--enable-plugin ID]   enable a built-in plugin (can be repeated)
                   [--plugin-config FILE] read plugin enable/disable map from JSON
                   [--prefetch]           download and verify the latest build into the cache only
+                  [--proxy]              route Discord through the Cat-Cord proxy (fakeNitro emoji links)
     catcord-patch --version
     catcord-patch --check-update [--json]
     catcord-patch --locate STRING --binary PATH
@@ -596,6 +604,7 @@ struct Opts {
     perf_profile: bool,
     pref_plugins: Vec<String>,
     prefetch: bool,
+    proxy: bool,
 }
 
 struct Manifest {
@@ -910,6 +919,7 @@ fn parse_args(args: &[String]) -> Result<Opts> {
         perf_profile: false,
         pref_plugins: Vec::new(),
         prefetch: false,
+        proxy: false,
     };
     let mut i = 0;
     while i < args.len() {
@@ -937,6 +947,7 @@ fn parse_args(args: &[String]) -> Result<Opts> {
             "--no-update-check" => opts.update_check = false,
             "--perf-profile" => opts.perf_profile = true,
             "--prefetch" => opts.prefetch = true,
+            "--proxy" => opts.proxy = true,
             "--disable-plugin" => {
                 i += 1;
                 let id = args.get(i).ok_or("--disable-plugin needs a plugin id")?;
@@ -1367,6 +1378,7 @@ fn run(opts: Opts) -> Result<()> {
         "perf_profile": opts.perf_profile,
         "plugins": plugins_state,
         "pref_plugins": opts.pref_plugins,
+        "proxy": opts.proxy,
         "exe": exe.to_string_lossy(),
         "installed_at": installed_at,
     });
