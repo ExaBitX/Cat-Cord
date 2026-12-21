@@ -2,11 +2,11 @@
   "id": "eq-signature",
   "name": "signature",
   "description": "The signature that will be added to the end of your messages",
-  "status": "not-applicable",
+  "status": "partial",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "Web-client UI code in source (jsx=2 react=0 dom=0 css=0 webpack=1 vencord-api=4 lines=157); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
+  "notes": "Proxy transform: appends your signature to outgoing messages (CATCORD_PROXY_SIGNATURE=\"...\"). No in-app UI yet.",
   "tags": [
     "equicord-port"
   ],
@@ -21,5 +21,6 @@
     "css": 0,
     "webpack": 1,
     "vencord_api": 4
-  }
+  },
+  "mechanism": "proxy"
 }
