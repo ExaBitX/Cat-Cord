@@ -374,6 +374,32 @@
     "defaultEnabled": false
   },
   {
+    "id": "vc-silent-typing",
+    "name": "silentTyping",
+    "description": "Toggle functionality of your own typing indicator globally.",
+    "status": "partial",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/silentTyping",
+    "notes": "Proxy send filter: drops outgoing TYPING_START frames (CATCORD_PROXY_SILENT_TYPING=1). No in-app toggle yet.",
+    "category": "other",
+    "tags": [
+      "equicord-port"
+    ],
+    "defaultEnabled": false,
+    "sourceStats": {
+      "lines": 592,
+      "jsx": 8,
+      "react": 3,
+      "dom": 0,
+      "css": 0,
+      "webpack": 1,
+      "vencord_api": 5
+    },
+    "mechanism": "proxy"
+  },
+  {
     "id": "start-minimized",
     "name": "Start Minimized",
     "description": "Starts Discord minimized to the tray.",
@@ -8019,31 +8045,6 @@
       "css": 3,
       "webpack": 1,
       "vencord_api": 4
-    }
-  },
-  {
-    "id": "vc-silent-typing",
-    "name": "silentTyping",
-    "description": "Toggle functionality of your own typing indicator globally.",
-    "status": "not-applicable",
-    "type": "port",
-    "source": "equicord",
-    "portedFrom": "Equicord",
-    "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/silentTyping",
-    "notes": "Web-client UI code in source (jsx=8 react=3 dom=0 css=0 webpack=1 vencord-api=5 lines=592); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
-    "category": "other",
-    "tags": [
-      "equicord-port"
-    ],
-    "defaultEnabled": false,
-    "sourceStats": {
-      "lines": 592,
-      "jsx": 8,
-      "react": 3,
-      "dom": 0,
-      "css": 0,
-      "webpack": 1,
-      "vencord_api": 5
     }
   },
   {
