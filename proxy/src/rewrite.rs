@@ -20,6 +20,10 @@ pub struct OutgoingOptions {
     pub no_reply_mention: bool,
     /// Send with SUPPRESS_NOTIFICATIONS (silent message toggle).
     pub silent: bool,
+    /// Strip tracking parameters from links you send (clearURLs).
+    pub clear_urls: bool,
+    /// Rewrite canary/ptb message links to discord.com (normalizeMessageLinks).
+    pub normalize_links: bool,
 }
 
 impl OutgoingOptions {
@@ -27,11 +31,13 @@ impl OutgoingOptions {
         Self {
             no_reply_mention: std::env::var_os("CATCORD_PROXY_NO_REPLY_MENTION").is_some(),
             silent: std::env::var_os("CATCORD_PROXY_SILENT_SEND").is_some(),
+            clear_urls: std::env::var_os("CATCORD_PROXY_CLEAR_URLS").is_some(),
+            normalize_links: std::env::var_os("CATCORD_PROXY_NORMALIZE_LINKS").is_some(),
         }
     }
 
     pub fn is_default(&self) -> bool {
-        !self.no_reply_mention && !self.silent
+        !self.no_reply_mention && !self.silent && !self.clear_urls && !self.normalize_links
     }
 }
 
@@ -154,6 +160,58 @@ pub fn rewrite_message_body(body: &[u8]) -> Option<Vec<u8>> {
     rewrite_message_body_with(body, &EmojiSet::default())
 }
 
+const TRACKING_PARAMS: &[&str] = &[
+    "fbclid", "gclid", "dclid", "yclid", "msclkid", "igshid", "mc_eid", "mc_cid", "twclid",
+];
+
+fn is_tracking(key: &str) -> bool {
+    let key = key.to_ascii_lowercase();
+    key.starts_with("utm_") || TRACKING_PARAMS.contains(&key.as_str())
+}
+
+fn clean_url(url: &str) -> String {
+    let Some((base, rest)) = url.split_once('?') else { return url.to_string() };
+    let (query, fragment) = match rest.split_once('#') {
+        Some((q, f)) => (q, Some(f)),
+        None => (rest, None),
+    };
+    let kept: Vec<&str> = query
+        .split('&')
+        .filter(|pair| {
+            let key = pair.split('=').next().unwrap_or("");
+            !key.is_empty() && !is_tracking(key)
+        })
+        .collect();
+    let mut out = String::from(base);
+    if !kept.is_empty() {
+        out.push('?');
+        out.push_str(&kept.join("&"));
+    }
+    if let Some(f) = fragment {
+        out.push('#');
+        out.push_str(f);
+    }
+    out
+}
+
+fn clear_tracking(text: &str) -> String {
+    text.split(' ')
+        .map(|token| {
+            if token.starts_with("https://") || token.starts_with("http://") {
+                clean_url(token)
+            } else {
+                token.to_string()
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+fn normalize_links(text: &str) -> String {
+    text.replace("canary.discord.com/channels", "discord.com/channels")
+        .replace("ptb.discord.com/channels", "discord.com/channels")
+}
+
 /// Applies the outgoing transforms: emoji links plus the optional
 /// reply-mention and silent-send edits. Returns `None` when the body
 /// would not change (the proxy then forwards the original bytes).
@@ -177,6 +235,20 @@ pub fn transform_body(body: &[u8], allowed: &EmojiSet, opts: &OutgoingOptions) -
                 am.insert("replied_user".into(), Value::Bool(false));
                 changed = true;
             }
+        }
+    }
+    if (opts.clear_urls || opts.normalize_links) && value.get("content").and_then(|c| c.as_str()).is_some() {
+        let content = value["content"].as_str().unwrap_or("").to_string();
+        let mut next = content.clone();
+        if opts.clear_urls {
+            next = clear_tracking(&next);
+        }
+        if opts.normalize_links {
+            next = normalize_links(&next);
+        }
+        if next != content {
+            value["content"] = Value::String(next);
+            changed = true;
         }
     }
     if opts.silent {
@@ -249,13 +321,13 @@ mod tests {
     fn outgoing_options_rewrite_reply_mention_and_silent_flag() {
         let set = EmojiSet::default();
         let body = br#"{"content":"hi","message_reference":{"message_id":"1"}}"#;
-        let opts = OutgoingOptions { no_reply_mention: true, silent: false };
+        let opts = OutgoingOptions { no_reply_mention: true, silent: false, ..Default::default() };
         let out = transform_body(body, &set, &opts).unwrap();
         let v: Value = serde_json::from_slice(&out).unwrap();
         assert_eq!(v["allowed_mentions"]["replied_user"], false);
         assert_eq!(v["message_reference"]["message_id"], "1");
 
-        let opts = OutgoingOptions { no_reply_mention: false, silent: true };
+        let opts = OutgoingOptions { no_reply_mention: false, silent: true, ..Default::default() };
         let out = transform_body(body, &set, &opts).unwrap();
         let v: Value = serde_json::from_slice(&out).unwrap();
         assert_eq!(v["flags"], 4096);
@@ -263,8 +335,26 @@ mod tests {
         assert!(transform_body(&out, &set, &opts).is_none());
 
         // No reply reference -> the reply transform does nothing.
-        let opts = OutgoingOptions { no_reply_mention: true, silent: false };
+        let opts = OutgoingOptions { no_reply_mention: true, silent: false, ..Default::default() };
         assert!(transform_body(br#"{"content":"hi"}"#, &set, &opts).is_none());
+    }
+
+    #[test]
+    fn links_are_cleaned_and_normalized() {
+        let set = EmojiSet::default();
+        let opts = OutgoingOptions { clear_urls: true, ..Default::default() };
+        let out = transform_body(br#"{"content":"see https://x.test/a?utm_source=z&id=1"}"#, &set, &opts).unwrap();
+        let v: Value = serde_json::from_slice(&out).unwrap();
+        assert_eq!(v["content"], "see https://x.test/a?id=1");
+
+        let opts = OutgoingOptions { normalize_links: true, ..Default::default() };
+        let out = transform_body(br#"{"content":"https://canary.discord.com/channels/1/2"}"#, &set, &opts).unwrap();
+        let v: Value = serde_json::from_slice(&out).unwrap();
+        assert_eq!(v["content"], "https://discord.com/channels/1/2");
+
+        // Already clean -> no change.
+        let opts = OutgoingOptions { clear_urls: true, ..Default::default() };
+        assert!(transform_body(br#"{"content":"https://x.test/a?id=1"}"#, &set, &opts).is_none());
     }
 
     #[test]
