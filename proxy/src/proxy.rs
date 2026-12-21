@@ -115,6 +115,7 @@ impl Proxy {
 
         let state = Arc::new(State {
             emojis: crate::gateway::EmojiSet::default(),
+            outgoing: crate::rewrite::OutgoingOptions::from_env(),
             intercept_hosts: config
                 .intercept_hosts
                 .iter()
@@ -150,6 +151,7 @@ impl Proxy {
 
 struct State {
     emojis: crate::gateway::EmojiSet,
+    outgoing: crate::rewrite::OutgoingOptions,
     intercept_hosts: Vec<String>,
     ca: Arc<CertificateAuthority>,
     upstream_tls: Arc<ClientConfig>,
@@ -314,7 +316,9 @@ async fn handle_intercepted(
     let upstream_req = if rewrite {
         let (mut parts, body) = req.into_parts();
         let raw = body.collect().await?.to_bytes();
-        let rewritten = crate::rewrite::rewrite_message_body_with(&raw, &state.emojis).map(Bytes::from).unwrap_or(raw);
+        let rewritten = crate::rewrite::transform_body(&raw, &state.emojis, &state.outgoing)
+            .map(Bytes::from)
+            .unwrap_or(raw);
         prepare_upstream_request(&mut parts, &target, Some(rewritten.len()))?;
         Request::from_parts(parts, boxed(Full::new(rewritten)))
     } else {

@@ -2,12 +2,12 @@
   "id": "vc-silent-message-toggle",
   "name": "silentMessageToggle",
   "description": "How to persist the silent message toggle state",
-  "status": "not-applicable",
+  "status": "partial",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
   "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/silentMessageToggle",
-  "notes": "Web-client UI code in source (jsx=4 react=3 dom=0 css=3 webpack=1 vencord-api=4 lines=147); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
+  "notes": "Proxy transform: adds the SUPPRESS_NOTIFICATIONS flag (4096) to outgoing messages (CATCORD_PROXY_SILENT_SEND=1). No in-app toggle yet.",
   "category": "other",
   "tags": [
     "equicord-port"
@@ -21,5 +21,6 @@
     "css": 3,
     "webpack": 1,
     "vencord_api": 4
-  }
+  },
+  "mechanism": "proxy"
 }

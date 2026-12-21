@@ -10,6 +10,31 @@ use serde_json::Value;
 
 use crate::gateway::EmojiSet;
 
+/// Discord's SUPPRESS_NOTIFICATIONS message flag.
+const SILENT_FLAG: u64 = 4096;
+
+/// Outgoing-message transforms configured from the environment.
+#[derive(Clone, Copy, Default)]
+pub struct OutgoingOptions {
+    /// Do not ping the user you reply to (Vencord noReplyMention).
+    pub no_reply_mention: bool,
+    /// Send with SUPPRESS_NOTIFICATIONS (silent message toggle).
+    pub silent: bool,
+}
+
+impl OutgoingOptions {
+    pub fn from_env() -> Self {
+        Self {
+            no_reply_mention: std::env::var_os("CATCORD_PROXY_NO_REPLY_MENTION").is_some(),
+            silent: std::env::var_os("CATCORD_PROXY_SILENT_SEND").is_some(),
+        }
+    }
+
+    pub fn is_default(&self) -> bool {
+        !self.no_reply_mention && !self.silent
+    }
+}
+
 /// Returns true for `/channels/<id>/messages` and
 /// `/channels/<id>/messages/<mid>`, optionally with a query string.
 ///
@@ -129,6 +154,44 @@ pub fn rewrite_message_body(body: &[u8]) -> Option<Vec<u8>> {
     rewrite_message_body_with(body, &EmojiSet::default())
 }
 
+/// Applies the outgoing transforms: emoji links plus the optional
+/// reply-mention and silent-send edits. Returns `None` when the body
+/// would not change (the proxy then forwards the original bytes).
+pub fn transform_body(body: &[u8], allowed: &EmojiSet, opts: &OutgoingOptions) -> Option<Vec<u8>> {
+    let mut value: Value = serde_json::from_slice(body).ok()?;
+    let mut changed = false;
+
+    if let Some(content) = value.get("content").and_then(|c| c.as_str()) {
+        let rewritten = replace_unusable_emoji(content, allowed);
+        if rewritten != content {
+            value["content"] = Value::String(rewritten);
+            changed = true;
+        }
+    }
+    if opts.no_reply_mention && value.get("message_reference").is_some() {
+        let allowed_mentions = value
+            .as_object_mut()
+            .map(|o| o.entry("allowed_mentions").or_insert_with(|| serde_json::json!({})));
+        if let Some(am) = allowed_mentions.and_then(|v| v.as_object_mut()) {
+            if am.get("replied_user") != Some(&Value::Bool(false)) {
+                am.insert("replied_user".into(), Value::Bool(false));
+                changed = true;
+            }
+        }
+    }
+    if opts.silent {
+        let flags = value.get("flags").and_then(|f| f.as_u64()).unwrap_or(0);
+        if flags & SILENT_FLAG == 0 {
+            value["flags"] = Value::from(flags | SILENT_FLAG);
+            changed = true;
+        }
+    }
+    if !changed {
+        return None;
+    }
+    serde_json::to_vec(&value).ok()
+}
+
 /// [`rewrite_message_body`] with the set of emoji ids the account can send.
 pub fn rewrite_message_body_with(body: &[u8], allowed: &EmojiSet) -> Option<Vec<u8>> {
     let mut value: Value = serde_json::from_slice(body).ok()?;
@@ -180,6 +243,28 @@ mod tests {
         assert_eq!(replace_emoji_tags("<:cat>"), "<:cat>");
         assert_eq!(replace_emoji_tags("1 < 2"), "1 < 2");
         assert_eq!(replace_emoji_tags("<3"), "<3");
+    }
+
+    #[test]
+    fn outgoing_options_rewrite_reply_mention_and_silent_flag() {
+        let set = EmojiSet::default();
+        let body = br#"{"content":"hi","message_reference":{"message_id":"1"}}"#;
+        let opts = OutgoingOptions { no_reply_mention: true, silent: false };
+        let out = transform_body(body, &set, &opts).unwrap();
+        let v: Value = serde_json::from_slice(&out).unwrap();
+        assert_eq!(v["allowed_mentions"]["replied_user"], false);
+        assert_eq!(v["message_reference"]["message_id"], "1");
+
+        let opts = OutgoingOptions { no_reply_mention: false, silent: true };
+        let out = transform_body(body, &set, &opts).unwrap();
+        let v: Value = serde_json::from_slice(&out).unwrap();
+        assert_eq!(v["flags"], 4096);
+        // Already silent -> no change.
+        assert!(transform_body(&out, &set, &opts).is_none());
+
+        // No reply reference -> the reply transform does nothing.
+        let opts = OutgoingOptions { no_reply_mention: true, silent: false };
+        assert!(transform_body(br#"{"content":"hi"}"#, &set, &opts).is_none());
     }
 
     #[test]
