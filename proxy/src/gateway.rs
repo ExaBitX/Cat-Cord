@@ -365,6 +365,27 @@ pub fn track_deleted(
             });
             Some(format!("{record}\n").into_bytes())
         }
+        "MESSAGE_DELETE_BULK" => {
+            let ids = v["d"]["ids"].as_array()?;
+            let now = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .ok()?
+                .as_secs();
+            let mut out = Vec::new();
+            for id in ids {
+                let Some(id) = id.as_str().and_then(|x| x.parse::<u64>().ok()) else { continue };
+                let Some(index) = cache.iter().position(|(cached, _)| *cached == id) else { continue };
+                let Some((_, message)) = cache.remove(index) else { continue };
+                out.extend_from_slice(format!("{{\"deleted_at\":{now},\"message\":").as_bytes());
+                out.extend_from_slice(&message);
+                out.extend_from_slice(b"}\n");
+            }
+            if out.is_empty() {
+                None
+            } else {
+                Some(out)
+            }
+        }
         "MESSAGE_DELETE" => {
             let id = v["d"]["id"].as_str()?.parse::<u64>().ok()?;
             let index = cache.iter().position(|(cached, _)| *cached == id)?;
@@ -560,6 +581,21 @@ mod tests {
         assert!(cache.is_empty());
         // Deleting something unknown yields nothing.
         assert!(track_deleted(&mut cache, delete).is_none());
+    }
+
+    #[test]
+    fn bulk_deletes_log_every_cached_message() {
+        let mut cache = std::collections::VecDeque::new();
+        for (id, text) in [("1", "one"), ("2", "two"), ("3", "three")] {
+            let create = format!("{{\"op\":0,\"t\":\"MESSAGE_CREATE\",\"d\":{{\"id\":\"{id}\",\"content\":\"{text}\"}}}}");
+            track_deleted(&mut cache, create.as_bytes());
+        }
+        let record = track_deleted(&mut cache, br#"{"op":0,"t":"MESSAGE_DELETE_BULK","d":{"ids":["1","3","99"]}}"#)
+            .expect("records");
+        let text = String::from_utf8(record).unwrap();
+        assert_eq!(text.matches("deleted_at").count(), 2);
+        assert!(text.contains("one") && text.contains("three") && !text.contains("two"));
+        assert_eq!(cache.len(), 1);
     }
 
     #[test]
