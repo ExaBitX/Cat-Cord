@@ -342,6 +342,29 @@ pub fn track_deleted(
             cache.push_back((id, json.to_vec()));
             None
         }
+        "MESSAGE_UPDATE" => {
+            let id = v["d"]["id"].as_str()?.parse::<u64>().ok()?;
+            let new_content = v["d"]["content"].as_str()?;
+            let index = cache.iter().position(|(cached, _)| *cached == id)?;
+            let mut cached: serde_json::Value = serde_json::from_slice(&cache[index].1).ok()?;
+            let old_content = cached["d"]["content"].as_str().unwrap_or("").to_string();
+            if old_content == new_content {
+                return None;
+            }
+            cached["d"]["content"] = serde_json::Value::String(new_content.to_string());
+            cache[index].1 = serde_json::to_vec(&cached).ok()?;
+            let now = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .ok()?
+                .as_secs();
+            let record = serde_json::json!({
+                "edited_at": now,
+                "message_id": id,
+                "before": old_content,
+                "after": new_content,
+            });
+            Some(format!("{record}\n").into_bytes())
+        }
         "MESSAGE_DELETE" => {
             let id = v["d"]["id"].as_str()?.parse::<u64>().ok()?;
             let index = cache.iter().position(|(cached, _)| *cached == id)?;
@@ -537,6 +560,23 @@ mod tests {
         assert!(cache.is_empty());
         // Deleting something unknown yields nothing.
         assert!(track_deleted(&mut cache, delete).is_none());
+    }
+
+    #[test]
+    fn edits_are_logged_and_update_the_cache() {
+        let mut cache = std::collections::VecDeque::new();
+        track_deleted(&mut cache, br#"{"op":0,"t":"MESSAGE_CREATE","d":{"id":"7","content":"first"}}"#);
+        let edit = track_deleted(&mut cache, br#"{"op":0,"t":"MESSAGE_UPDATE","d":{"id":"7","content":"second"}}"#)
+            .expect("edit record");
+        let text = String::from_utf8(edit).unwrap();
+        assert!(text.contains("\"before\":\"first\""));
+        assert!(text.contains("\"after\":\"second\""));
+        // The delete record now carries the edited content.
+        let record = track_deleted(&mut cache, br#"{"op":0,"t":"MESSAGE_DELETE","d":{"id":"7"}}"#).unwrap();
+        assert!(String::from_utf8(record).unwrap().contains("second"));
+        // An update without a content change is not logged.
+        track_deleted(&mut cache, br#"{"op":0,"t":"MESSAGE_CREATE","d":{"id":"8","content":"same"}}"#);
+        assert!(track_deleted(&mut cache, br#"{"op":0,"t":"MESSAGE_UPDATE","d":{"id":"8","content":"same"}}"#).is_none());
     }
 
     #[test]

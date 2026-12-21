@@ -7,7 +7,7 @@
   "source": "catcord",
   "portedFrom": "Equicord/messageLogger (concept)",
   "mechanism": "proxy",
-  "notes": "Proxy plugin: caches MESSAGE_CREATE and writes the cached message on MESSAGE_DELETE to deleted-messages.jsonl (CATCORD_PROXY_DELETED_LOG=1). No in-app viewer.",
+  "notes": "Proxy plugin: caches MESSAGE_CREATE, logs MESSAGE_UPDATE edits (before/after) and writes the cached message on MESSAGE_DELETE to deleted-messages.jsonl (CATCORD_PROXY_DELETED_LOG=1). No in-app viewer.",
   "category": "chat",
   "tags": [
     "proxy",
