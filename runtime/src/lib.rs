@@ -991,6 +991,14 @@ extern "C" fn init() {
         let img = main_image();
         let relocs = relative_relocations(&img);
         log(&format!("probe: base {:#x}, {} RELATIVE relocation(s)", img.base, relocs.len()));
+        if let Ok(v) = std::env::var("CATCORD_RUNTIME_PROBE_SLOT") {
+            if let Ok(slot) = u64::from_str_radix(v.trim().trim_start_matches("0x"), 16) {
+                match relocs.iter().find(|(s, _)| *s == slot) {
+                    Some((_, addend)) => log(&format!("probe: slot {slot:#x} -> {addend:#x}")),
+                    None => log(&format!("probe: slot {slot:#x} not relocated")),
+                }
+            }
+        }
         if let Some(target) = probe_swap {
             let mut swapped = 0;
             for (slot, addend) in &relocs {
