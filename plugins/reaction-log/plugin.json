@@ -1,0 +1,18 @@
+{
+  "id": "reaction-log",
+  "name": "Reaction Log",
+  "description": "Logs reaction add/remove gateway events to a JSONL file.",
+  "status": "partial",
+  "type": "plugin",
+  "source": "catcord",
+  "portedFrom": null,
+  "mechanism": "runtime",
+  "notes": "Runtime observer plugin on MESSAGE_REACTION_ADD/REMOVE. Enable with CATCORD_RUNTIME_REACTION_LOG=1; no in-app UI.",
+  "category": "chat",
+  "tags": [
+    "runtime",
+    "reactions",
+    "logging"
+  ],
+  "defaultEnabled": false
+}

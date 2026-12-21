@@ -122,6 +122,7 @@ unsafe extern "C" fn api_log(ptr: *const u8, len: usize) {
 
 static ARCHIVE_FD: AtomicI32 = AtomicI32::new(-1);
 static VOICE_FD: AtomicI32 = AtomicI32::new(-1);
+static REACTION_FD: AtomicI32 = AtomicI32::new(-1);
 static RELATION_FD: AtomicI32 = AtomicI32::new(-1);
 
 fn open_record_log(name: &str) -> i32 {
@@ -145,6 +146,12 @@ unsafe fn write_record(fd: i32, tag: &str, data: &[u8]) {
 unsafe extern "C" fn voice_log_cb(p: *const u8, l: usize) {
     write_record(VOICE_FD.load(Ordering::Relaxed), "VOICE_STATE_UPDATE", std::slice::from_raw_parts(p, l));
 }
+unsafe extern "C" fn reaction_add_cb(p: *const u8, l: usize) {
+    write_record(REACTION_FD.load(Ordering::Relaxed), "MESSAGE_REACTION_ADD", std::slice::from_raw_parts(p, l));
+}
+unsafe extern "C" fn reaction_remove_cb(p: *const u8, l: usize) {
+    write_record(REACTION_FD.load(Ordering::Relaxed), "MESSAGE_REACTION_REMOVE", std::slice::from_raw_parts(p, l));
+}
 unsafe extern "C" fn relationship_remove_cb(p: *const u8, l: usize) {
     write_record(RELATION_FD.load(Ordering::Relaxed), "RELATIONSHIP_REMOVE", std::slice::from_raw_parts(p, l));
 }
@@ -160,6 +167,17 @@ fn observer_init() {
             VOICE_FD.store(fd, Ordering::Relaxed);
             unsafe { CALLBACKS.push((b"VOICE_STATE_UPDATE".to_vec(), voice_log_cb)); }
             log("voice log enabled -> voice-log.jsonl");
+        }
+    }
+    if std::env::var_os("CATCORD_RUNTIME_REACTION_LOG").is_some() {
+        let fd = open_record_log("reaction-log.jsonl");
+        if fd >= 0 {
+            REACTION_FD.store(fd, Ordering::Relaxed);
+            unsafe {
+                CALLBACKS.push((b"MESSAGE_REACTION_ADD".to_vec(), reaction_add_cb));
+                CALLBACKS.push((b"MESSAGE_REACTION_REMOVE".to_vec(), reaction_remove_cb));
+            }
+            log("reaction log enabled -> reaction-log.jsonl");
         }
     }
     if std::env::var_os("CATCORD_RUNTIME_RELATIONSHIP_LOG").is_some() {
