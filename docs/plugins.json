@@ -295,6 +295,24 @@
     "defaultEnabled": false
   },
   {
+    "id": "block-keywords",
+    "name": "Block Keywords",
+    "description": "Drops incoming messages that contain blocked keywords or come from blocked user IDs.",
+    "status": "partial",
+    "type": "plugin",
+    "source": "catcord",
+    "portedFrom": "Equicord/blockKeywords (concept)",
+    "mechanism": "runtime",
+    "notes": "Runtime filter plugin using the verified drop verdict (API v5). Configured with CATCORD_RUNTIME_BLOCK_KEYWORDS / CATCORD_RUNTIME_BLOCK_USERS; no in-app UI.",
+    "category": "chat",
+    "tags": [
+      "runtime",
+      "privacy",
+      "messages"
+    ],
+    "defaultEnabled": false
+  },
+  {
     "id": "message-archive",
     "name": "Message Archive",
     "description": "Saves gateway message create/update/delete events to a JSONL file (messageLogger-style history).",

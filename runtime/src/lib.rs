@@ -382,6 +382,67 @@ unsafe fn swap_slot(slot: usize) -> Option<GatewayHandler> {
     Some(original)
 }
 
+// --- built-in message filter plugin --------------------------------
+// Drops MESSAGE_CREATE events whose content matches a keyword or whose
+// author is blocked. Configured with comma-separated env vars (no UI):
+// CATCORD_RUNTIME_BLOCK_KEYWORDS, CATCORD_RUNTIME_BLOCK_USERS.
+
+static mut BLOCK_WORDS: Vec<String> = Vec::new();
+static mut BLOCK_IDS: Vec<String> = Vec::new();
+
+fn should_block(content: &str, author: &str, words: &[String], ids: &[String]) -> bool {
+    if ids.iter().any(|id| id == author) {
+        return true;
+    }
+    let lower = content.to_lowercase();
+    words.iter().any(|w| lower.contains(w.as_str()))
+}
+
+unsafe extern "C" fn message_filter(ptr: *const u8, len: usize) -> u32 {
+    let data = std::slice::from_raw_parts(ptr, len);
+    let Ok(v) = serde_json::from_slice::<serde_json::Value>(data) else {
+        return 0;
+    };
+    let content = v["content"].as_str().unwrap_or("");
+    let author = v["author"]["id"].as_str().unwrap_or("");
+    let words = &*std::ptr::addr_of!(BLOCK_WORDS);
+    let ids = &*std::ptr::addr_of!(BLOCK_IDS);
+    if should_block(content, author, words, ids) {
+        log(&format!("message filter: dropped a message from {author}"));
+        1
+    } else {
+        0
+    }
+}
+
+fn filter_init() {
+    let words: Vec<String> = std::env::var("CATCORD_RUNTIME_BLOCK_KEYWORDS")
+        .unwrap_or_default()
+        .split(',')
+        .map(|w| w.trim().to_lowercase())
+        .filter(|w| !w.is_empty())
+        .collect();
+    let ids: Vec<String> = std::env::var("CATCORD_RUNTIME_BLOCK_USERS")
+        .unwrap_or_default()
+        .split(',')
+        .map(|w| w.trim().to_string())
+        .filter(|w| !w.is_empty())
+        .collect();
+    if words.is_empty() && ids.is_empty() {
+        return;
+    }
+    unsafe {
+        BLOCK_WORDS = words.clone();
+        BLOCK_IDS = ids.clone();
+        FILTERS.push((b"MESSAGE_CREATE".to_vec(), message_filter));
+    }
+    log(&format!(
+        "message filter enabled ({} keywords, {} users)",
+        words.len(),
+        ids.len()
+    ));
+}
+
 // --- image parsing -------------------------------------------------
 
 #[derive(Default)]
@@ -633,6 +694,7 @@ extern "C" fn init() {
     }
 
     archive_init();
+    filter_init();
     load_native_plugins();
 
     // Drop verdicts need the Ok discriminant; discover it whenever hooks
@@ -806,6 +868,16 @@ mod tests {
             HOOKS.clear();
             FILTERS.clear();
         }
+    }
+
+    #[test]
+    fn keyword_and_user_matching() {
+        let words = vec!["spoiler".to_string(), "badword".to_string()];
+        let ids = vec!["42".to_string()];
+        assert!(should_block("this has a SPOILER", "1", &words, &ids));
+        assert!(should_block("whatever", "42", &words, &ids));
+        assert!(!should_block("hello", "7", &words, &ids));
+        assert!(!should_block("hello", "7", &[], &[]));
     }
 
     #[test]

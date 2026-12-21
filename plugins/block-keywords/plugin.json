@@ -1,0 +1,18 @@
+{
+  "id": "block-keywords",
+  "name": "Block Keywords",
+  "description": "Drops incoming messages that contain blocked keywords or come from blocked user IDs.",
+  "status": "partial",
+  "type": "plugin",
+  "source": "catcord",
+  "portedFrom": "Equicord/blockKeywords (concept)",
+  "mechanism": "runtime",
+  "notes": "Runtime filter plugin using the verified drop verdict (API v5). Configured with CATCORD_RUNTIME_BLOCK_KEYWORDS / CATCORD_RUNTIME_BLOCK_USERS; no in-app UI.",
+  "category": "chat",
+  "tags": [
+    "runtime",
+    "privacy",
+    "messages"
+  ],
+  "defaultEnabled": false
+}
