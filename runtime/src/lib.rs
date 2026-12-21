@@ -131,6 +131,7 @@ static CALL_FD: AtomicI32 = AtomicI32::new(-1);
 static INTERACTION_FD: AtomicI32 = AtomicI32::new(-1);
 static THREAD_FD: AtomicI32 = AtomicI32::new(-1);
 static GUILD_FD: AtomicI32 = AtomicI32::new(-1);
+static INVITE_FD: AtomicI32 = AtomicI32::new(-1);
 static RELATION_FD: AtomicI32 = AtomicI32::new(-1);
 
 fn open_record_log(name: &str) -> i32 {
@@ -193,6 +194,12 @@ unsafe extern "C" fn reaction_add_cb(p: *const u8, l: usize) {
 unsafe extern "C" fn reaction_remove_cb(p: *const u8, l: usize) {
     write_record(REACTION_FD.load(Ordering::Relaxed), "MESSAGE_REACTION_REMOVE", std::slice::from_raw_parts(p, l));
 }
+unsafe extern "C" fn invite_create_cb(p: *const u8, l: usize) {
+    write_record(INVITE_FD.load(Ordering::Relaxed), "INVITE_CREATE", std::slice::from_raw_parts(p, l));
+}
+unsafe extern "C" fn invite_delete_cb(p: *const u8, l: usize) {
+    write_record(INVITE_FD.load(Ordering::Relaxed), "INVITE_DELETE", std::slice::from_raw_parts(p, l));
+}
 unsafe extern "C" fn guild_update_cb(p: *const u8, l: usize) {
     write_record(GUILD_FD.load(Ordering::Relaxed), "GUILD_UPDATE", std::slice::from_raw_parts(p, l));
 }
@@ -235,6 +242,17 @@ fn observer_init() {
             VOICE_FD.store(fd, Ordering::Relaxed);
             unsafe { CALLBACKS.push((b"VOICE_STATE_UPDATE".to_vec(), voice_log_cb)); }
             log("voice log enabled -> voice-log.jsonl");
+        }
+    }
+    if std::env::var_os("CATCORD_RUNTIME_INVITE_LOG").is_some() {
+        let fd = open_record_log("invite-log.jsonl");
+        if fd >= 0 {
+            INVITE_FD.store(fd, Ordering::Relaxed);
+            unsafe {
+                CALLBACKS.push((b"INVITE_CREATE".to_vec(), invite_create_cb));
+                CALLBACKS.push((b"INVITE_DELETE".to_vec(), invite_delete_cb));
+            }
+            log("invite log enabled -> invite-log.jsonl");
         }
     }
     if std::env::var_os("CATCORD_RUNTIME_GUILD_LOG").is_some() {
@@ -1443,6 +1461,8 @@ extern "C" fn init() {
             b"GUILD_ROLE_CREATE",
             b"GUILD_ROLE_UPDATE",
             b"GUILD_ROLE_DELETE",
+            b"INVITE_CREATE",
+            b"INVITE_DELETE",
         ] {
             let n = unsafe { install_event(&segs, name) };
             log(&format!(

@@ -1003,6 +1003,24 @@
     "defaultEnabled": false
   },
   {
+    "id": "invite-log",
+    "name": "Invite Log",
+    "description": "Logs invite create/delete gateway events to a JSONL file.",
+    "status": "partial",
+    "type": "plugin",
+    "source": "catcord",
+    "portedFrom": null,
+    "mechanism": "runtime",
+    "notes": "Runtime observer plugin on INVITE_CREATE/DELETE. Enable with CATCORD_RUNTIME_INVITE_LOG=1; no in-app UI.",
+    "category": "tools",
+    "tags": [
+      "runtime",
+      "invites",
+      "logging"
+    ],
+    "defaultEnabled": false
+  },
+  {
     "id": "member-log",
     "name": "Member Log",
     "description": "Logs guild member joins and leaves to a JSONL file.",
