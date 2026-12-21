@@ -499,6 +499,7 @@ const BUILTIN_PLUGINS: &[BuiltinPlugin] = &[
     BuiltinPlugin { id: "vc-volume-booster", name: "Volume Booster", description: "Raises voice output volume past 100%.", kind: "prefs", default_enabled: false },
     BuiltinPlugin { id: "eq-block-krisp", name: "Block Krisp", description: "Turns Krisp noise cancellation/suppression off (module may still load).", kind: "prefs", default_enabled: false },
     BuiltinPlugin { id: "vc-no-system-badge", name: "No System Badge", description: "Turns the taskbar/tray unread badge off.", kind: "prefs", default_enabled: false },
+    BuiltinPlugin { id: "eq-no-nitro-upsell", name: "No Nitro Upsell", description: "Tells the client you have Nitro tier 2 (hides upsells, unlocks client-side premium UI).", kind: "prefs", default_enabled: false },
 ];
 
 const EXE_CANDIDATES: [&str; 4] = ["DiscordCanary", "DiscordDevelopment", "DiscordPTB", "Discord"];
@@ -2379,6 +2380,13 @@ fn apply_named_pref_plugin(id: &str) {
         }
         "minimize-to-tray" => {
             set_scalar_pref_opts("desktop.system.minimize_to_tray", serde_json::json!(true), true)
+        }
+        // Equicord noNitroUpsell (and fakeNitro's client-side premium
+        // half): the DevTools "Premium Type Override" pref. Phoenix
+        // stores it as the string enum "tier_2" (verified by seeding
+        // "2" and letting Phoenix normalize it).
+        "eq-no-nitro-upsell" => {
+            set_scalar_pref_opts("libdiscord.premium_type_override", serde_json::json!("tier_2"), true)
         }
         // Vencord noSystemBadge: hide the taskbar/tray unread badge.
         "vc-no-system-badge" => {

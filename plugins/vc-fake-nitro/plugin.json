@@ -2,12 +2,12 @@
   "id": "vc-fake-nitro",
   "name": "fakeNitro",
   "description": "Allows sending fake emojis (also bypasses missing permission to use custom emojis)",
-  "status": "not-applicable",
+  "status": "partial",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
   "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/fakeNitro",
-  "notes": "Web-client UI code in source (jsx=6 react=1 dom=1 css=0 webpack=4 vencord-api=2 lines=992); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
+  "notes": "Client-side premium half implemented via eq-no-nitro-upsell (premium_type_override = tier_2). Emoji/sticker send, picker rewrite and fake rendering need runtime hooks.",
   "category": "other",
   "tags": [
     "equicord-port"
@@ -21,5 +21,6 @@
     "css": 0,
     "webpack": 4,
     "vencord_api": 2
-  }
+  },
+  "mechanism": "prefs+runtime"
 }

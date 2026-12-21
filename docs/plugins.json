@@ -176,6 +176,32 @@
     "defaultEnabled": false
   },
   {
+    "id": "eq-no-nitro-upsell",
+    "name": "noNitroUpsell",
+    "description": "Removes all of Discord's nitro upsells by tricking the client into thinking you have nitro.",
+    "status": "available",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Pref port: creates libdiscord.premium_type_override = \"tier_2\" (DevTools Premium Type Override). Verified: Phoenix keeps tier_2 across launches.",
+    "tags": [
+      "equicord-port"
+    ],
+    "defaultEnabled": false,
+    "category": "other",
+    "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/noNitroUpsell",
+    "sourceStats": {
+      "lines": 29,
+      "jsx": 0,
+      "react": 0,
+      "dom": 0,
+      "css": 0,
+      "webpack": 1,
+      "vencord_api": 0
+    },
+    "mechanism": "prefs"
+  },
+  {
     "id": "vc-no-system-badge-discord-desktop",
     "name": "noSystemBadge.discordDesktop",
     "description": "Disables the taskbar and system tray unread count badge.",
@@ -267,6 +293,32 @@
       "streaming"
     ],
     "defaultEnabled": false
+  },
+  {
+    "id": "vc-fake-nitro",
+    "name": "fakeNitro",
+    "description": "Allows sending fake emojis (also bypasses missing permission to use custom emojis)",
+    "status": "partial",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/fakeNitro",
+    "notes": "Client-side premium half implemented via eq-no-nitro-upsell (premium_type_override = tier_2). Emoji/sticker send, picker rewrite and fake rendering need runtime hooks.",
+    "category": "other",
+    "tags": [
+      "equicord-port"
+    ],
+    "defaultEnabled": false,
+    "sourceStats": {
+      "lines": 992,
+      "jsx": 6,
+      "react": 1,
+      "dom": 1,
+      "css": 0,
+      "webpack": 4,
+      "vencord_api": 2
+    },
+    "mechanism": "prefs+runtime"
   },
   {
     "id": "minimize-to-tray",
@@ -1652,31 +1704,6 @@
       "css": 0,
       "webpack": 0,
       "vencord_api": 1
-    }
-  },
-  {
-    "id": "eq-no-nitro-upsell",
-    "name": "noNitroUpsell",
-    "description": "Removes all of Discord's nitro upsells by tricking the client into thinking you have nitro.",
-    "status": "planned",
-    "type": "port",
-    "source": "equicord",
-    "portedFrom": "Equicord",
-    "notes": "No UI code in source (jsx=0 react=0 dom=0 css=0 webpack=1 vencord-api=0 lines=29); logic-level plugin, so the concept can be reimplemented natively in Cat-Cord.",
-    "tags": [
-      "equicord-port"
-    ],
-    "defaultEnabled": false,
-    "category": "other",
-    "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/noNitroUpsell",
-    "sourceStats": {
-      "lines": 29,
-      "jsx": 0,
-      "react": 0,
-      "dom": 0,
-      "css": 0,
-      "webpack": 1,
-      "vencord_api": 0
     }
   },
   {
@@ -5602,31 +5629,6 @@
       "css": 0,
       "webpack": 0,
       "vencord_api": 0
-    }
-  },
-  {
-    "id": "vc-fake-nitro",
-    "name": "fakeNitro",
-    "description": "Allows sending fake emojis (also bypasses missing permission to use custom emojis)",
-    "status": "not-applicable",
-    "type": "port",
-    "source": "equicord",
-    "portedFrom": "Equicord",
-    "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/fakeNitro",
-    "notes": "Web-client UI code in source (jsx=6 react=1 dom=1 css=0 webpack=4 vencord-api=2 lines=992); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
-    "category": "other",
-    "tags": [
-      "equicord-port"
-    ],
-    "defaultEnabled": false,
-    "sourceStats": {
-      "lines": 992,
-      "jsx": 6,
-      "react": 1,
-      "dom": 1,
-      "css": 0,
-      "webpack": 4,
-      "vencord_api": 2
     }
   },
   {
