@@ -923,6 +923,24 @@
     "defaultEnabled": false
   },
   {
+    "id": "interaction-log",
+    "name": "Interaction Log",
+    "description": "Logs slash-command/button interactions to a JSONL file.",
+    "status": "partial",
+    "type": "plugin",
+    "source": "catcord",
+    "portedFrom": null,
+    "mechanism": "runtime",
+    "notes": "Runtime observer plugin on INTERACTION_CREATE. Enable with CATCORD_RUNTIME_INTERACTION_LOG=1; no in-app UI.",
+    "category": "tools",
+    "tags": [
+      "runtime",
+      "interactions",
+      "logging"
+    ],
+    "defaultEnabled": false
+  },
+  {
     "id": "member-log",
     "name": "Member Log",
     "description": "Logs guild member joins and leaves to a JSONL file.",
