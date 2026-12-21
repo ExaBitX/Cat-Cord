@@ -306,6 +306,9 @@ unsafe extern "C" fn archive_create(p: *const u8, l: usize) {
 unsafe extern "C" fn archive_update(p: *const u8, l: usize) {
     archive_write("MESSAGE_UPDATE", std::slice::from_raw_parts(p, l));
 }
+unsafe extern "C" fn archive_bulk(p: *const u8, l: usize) {
+    archive_write("MESSAGE_DELETE_BULK", std::slice::from_raw_parts(p, l));
+}
 unsafe extern "C" fn archive_delete(p: *const u8, l: usize) {
     archive_write("MESSAGE_DELETE", std::slice::from_raw_parts(p, l));
 }
@@ -324,6 +327,7 @@ fn archive_init() {
         CALLBACKS.push((b"MESSAGE_CREATE".to_vec(), archive_create));
         CALLBACKS.push((b"MESSAGE_UPDATE".to_vec(), archive_update));
         CALLBACKS.push((b"MESSAGE_DELETE".to_vec(), archive_delete));
+        CALLBACKS.push((b"MESSAGE_DELETE_BULK".to_vec(), archive_bulk));
     }
     log(&format!("message archive enabled -> {}", path.display()));
 }
@@ -1361,6 +1365,7 @@ extern "C" fn init() {
             b"CALL_CREATE",
             b"CALL_UPDATE",
             b"CALL_DELETE",
+            b"MESSAGE_DELETE_BULK",
         ] {
             let n = unsafe { install_event(&segs, name) };
             log(&format!(
