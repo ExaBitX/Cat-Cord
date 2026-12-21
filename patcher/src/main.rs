@@ -181,7 +181,8 @@ if [ "${CATCORD_PROXY:-}" = "1" ]; then
       ( flock -n 9 || exit 0
         exec "$PROXY_BIN" --port "$PROXY_PORT" --data-dir "$PROXY_DIR" \
           --intercept discord.com --intercept canary.discord.com \
-          --intercept ptb.discord.com --intercept discordapp.com
+          --intercept ptb.discord.com --intercept discordapp.com \
+          --intercept .discord.gg
       ) 9>"$PROXY_DIR/.lock" >/dev/null 2>&1 &
     fi
     _n=0
