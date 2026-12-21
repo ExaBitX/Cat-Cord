@@ -36,6 +36,7 @@ pub const TRANSFORMS: &[(&str, &str)] = &[
     ("sticker-links", "Send stickers as CDN links instead of sticker_ids"),
     ("name-format", "Rewrite author display names (name-format={display} (@{username}))"),
     ("no-avatar-decorations", "Strip avatar decorations from incoming users"),
+    ("valid-reply", "Drop reply references whose target message is missing"),
 ];
 
 /// Where the proxy keeps its own data (logs, config).
@@ -79,6 +80,7 @@ pub fn transforms_from_conf(text: &str) -> Vec<(&'static str, String)> {
             "sticker-links" => "CATCORD_PROXY_STICKER_LINKS",
             "name-format" => "CATCORD_PROXY_NAME_FORMAT",
             "no-avatar-decorations" => "CATCORD_PROXY_NO_AVATAR_DECORATIONS",
+            "valid-reply" => "CATCORD_PROXY_VALID_REPLY",
             _ => continue,
         };
         let value = value.trim();

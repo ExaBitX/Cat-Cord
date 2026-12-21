@@ -2,12 +2,12 @@
   "id": "vc-valid-reply",
   "name": "validReply",
   "description": "Fixes \"Message could not be loaded\" upon hovering over the reply",
-  "status": "planned",
+  "status": "partial",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
   "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/validReply",
-  "notes": "No UI code in source (jsx=0 react=0 dom=0 css=0 webpack=2 vencord-api=0 lines=109); logic-level plugin, so the concept can be reimplemented natively in Cat-Cord.",
+  "notes": "Proxy transform: removes a reply reference when referenced_message is missing (CATCORD_PROXY_VALID_REPLY=1), so no \"Message could not be loaded\" row. No in-app toggle yet.",
   "category": "other",
   "tags": [
     "equicord-port"
@@ -21,5 +21,6 @@
     "css": 0,
     "webpack": 2,
     "vencord_api": 0
-  }
+  },
+  "mechanism": "proxy"
 }

@@ -213,6 +213,24 @@ fn strip_profile_themes(v: &mut serde_json::Value) -> bool {
     strip_fields(v, &["theme_colors", "display_name_styles"])
 }
 
+/// Drops a reply reference whose target message is missing, so the
+/// client doesn't render "Message could not be loaded" (Vencord
+/// validReply concept).
+pub fn fix_broken_replies(json: &[u8]) -> Option<Vec<u8>> {
+    let mut v: serde_json::Value = serde_json::from_slice(json).ok()?;
+    let event = v["t"].as_str().unwrap_or("");
+    if event != "MESSAGE_CREATE" && event != "MESSAGE_UPDATE" {
+        return None;
+    }
+    v["d"].get("message_reference")?;
+    let referenced = v["d"].get("referenced_message").map(|r| !r.is_null()).unwrap_or(false);
+    if referenced {
+        return None;
+    }
+    v["d"].as_object_mut()?.remove("message_reference");
+    serde_json::to_vec(&v).ok()
+}
+
 /// Removes avatar decorations from every user object (Vencord declutter).
 pub fn strip_avatar_decorations(json: &[u8]) -> Option<Vec<u8>> {
     let mut v: serde_json::Value = serde_json::from_slice(json).ok()?;
@@ -519,6 +537,7 @@ where
     let upscale = std::env::var_os("CATCORD_PROXY_FIX_IMAGE_QUALITY").is_some();
     let render_emojis = std::env::var_os("CATCORD_PROXY_RENDER_FAKE_EMOJI").is_some();
     let no_decorations = std::env::var_os("CATCORD_PROXY_NO_AVATAR_DECORATIONS").is_some();
+    let valid_reply = std::env::var_os("CATCORD_PROXY_VALID_REPLY").is_some();
     let name_format = std::env::var("CATCORD_PROXY_NAME_FORMAT").ok().filter(|s| !s.is_empty());
     let deleted_log = std::env::var_os("CATCORD_PROXY_DELETED_LOG").is_some();
     let mut deleted_fd = -1;
@@ -577,6 +596,12 @@ where
                             transformed = match transformed {
                                 Some(modified) => strip_avatar_decorations(&modified).or(Some(modified)),
                                 None => strip_avatar_decorations(&json),
+                            };
+                        }
+                        if valid_reply {
+                            transformed = match transformed {
+                                Some(modified) => fix_broken_replies(&modified).or(Some(modified)),
+                                None => fix_broken_replies(&json),
                             };
                         }
                         if transformed.is_some() || reencoding {
@@ -749,6 +774,19 @@ mod tests {
         // Other hosts are untouched.
         let msg2 = br#"{"op":0,"t":"MESSAGE_CREATE","d":{"content":"https://example.com/a.png?width=1"}}"#;
         assert!(transform_incoming_with(msg2, false, false, true).is_none());
+    }
+
+    #[test]
+    fn broken_reply_references_are_dropped() {
+        let broken = br#"{"op":0,"t":"MESSAGE_CREATE","d":{"id":"1","message_reference":{"message_id":"9"},"referenced_message":null}}"#;
+        let out = fix_broken_replies(broken).expect("changed");
+        let v: serde_json::Value = serde_json::from_slice(&out).unwrap();
+        assert!(v["d"].get("message_reference").is_none());
+        // A resolvable reply is left alone.
+        let ok = br#"{"op":0,"t":"MESSAGE_CREATE","d":{"id":"1","message_reference":{"message_id":"9"},"referenced_message":{"id":"9"}}}"#;
+        assert!(fix_broken_replies(ok).is_none());
+        // No reference -> nothing.
+        assert!(fix_broken_replies(br#"{"op":0,"t":"MESSAGE_CREATE","d":{"id":"1"}}"#).is_none());
     }
 
     #[test]
