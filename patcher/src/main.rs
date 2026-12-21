@@ -1026,7 +1026,8 @@ fn disasm(binary: &Path, start: u64, len: usize) -> Result<()> {
         out.clear();
         fmt.format(&instr, &mut out);
         let mut note = String::new();
-        if instr.op_count() > 0 && instr.op0_kind() == OpKind::Memory {
+        let mem_op = (0..instr.op_count()).find(|i| instr.op_kind(*i as u32) == OpKind::Memory);
+        if let Some(mem_op) = mem_op {
             let base = instr.memory_base();
             if base == iced_x86::Register::RIP {
                 let target = instr.ip_rel_memory_address();
