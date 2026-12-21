@@ -1053,13 +1053,30 @@ fn locate(binary: &Path, needle: &str) -> Result<()> {
         funcs.entry(func).or_default().push(pc);
     }
     println!("{} referencing function(s):", funcs.len());
+    let func_targets: HashSet<u64> = funcs.keys().copied().filter(|f| *f != 0).collect();
+    let calls = bin.call_refs(text, &func_targets);
+    let mut callers: BTreeMap<u64, BTreeSet<u64>> = BTreeMap::new();
+    for (pc, target) in calls {
+        let caller = eh.as_ref().and_then(|e| e.find(&bin, pc)).map(|(start, _)| start).unwrap_or(0);
+        callers.entry(target).or_default().insert(caller);
+    }
     for (func, pcs) in funcs {
         let label = if func == 0 { "unknown (no .eh_frame_hdr)".to_string() } else { format!("{func:#x}") };
-        println!(
-            "  function {label}: {} ref(s) at {}",
-            pcs.len(),
-            pcs.iter().map(|p| format!("{p:#x}")).collect::<Vec<_>>().join(", ")
-        );
+        let called_by = callers.get(&func).map(|c| {
+            c.iter().map(|f| format!("{f:#x}")).collect::<Vec<_>>().join(", ")
+        });
+        match called_by {
+            Some(c) => println!(
+                "  function {label}: {} ref(s) at {} | called by {c}",
+                pcs.len(),
+                pcs.iter().map(|p| format!("{p:#x}")).collect::<Vec<_>>().join(", ")
+            ),
+            None => println!(
+                "  function {label}: {} ref(s) at {} | no direct calls",
+                pcs.len(),
+                pcs.iter().map(|p| format!("{p:#x}")).collect::<Vec<_>>().join(", ")
+            ),
+        }
     }
     Ok(())
 }
@@ -1972,6 +1989,33 @@ impl Bin {
                     out.push(addr + (base - off) + i as u64);
                 }
                 i += 8;
+            }
+            base += want as u64;
+        }
+        out
+    }
+
+    // Direct call (E8 rel32) sites in .text whose target is in `targets`.
+    // Immediates can look like a call opcode, so results are candidates.
+    fn call_refs(&self, text: &Section, targets: &HashSet<u64>) -> Vec<(u64, u64)> {
+        let mut out = Vec::new();
+        let mut base = text.off;
+        let end = text.off + text.size;
+        while base < end {
+            let want = std::cmp::min(self.chunk as u64, end - base) as usize;
+            let ext = std::cmp::min(want + 5, (self.len - base) as usize);
+            let Some(code) = self.read_range(base, ext) else { break };
+            for i in memchr::memchr_iter(0xE8, &code) {
+                if i >= want || i + 5 > code.len() {
+                    break;
+                }
+                let pc = text.addr + (base - text.off) + i as u64;
+                let rel = i32::from_le_bytes(code[i + 1..i + 5].try_into().unwrap()) as i64;
+                if let Some(target) = pc.checked_add_signed(5 + rel) {
+                    if targets.contains(&target) {
+                        out.push((pc, target));
+                    }
+                }
             }
             base += want as u64;
         }
