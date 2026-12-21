@@ -1092,6 +1092,14 @@ mod tests {
 
     static mut SEEN: Vec<u8> = Vec::new();
 
+    // The tests below share the process-wide hook registries, so they
+    // must not run in parallel.
+    static TEST_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+    fn serial() -> std::sync::MutexGuard<'static, ()> {
+        TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
     unsafe extern "C" fn record(ptr: *const u8, len: usize) {
         SEEN = std::slice::from_raw_parts(ptr, len).to_vec();
     }
@@ -1112,6 +1120,7 @@ mod tests {
 
     #[test]
     fn detour_dispatches_by_event_name_and_relays_the_result() {
+        let _guard = serial();
         unsafe {
             HOOKS.clear();
             CALLBACKS.clear();
@@ -1157,6 +1166,7 @@ mod tests {
 
     #[test]
     fn rewrite_replaces_event_data_for_the_original_and_restores_it() {
+        let _guard = serial();
         unsafe {
             HOOKS.clear();
             REWRITERS.clear();
@@ -1191,6 +1201,7 @@ mod tests {
 
     #[test]
     fn filter_drops_only_with_a_known_ok_word() {
+        let _guard = serial();
         unsafe {
             HOOKS.clear();
             FILTERS.clear();
