@@ -411,7 +411,9 @@ fn mapping_protection(addr: usize) -> Option<(usize, usize, i32)> {
 
 // Writes a pointer-sized value, relaxing page protection if needed.
 unsafe fn write_pointer(slot: usize, value: u64) {
+    log(&format!("probe: write_pointer {slot:#x}"));
     let (start, end, prot) = mapping_protection(slot).unwrap_or((slot, slot + 8, libc::PROT_READ | libc::PROT_WRITE));
+    log(&format!("probe: mapping {start:#x}-{end:#x} prot={prot:#x}"));
     let relaxed = prot & libc::PROT_WRITE == 0;
     let mut rc = 0;
     if relaxed {
@@ -1191,8 +1193,10 @@ extern "C" fn init() {
                 // Not a RELATIVE reloc: swap the live pointer slot(s).
                 for slot in pointer_slots(&img, target) {
                     unsafe {
+                        log(&format!("probe: reading slot {slot:#x}"));
                         let original = std::ptr::read_volatile(slot as *const ProbeFn);
-                        std::ptr::write_volatile(slot as *mut ProbeFn, probe_detour as ProbeFn);
+                        log("probe: read ok");
+                        write_pointer(slot as usize, probe_detour as usize as u64);
                         PROBE_ORIGINAL = Some(original);
                     }
                     log(&format!("probe: swapped live slot {slot:#x} (was {target:#x})"));
