@@ -121,6 +121,7 @@ fn gateway_records(segs: &[(usize, usize, i32)], target: usize, name_len: usize)
 // event is {name, data, rest} and the desktop handler returns a
 // 96-byte result struct that we only ever relay unchanged.
 #[repr(C)]
+#[derive(Clone, Copy)]
 struct RawStr {
     ptr: *const u8,
     len: usize,
@@ -157,6 +158,14 @@ unsafe extern "C" fn detour(
         if fd >= 0 {
             let line = b"detour: MESSAGE_CREATE handler called\n";
             libc::write(fd, line.as_ptr() as *const libc::c_void, line.len());
+        }
+    }
+    if !event.is_null() {
+        let data = (*event).data;
+        if !data.ptr.is_null() {
+            for cb in &*std::ptr::addr_of!(CALLBACKS) {
+                let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| cb(data.ptr, data.len)));
+            }
         }
     }
     match ORIGINAL {
@@ -213,13 +222,25 @@ unsafe fn install_detour(slot: usize) -> bool {
 // `catcord_plugin_init(*const CatcordApi) -> i32`. The API struct is
 // append-only: new capabilities bump `version` and add fields at the
 // end, so old plugins keep working.
+pub type EventCallback = unsafe extern "C" fn(*const u8, usize);
+
 #[repr(C)]
 pub struct CatcordApi {
     pub version: u32,
     pub log: unsafe extern "C" fn(*const u8, usize),
+    // Registers a callback receiving MESSAGE_CREATE's raw JSON. The
+    // callback runs on the gateway thread and must be quick; a panic
+    // is caught and ignored.
+    pub on_message_create: unsafe extern "C" fn(EventCallback),
 }
 
 type PluginInit = unsafe extern "C" fn(*const CatcordApi) -> i32;
+
+static mut CALLBACKS: Vec<EventCallback> = Vec::new();
+
+unsafe extern "C" fn api_on_message_create(cb: EventCallback) {
+    CALLBACKS.push(cb);
+}
 
 unsafe extern "C" fn api_log(ptr: *const u8, len: usize) {
     if ptr.is_null() {
@@ -253,7 +274,7 @@ fn load_native_plugins() {
                 continue;
             }
             let init: PluginInit = std::mem::transmute(sym);
-            let api = CatcordApi { version: 1, log: api_log };
+            let api = CatcordApi { version: 2, log: api_log, on_message_create: api_on_message_create };
             let rc = init(&api);
             log(&format!("native plugin {id}: loaded (init -> {rc})"));
             // The handle stays open on purpose: the plugin lives for
@@ -331,7 +352,7 @@ static INIT: extern "C" fn() = init;
 /// Version of the runtime ABI, for plugins to check.
 #[no_mangle]
 pub extern "C" fn catcord_runtime_version() -> u32 {
-    1
+    2
 }
 
 #[cfg(test)]
@@ -356,6 +377,32 @@ mod tests {
         }
         assert_eq!(std::mem::size_of::<HandlerResult>(), 96);
         assert_eq!(std::mem::size_of::<GatewayEvent>(), 64);
+    }
+
+    static mut SEEN: Vec<u8> = Vec::new();
+
+    unsafe extern "C" fn record(ptr: *const u8, len: usize) {
+        SEEN = std::slice::from_raw_parts(ptr, len).to_vec();
+    }
+
+    #[test]
+    fn detour_forwards_event_data_to_callbacks() {
+        unsafe {
+            CALLBACKS.clear();
+            CALLBACKS.push(record);
+            ORIGINAL = Some(fake_handler);
+            let data = b"{\"content\":\"hi\"}";
+            let event = GatewayEvent {
+                name: RawStr { ptr: b"MESSAGE_CREATE".as_ptr(), len: 14 },
+                data: RawStr { ptr: data.as_ptr(), len: data.len() },
+                rest: [0; 4],
+            };
+            let result = detour(std::ptr::null_mut(), &event, std::ptr::null_mut());
+            assert_eq!(result.words, [7; 12]);
+            assert_eq!(SEEN, data.to_vec());
+            CALLBACKS.clear();
+            ORIGINAL = None;
+        }
     }
 
     #[test]
