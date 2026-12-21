@@ -15,6 +15,61 @@ pub use rewrite::{is_message_path, replace_emoji_tags, rewrite_message_body};
 /// Error type used across the library.
 pub type BoxError = Box<dyn std::error::Error + Send + Sync>;
 
+/// Maps `transforms.conf` lines (one transform per line, `id` or
+/// `id=value`, `#` comments) to the env vars the proxy reads.
+pub fn transforms_from_conf(text: &str) -> Vec<(&'static str, String)> {
+    let mut out = Vec::new();
+    for line in text.lines() {
+        let line = line.trim();
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        let (id, value) = line.split_once('=').unwrap_or((line, ""));
+        let id = id.trim();
+        let env = match id {
+            "silent-typing" => "CATCORD_PROXY_SILENT_TYPING",
+            "no-reply-mention" => "CATCORD_PROXY_NO_REPLY_MENTION",
+            "silent-send" => "CATCORD_PROXY_SILENT_SEND",
+            "clear-urls" => "CATCORD_PROXY_CLEAR_URLS",
+            "normalize-links" => "CATCORD_PROXY_NORMALIZE_LINKS",
+            "reveal-spoilers" => "CATCORD_PROXY_REVEAL_SPOILERS",
+            "no-profile-themes" => "CATCORD_PROXY_NO_PROFILE_THEMES",
+            "fix-image-quality" => "CATCORD_PROXY_FIX_IMAGE_QUALITY",
+            "render-fake-emoji" => "CATCORD_PROXY_RENDER_FAKE_EMOJI",
+            "uppercase" => "CATCORD_PROXY_UPPERCASE",
+            "unindent" => "CATCORD_PROXY_UNINDENT",
+            "reverse" => "CATCORD_PROXY_REVERSE",
+            "text-replace" => "CATCORD_PROXY_TEXT_REPLACE",
+            "signature" => "CATCORD_PROXY_SIGNATURE",
+            _ => continue,
+        };
+        let value = value.trim();
+        out.push((env, if value.is_empty() { "1".to_string() } else { value.to_string() }));
+    }
+    out
+}
+
+#[cfg(test)]
+mod conf_tests {
+    use super::*;
+
+    #[test]
+    fn transforms_conf_lines_map_to_env() {
+        let parsed = transforms_from_conf(
+            "# comment\nsilent-typing\nsignature=-- cat\ntext-replace=a=b;c=d\nunknown\nclear-urls=\n",
+        );
+        assert_eq!(
+            parsed,
+            vec![
+                ("CATCORD_PROXY_SILENT_TYPING", "1".to_string()),
+                ("CATCORD_PROXY_SIGNATURE", "-- cat".to_string()),
+                ("CATCORD_PROXY_TEXT_REPLACE", "a=b;c=d".to_string()),
+                ("CATCORD_PROXY_CLEAR_URLS", "1".to_string()),
+            ]
+        );
+    }
+}
+
 use std::sync::{Arc, Once};
 
 static CRYPTO_PROVIDER: Once = Once::new();

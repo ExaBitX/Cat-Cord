@@ -48,3 +48,11 @@ Runtime plugins (libcatcord_runtime.so, env vars):
 - CATCORD_RUNTIME_RELATIONSHIP_LOG=1  log removals
 - CATCORD_RUNTIME_CLEAN_LINKS=1       strip tracking params from incoming links
 - CATCORD_RUNTIME_SILENT_TYPING=1     (reserved: typing is dropped by the proxy)
+
+Proxy transform config file: put one transform per line in
+~/.local/share/catcord/proxy/transforms.conf (read when the proxy starts;
+explicit env vars still win). Same ids as above, e.g.:
+  silent-typing
+  no-reply-mention
+  signature=-- sent from Cat-Cord
+  text-replace=foo=bar;baz=qux

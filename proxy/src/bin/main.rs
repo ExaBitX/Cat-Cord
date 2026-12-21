@@ -43,6 +43,16 @@ async fn main() -> Result<(), BoxError> {
         }
     }
 
+    // transforms.conf in the data dir turns on proxy transforms without
+    // exporting env vars by hand (explicit env vars still win).
+    if let Ok(text) = std::fs::read_to_string(data_dir.join("transforms.conf")) {
+        for (key, value) in catcord_proxy::transforms_from_conf(&text) {
+            if std::env::var_os(key).is_none() {
+                std::env::set_var(key, value);
+            }
+        }
+    }
+
     let config = ProxyConfig {
         listen_addr: SocketAddr::from(([127, 0, 0, 1], port)),
         intercept_hosts: intercept,
