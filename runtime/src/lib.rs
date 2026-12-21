@@ -433,11 +433,17 @@ static mut CRASH_FD: i32 = -1;
 
 unsafe extern "C" fn segv_handler(_sig: libc::c_int, info: *mut libc::siginfo_t, ctx: *mut libc::c_void) {
     let addr = if info.is_null() { 0 } else { (*info).si_addr() as usize };
+    #[cfg(target_arch = "x86_64")]
     let rip = if ctx.is_null() {
         0
     } else {
         let uc = ctx as *mut libc::ucontext_t;
         (*uc).uc_mcontext.gregs[libc::REG_RIP as usize] as usize
+    };
+    #[cfg(not(target_arch = "x86_64"))]
+    let rip = {
+        let _ = ctx;
+        0usize
     };
     let msg = format!("probe: SIGSEGV addr={addr:#x} rip={rip:#x}\n");
     if CRASH_FD >= 0 {
