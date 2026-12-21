@@ -39,6 +39,8 @@ the installer's "Route Discord through Cat-Cord proxy" checkbox starts it):
 - CATCORD_PROXY_UNINDENT=1          trim code block indentation
 - CATCORD_PROXY_SIGNATURE="text"    append a signature
 - CATCORD_PROXY_REVERSE=1           reverse outgoing content
+- CATCORD_PROXY_SEND_TIMESTAMPS=1   backticked times -> Discord timestamps
+- CATCORD_PROXY_RENDER_FAKE_EMOJI=1 render fake emoji links as native emoji
 
 Runtime plugins (libcatcord_runtime.so, env vars):
 - CATCORD_RUNTIME_MESSAGE_ARCHIVE=1   save gateway message events to JSONL
