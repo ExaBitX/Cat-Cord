@@ -1,0 +1,18 @@
+{
+  "id": "member-log",
+  "name": "Member Log",
+  "description": "Logs guild member joins and leaves to a JSONL file.",
+  "status": "partial",
+  "type": "plugin",
+  "source": "catcord",
+  "portedFrom": null,
+  "mechanism": "runtime",
+  "notes": "Runtime observer plugin on GUILD_MEMBER_ADD/REMOVE. Enable with CATCORD_RUNTIME_MEMBER_LOG=1; no in-app UI.",
+  "category": "tools",
+  "tags": [
+    "runtime",
+    "members",
+    "logging"
+  ],
+  "defaultEnabled": false
+}
