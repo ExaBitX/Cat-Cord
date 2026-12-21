@@ -1078,17 +1078,26 @@ fn disasm(binary: &Path, start: u64, len: usize) -> Result<()> {
 fn locate(binary: &Path, needle: &str) -> Result<()> {
     let file = fs::File::open(binary)?;
     let bin = Bin::open(file).ok_or("not a parseable ELF binary")?;
-    let rodata = section_by_name(&bin.secs, ".rodata").ok_or("binary has no .rodata")?;
-    let hits = bin.find_all_in_range(rodata.off, rodata.size, needle.as_bytes());
-    if hits.is_empty() {
-        println!("'{needle}' not found in .rodata");
-        return Ok(());
-    }
-    let targets: HashSet<u64> = hits.iter().map(|h| rodata.addr + *h as u64).collect();
-    println!("'{needle}': {} occurrence(s) in .rodata", hits.len());
-    for t in &targets {
-        println!("  string at {t:#x}");
-    }
+    // "0xADDR" locates a code/data address instead of a string:
+    // useful for following vtable entries and function pointers.
+    let targets: HashSet<u64> = if let Some(hex) = needle.strip_prefix("0x") {
+        let addr = u64::from_str_radix(hex, 16)?;
+        println!("address target {addr:#x}");
+        HashSet::from([addr])
+    } else {
+        let rodata = section_by_name(&bin.secs, ".rodata").ok_or("binary has no .rodata")?;
+        let hits = bin.find_all_in_range(rodata.off, rodata.size, needle.as_bytes());
+        if hits.is_empty() {
+            println!("'{needle}' not found in .rodata");
+            return Ok(());
+        }
+        let targets: HashSet<u64> = hits.iter().map(|h| rodata.addr + *h as u64).collect();
+        println!("'{needle}': {} occurrence(s) in .rodata", hits.len());
+        for t in &targets {
+            println!("  string at {t:#x}");
+        }
+        targets
+    };
     // Rust stores panic Locations in data as {file_ptr, line, col}, so the
     // string is referenced from data tables, not directly from code. In a
     // PIE those pointers are RELATIVE relocations: the slot is zero in the
@@ -1126,6 +1135,21 @@ fn locate(binary: &Path, needle: &str) -> Result<()> {
                 targets.insert(*slot);
                 targets.insert(*addend);
                 found += 1;
+            }
+        }
+        // Chase the pointer chain a couple of levels deeper: a vtable
+        // entry is reached through the vtable pointer stored elsewhere.
+        for _ in 0..2 {
+            let next: Vec<u64> = relocs
+                .iter()
+                .filter(|(_, addend)| targets.contains(addend))
+                .map(|(slot, _)| *slot)
+                .collect();
+            if next.is_empty() {
+                break;
+            }
+            for slot in next {
+                targets.insert(slot);
             }
         }
         println!("  {found} pointer relocation(s) in .rela.dyn (of {} RELATIVE)", relocs.len());
