@@ -1,0 +1,18 @@
+{
+  "id": "relationship-log",
+  "name": "Relationship Log",
+  "description": "Logs friend/relationship removals and server removals to a JSONL file.",
+  "status": "partial",
+  "type": "plugin",
+  "source": "catcord",
+  "portedFrom": "Equicord/relationshipNotifier (concept)",
+  "mechanism": "runtime",
+  "notes": "Runtime observer plugin on RELATIONSHIP_REMOVE and GUILD_DELETE. Enable with CATCORD_RUNTIME_RELATIONSHIP_LOG=1; no in-app UI.",
+  "category": "tools",
+  "tags": [
+    "runtime",
+    "relationships",
+    "logging"
+  ],
+  "defaultEnabled": false
+}

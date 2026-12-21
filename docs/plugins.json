@@ -417,6 +417,24 @@
     "mechanism": "prefs"
   },
   {
+    "id": "relationship-log",
+    "name": "Relationship Log",
+    "description": "Logs friend/relationship removals and server removals to a JSONL file.",
+    "status": "partial",
+    "type": "plugin",
+    "source": "catcord",
+    "portedFrom": "Equicord/relationshipNotifier (concept)",
+    "mechanism": "runtime",
+    "notes": "Runtime observer plugin on RELATIONSHIP_REMOVE and GUILD_DELETE. Enable with CATCORD_RUNTIME_RELATIONSHIP_LOG=1; no in-app UI.",
+    "category": "tools",
+    "tags": [
+      "runtime",
+      "relationships",
+      "logging"
+    ],
+    "defaultEnabled": false
+  },
+  {
     "id": "eq-block-krisp",
     "name": "blockKrisp",
     "description": "Prevent Krisp from loading",
@@ -441,6 +459,24 @@
       "vencord_api": 0
     },
     "mechanism": "prefs"
+  },
+  {
+    "id": "voice-log",
+    "name": "Voice Log",
+    "description": "Logs voice state changes (joins, leaves, mute, deafen, stream) to a JSONL file.",
+    "status": "partial",
+    "type": "plugin",
+    "source": "catcord",
+    "portedFrom": "Equicord/voiceChannelLog (concept)",
+    "mechanism": "runtime",
+    "notes": "Runtime observer plugin on VOICE_STATE_UPDATE. Enable with CATCORD_RUNTIME_VOICE_LOG=1; no in-app UI.",
+    "category": "voice-media",
+    "tags": [
+      "runtime",
+      "voice",
+      "logging"
+    ],
+    "defaultEnabled": false
   },
   {
     "id": "eq-always-expand-profiles",

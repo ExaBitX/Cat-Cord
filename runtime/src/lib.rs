@@ -121,6 +121,59 @@ unsafe extern "C" fn api_log(ptr: *const u8, len: usize) {
 // to a JSONL file so messageLogger-style history survives restarts.
 
 static ARCHIVE_FD: AtomicI32 = AtomicI32::new(-1);
+static VOICE_FD: AtomicI32 = AtomicI32::new(-1);
+static RELATION_FD: AtomicI32 = AtomicI32::new(-1);
+
+fn open_record_log(name: &str) -> i32 {
+    let Some(dir) = plugin_dir().and_then(|d| d.parent().map(|p| p.to_path_buf())) else { return -1 };
+    let _ = std::fs::create_dir_all(&dir);
+    match std::fs::OpenOptions::new().create(true).append(true).open(dir.join(name)) {
+        Ok(f) => {
+            use std::os::unix::io::IntoRawFd;
+            f.into_raw_fd()
+        }
+        Err(_) => -1,
+    }
+}
+
+unsafe fn write_record(fd: i32, tag: &str, data: &[u8]) {
+    if fd < 0 { return; }
+    let rec = archive_record(tag, data);
+    libc::write(fd, rec.as_ptr() as *const libc::c_void, rec.len());
+}
+
+unsafe extern "C" fn voice_log_cb(p: *const u8, l: usize) {
+    write_record(VOICE_FD.load(Ordering::Relaxed), "VOICE_STATE_UPDATE", std::slice::from_raw_parts(p, l));
+}
+unsafe extern "C" fn relationship_remove_cb(p: *const u8, l: usize) {
+    write_record(RELATION_FD.load(Ordering::Relaxed), "RELATIONSHIP_REMOVE", std::slice::from_raw_parts(p, l));
+}
+unsafe extern "C" fn guild_delete_cb(p: *const u8, l: usize) {
+    write_record(RELATION_FD.load(Ordering::Relaxed), "GUILD_DELETE", std::slice::from_raw_parts(p, l));
+}
+
+// Observer plugins enabled from the environment (no UI).
+fn observer_init() {
+    if std::env::var_os("CATCORD_RUNTIME_VOICE_LOG").is_some() {
+        let fd = open_record_log("voice-log.jsonl");
+        if fd >= 0 {
+            VOICE_FD.store(fd, Ordering::Relaxed);
+            unsafe { CALLBACKS.push((b"VOICE_STATE_UPDATE".to_vec(), voice_log_cb)); }
+            log("voice log enabled -> voice-log.jsonl");
+        }
+    }
+    if std::env::var_os("CATCORD_RUNTIME_RELATIONSHIP_LOG").is_some() {
+        let fd = open_record_log("relationship-log.jsonl");
+        if fd >= 0 {
+            RELATION_FD.store(fd, Ordering::Relaxed);
+            unsafe {
+                CALLBACKS.push((b"RELATIONSHIP_REMOVE".to_vec(), relationship_remove_cb));
+                CALLBACKS.push((b"GUILD_DELETE".to_vec(), guild_delete_cb));
+            }
+            log("relationship log enabled -> relationship-log.jsonl");
+        }
+    }
+}
 
 fn archive_record(tag: &str, data: &[u8]) -> Vec<u8> {
     let mut out = Vec::with_capacity(tag.len() + data.len() + 16);
@@ -683,7 +736,14 @@ extern "C" fn init() {
             }
         }
         let segs = main_segments();
-        for name in [b"MESSAGE_CREATE".as_slice(), b"MESSAGE_UPDATE", b"MESSAGE_DELETE"] {
+        for name in [
+            b"MESSAGE_CREATE".as_slice(),
+            b"MESSAGE_UPDATE",
+            b"MESSAGE_DELETE",
+            b"VOICE_STATE_UPDATE",
+            b"RELATIONSHIP_REMOVE",
+            b"GUILD_DELETE",
+        ] {
             let n = unsafe { install_event(&segs, name) };
             log(&format!(
                 "hook: {} detour(s) installed for {}",
@@ -694,6 +754,7 @@ extern "C" fn init() {
     }
 
     archive_init();
+    observer_init();
     filter_init();
     load_native_plugins();
 
