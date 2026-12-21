@@ -251,6 +251,14 @@ for _rt in "$TOOLING/libcatcord_runtime.so" /usr/lib/catcord/libcatcord_runtime.
   break
 done
 
+# Runtime plugin switches written by the installer/patcher.
+RT_ENV=${XDG_DATA_HOME:-$HOME/.local/share}/catcord/runtime.env
+if [ -f "$RT_ENV" ]; then
+  set -a
+  . "$RT_ENV"
+  set +a
+fi
+
 if [ "${CATCORD_SKIP_UPDATE_CHECK:-}" = "1" ]; then
   exec "$REAL" $PROXY_ARG "$@"
 fi
@@ -522,6 +530,37 @@ exec "$REAL" $PROXY_ARG "$@"
 
 const CHANNELS: [&str; 4] = ["canary", "ptb", "development", "stable"];
 
+// Runtime plugins: toggled in the installer/receipt and exported to
+// the launcher through runtime.env (the runtime reads them).
+struct RuntimePlugin {
+    id: &'static str,
+    env: &'static str,
+    label: &'static str,
+    description: &'static str,
+    takes_value: bool,
+}
+
+const RUNTIME_PLUGINS: &[RuntimePlugin] = &[
+    RuntimePlugin { id: "message-archive", env: "CATCORD_RUNTIME_MESSAGE_ARCHIVE", label: "Message Archive", description: "Save message events to JSONL.", takes_value: false },
+    RuntimePlugin { id: "block-keywords", env: "CATCORD_RUNTIME_BLOCK_KEYWORDS", label: "Block Keywords", description: "Drop messages containing these keywords (comma separated).", takes_value: true },
+    RuntimePlugin { id: "block-users", env: "CATCORD_RUNTIME_BLOCK_USERS", label: "Block Users", description: "Drop messages from these user ids (comma separated).", takes_value: true },
+    RuntimePlugin { id: "keyword-notify", env: "CATCORD_RUNTIME_NOTIFY_KEYWORDS", label: "Keyword Notify", description: "Collect matching messages (comma separated).", takes_value: true },
+    RuntimePlugin { id: "keep-deleted", env: "CATCORD_RUNTIME_KEEP_DELETED", label: "Keep Deleted Messages", description: "Keep deleted messages visible in chat.", takes_value: false },
+    RuntimePlugin { id: "clean-links", env: "CATCORD_RUNTIME_CLEAN_LINKS", label: "Clean Links", description: "Strip tracking parameters from incoming links.", takes_value: false },
+    RuntimePlugin { id: "voice-log", env: "CATCORD_RUNTIME_VOICE_LOG", label: "Voice Log", description: "Log voice state changes.", takes_value: false },
+    RuntimePlugin { id: "relationship-log", env: "CATCORD_RUNTIME_RELATIONSHIP_LOG", label: "Relationship Log", description: "Log relationship removals and server removals.", takes_value: false },
+    RuntimePlugin { id: "reaction-log", env: "CATCORD_RUNTIME_REACTION_LOG", label: "Reaction Log", description: "Log reaction events.", takes_value: false },
+    RuntimePlugin { id: "session-log", env: "CATCORD_RUNTIME_SESSION_LOG", label: "Session Log", description: "Log READY and USER_UPDATE.", takes_value: false },
+    RuntimePlugin { id: "member-log", env: "CATCORD_RUNTIME_MEMBER_LOG", label: "Member Log", description: "Log guild member joins and leaves.", takes_value: false },
+    RuntimePlugin { id: "channel-log", env: "CATCORD_RUNTIME_CHANNEL_LOG", label: "Channel Log", description: "Log channel create/delete.", takes_value: false },
+    RuntimePlugin { id: "presence-log", env: "CATCORD_RUNTIME_PRESENCE_LOG", label: "Presence Log", description: "Log presence updates (can be large).", takes_value: false },
+    RuntimePlugin { id: "call-log", env: "CATCORD_RUNTIME_CALL_LOG", label: "Call Log", description: "Log call events.", takes_value: false },
+    RuntimePlugin { id: "thread-log", env: "CATCORD_RUNTIME_THREAD_LOG", label: "Thread Log", description: "Log thread events.", takes_value: false },
+    RuntimePlugin { id: "guild-log", env: "CATCORD_RUNTIME_GUILD_LOG", label: "Guild Log", description: "Log guild, channel and role changes.", takes_value: false },
+    RuntimePlugin { id: "invite-log", env: "CATCORD_RUNTIME_INVITE_LOG", label: "Invite Log", description: "Log invite create/delete.", takes_value: false },
+    RuntimePlugin { id: "interaction-log", env: "CATCORD_RUNTIME_INTERACTION_LOG", label: "Interaction Log", description: "Log interactions.", takes_value: false },
+];
+
 #[derive(Clone, Copy)]
 struct BuiltinPlugin {
     id: &'static str,
@@ -576,12 +615,14 @@ USAGE:
                   [--prefetch]           download and verify the latest build into the cache only
                   [--proxy]              route Discord through the Cat-Cord proxy (fakeNitro emoji links)
                   [--proxy-transform ID] enable one proxy transform (can be repeated)
+                  [--runtime-plugin ID[=VALUE]] enable a runtime plugin (can be repeated)
     catcord-patch --version
     catcord-patch --check-update [--json]
     catcord-patch --locate STRING --binary PATH
     catcord-patch --disasm ADDR --binary PATH [--len BYTES]
     catcord-patch --self-update
     catcord-patch --list-plugins [--json]
+    catcord-patch --list-runtime-plugins [--json]
     catcord-patch --install-plugin DIR
     catcord-patch --remove-plugin ID
     catcord-patch --apply-pref-plugin ID
@@ -610,6 +651,7 @@ struct Opts {
     prefetch: bool,
     proxy: bool,
     proxy_transforms: Vec<String>,
+    runtime_plugins: Vec<(String, String)>,
 }
 
 struct Manifest {
@@ -825,6 +867,28 @@ fn main() {
         }
         return;
     }
+    if args.iter().any(|a| a == "--list-runtime-plugins") {
+        if args.iter().any(|a| a == "--json") {
+            let items: Vec<serde_json::Value> = RUNTIME_PLUGINS
+                .iter()
+                .map(|p| {
+                    serde_json::json!({
+                        "id": p.id,
+                        "label": p.label,
+                        "description": p.description,
+                        "takesValue": p.takes_value,
+                        "env": p.env,
+                    })
+                })
+                .collect();
+            println!("{}", serde_json::to_string_pretty(&items).unwrap());
+        } else {
+            for p in RUNTIME_PLUGINS {
+                println!("- {} ({}): {}", p.id, p.label, p.description);
+            }
+        }
+        return;
+    }
     if args.iter().any(|a| a == "--list-plugins") {
         if args.iter().any(|a| a == "--json") {
             print_plugins_json();
@@ -904,9 +968,14 @@ fn main() {
 fn only_plugin_management(args: &[String]) -> bool {
     !args.is_empty()
         && args.iter().enumerate().all(|(i, a)| {
-            matches!(a.as_str(), "--enable-plugin" | "--disable-plugin" | "--plugin-config")
-                || (i > 0
-                    && matches!(args[i - 1].as_str(), "--enable-plugin" | "--disable-plugin" | "--plugin-config"))
+            matches!(
+                a.as_str(),
+                "--enable-plugin" | "--disable-plugin" | "--plugin-config" | "--proxy-transform" | "--runtime-plugin"
+            ) || (i > 0
+                && matches!(
+                    args[i - 1].as_str(),
+                    "--enable-plugin" | "--disable-plugin" | "--plugin-config" | "--proxy-transform" | "--runtime-plugin"
+                ))
         })
 }
 
@@ -926,6 +995,7 @@ fn parse_args(args: &[String]) -> Result<Opts> {
         prefetch: false,
         proxy: false,
         proxy_transforms: Vec::new(),
+        runtime_plugins: Vec::new(),
     };
     let mut i = 0;
     while i < args.len() {
@@ -958,6 +1028,22 @@ fn parse_args(args: &[String]) -> Result<Opts> {
                 i += 1;
                 let id = args.get(i).ok_or("--proxy-transform needs an id")?;
                 opts.proxy_transforms.push(id.clone());
+            }
+            "--runtime-plugin" => {
+                i += 1;
+                let spec = args.get(i).ok_or("--runtime-plugin needs an id or id=value")?;
+                let (id, value) = match spec.split_once('=') {
+                    Some((id, v)) => (id.to_string(), v.to_string()),
+                    None => (spec.clone(), "1".to_string()),
+                };
+                let Some(plugin) = RUNTIME_PLUGINS.iter().find(|p| p.id == id) else {
+                    return Err(format!("unknown runtime plugin '{id}' (run --list-runtime-plugins)").into());
+                };
+                if plugin.takes_value && value == "1" {
+                    return Err(format!("runtime plugin '{id}' needs a value ({id}=...)").into());
+                }
+                opts.runtime_plugins.retain(|(existing, _)| existing != &id);
+                opts.runtime_plugins.push((id, value));
             }
             "--disable-plugin" => {
                 i += 1;
@@ -1391,6 +1477,7 @@ fn run(opts: Opts) -> Result<()> {
         "pref_plugins": opts.pref_plugins,
         "proxy": opts.proxy,
         "proxy_transforms": opts.proxy_transforms,
+        "runtime_plugins": opts.runtime_plugins.iter().cloned().collect::<BTreeMap<_, _>>(),
         "exe": exe.to_string_lossy(),
         "installed_at": installed_at,
     });
@@ -1399,6 +1486,22 @@ fn run(opts: Opts) -> Result<()> {
         serde_json::to_string_pretty(&receipt).unwrap() + "\n",
     ) {
         println!("warning: could not write install receipt: {e}");
+    }
+    // runtime.env: what the launcher exports for the runtime plugins.
+    if let Ok(dir) = hook_plugin_dir() {
+        if let Some(base) = dir.parent() {
+            let _ = fs::create_dir_all(base);
+            let mut lines = String::new();
+            for (id, value) in &opts.runtime_plugins {
+                if let Some(plugin) = RUNTIME_PLUGINS.iter().find(|p| p.id == id) {
+                    let escaped = value.replace('\\', "\\\\").replace('"', "\\\"");
+                    lines.push_str(&format!("{}=\"{escaped}\"\n", plugin.env));
+                }
+            }
+            if let Err(e) = fs::write(base.join("runtime.env"), lines) {
+                println!("warning: could not write runtime.env: {e}");
+            }
+        }
     }
 
     if opts.perf_profile {
@@ -3132,6 +3235,7 @@ mod tests {
         // Opt-in proxy wiring: --proxy-server plus a CA bundle.
         assert!(LAUNCHER_WRAPPER.contains("--proxy-server"));
         assert!(LAUNCHER_WRAPPER.contains("ca-bundle.pem"));
+        assert!(LAUNCHER_WRAPPER.contains("runtime.env"));
         assert!(LAUNCHER_WRAPPER.contains("LD_PRELOAD"));
         // Silent Cat-Cord self-update from the latest GitHub release.
         assert!(LAUNCHER_WRAPPER.contains("api.github.com/repos/ExaBitX/Cat-Cord/releases/latest"));
@@ -3159,11 +3263,26 @@ mod tests {
     }
 
     #[test]
+    fn runtime_plugin_table_is_consistent() {
+        let mut ids: Vec<&str> = RUNTIME_PLUGINS.iter().map(|p| p.id).collect();
+        let n = ids.len();
+        ids.sort();
+        ids.dedup();
+        assert_eq!(ids.len(), n, "runtime plugin ids must be unique");
+        assert!(RUNTIME_PLUGINS.iter().all(|p| p.env.starts_with("CATCORD_RUNTIME_")));
+        assert!(RUNTIME_PLUGINS.iter().any(|p| p.id == "block-keywords" && p.takes_value));
+        assert!(RUNTIME_PLUGINS.iter().any(|p| p.id == "voice-log" && !p.takes_value));
+    }
+
+    #[test]
     fn plugin_management_alone_is_not_an_install() {
         let a = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>();
         assert!(only_plugin_management(&a(&["--disable-plugin", "hello-hook"])));
         assert!(only_plugin_management(&a(&["--enable-plugin", "x", "--disable-plugin", "y"])));
         assert!(only_plugin_management(&a(&["--plugin-config", "/tmp/p.json"])));
+        // These are install modifiers, never an install on their own.
+        assert!(only_plugin_management(&a(&["--runtime-plugin", "voice-log"])));
+        assert!(only_plugin_management(&a(&["--proxy-transform", "clear-urls"])));
         assert!(!only_plugin_management(&a(&[])));
         assert!(!only_plugin_management(&a(&["--channel", "canary", "--enable-plugin", "x"])));
         assert!(!only_plugin_management(&a(&["--uninstall"])));
