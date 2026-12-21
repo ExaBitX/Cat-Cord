@@ -871,6 +871,62 @@ unsafe extern "C" fn message_filter(ptr: *const u8, len: usize) -> u32 {
     }
 }
 
+// --- built-in keyword notifier -------------------------------------
+// Writes messages matching your keywords to keyword-hits.jsonl.
+// Configured with CATCORD_RUNTIME_NOTIFY_KEYWORDS="a,b" (needs the
+// gateway hooks enabled).
+
+static KEYWORD_FD: AtomicI32 = AtomicI32::new(-1);
+static mut NOTIFY_WORDS: Vec<String> = Vec::new();
+
+fn keyword_hit(content: &str, words: &[String]) -> bool {
+    let lower = content.to_lowercase();
+    words.iter().any(|w| lower.contains(w.as_str()))
+}
+
+unsafe extern "C" fn keyword_cb(p: *const u8, l: usize) {
+    let data = std::slice::from_raw_parts(p, l);
+    let Ok(v) = serde_json::from_slice::<serde_json::Value>(data) else { return };
+    let content = v["content"].as_str().unwrap_or("");
+    let words = &*std::ptr::addr_of!(NOTIFY_WORDS);
+    if !keyword_hit(content, words) {
+        return;
+    }
+    let record = serde_json::json!({
+        "id": v["id"],
+        "channel_id": v["channel_id"],
+        "author": v["author"]["username"],
+        "content": content,
+    });
+    let line = format!("{record}\n");
+    let fd = KEYWORD_FD.load(Ordering::Relaxed);
+    if fd >= 0 {
+        libc::write(fd, line.as_ptr() as *const libc::c_void, line.len());
+    }
+}
+
+fn keyword_notify_init() {
+    let words: Vec<String> = std::env::var("CATCORD_RUNTIME_NOTIFY_KEYWORDS")
+        .unwrap_or_default()
+        .split(',')
+        .map(|w| w.trim().to_lowercase())
+        .filter(|w| !w.is_empty())
+        .collect();
+    if words.is_empty() {
+        return;
+    }
+    let fd = open_record_log("keyword-hits.jsonl");
+    if fd < 0 {
+        return;
+    }
+    KEYWORD_FD.store(fd, Ordering::Relaxed);
+    unsafe {
+        NOTIFY_WORDS = words.clone();
+        CALLBACKS.push((b"MESSAGE_CREATE".to_vec(), keyword_cb));
+    }
+    log(&format!("keyword notifier enabled ({} keywords) -> keyword-hits.jsonl", words.len()));
+}
+
 // Keeps deleted messages visible in chat by dropping the delete events
 // before Phoenix's store sees them (no "deleted" marker; opt-in).
 unsafe extern "C" fn keep_deleted_filter(_ptr: *const u8, _len: usize) -> u32 {
@@ -1491,6 +1547,7 @@ extern "C" fn init() {
     }
 
     archive_init();
+    keyword_notify_init();
     clean_links_init();
     observer_init();
     filter_init();
@@ -1679,6 +1736,15 @@ mod tests {
             HOOKS.clear();
             FILTERS.clear();
         }
+    }
+
+    #[test]
+    fn keyword_matching_is_case_insensitive() {
+        let words = vec!["release".to_string(), "urgent".to_string()];
+        assert!(keyword_hit("New RELEASE is out", &words));
+        assert!(keyword_hit("urgent: check this", &words));
+        assert!(!keyword_hit("nothing to see", &words));
+        assert!(!keyword_hit("anything", &[]));
     }
 
     #[test]
