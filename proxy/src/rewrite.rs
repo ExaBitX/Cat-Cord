@@ -36,6 +36,8 @@ pub struct OutgoingOptions {
     pub reverse: bool,
     /// Turn backticked times into Discord timestamps (sendTimestamps).
     pub send_timestamps: bool,
+    /// Send stickers as CDN links instead of sticker_ids (fakeNitro).
+    pub sticker_links: bool,
 }
 
 impl OutgoingOptions {
@@ -59,6 +61,7 @@ impl OutgoingOptions {
             signature: std::env::var("CATCORD_PROXY_SIGNATURE").ok().filter(|s| !s.is_empty()),
             reverse: std::env::var_os("CATCORD_PROXY_REVERSE").is_some(),
             send_timestamps: std::env::var_os("CATCORD_PROXY_SEND_TIMESTAMPS").is_some(),
+            sticker_links: std::env::var_os("CATCORD_PROXY_STICKER_LINKS").is_some(),
         }
     }
 
@@ -66,6 +69,7 @@ impl OutgoingOptions {
         !self.no_reply_mention && !self.silent && !self.clear_urls && !self.normalize_links
             && self.text_replace.is_empty() && !self.uppercase && !self.unindent
             && self.signature.is_none() && !self.reverse && !self.send_timestamps
+            && !self.sticker_links
     }
 }
 
@@ -448,6 +452,26 @@ pub fn transform_body(body: &[u8], allowed: &EmojiSet, opts: &OutgoingOptions) -
             changed = true;
         }
     }
+    if opts.sticker_links {
+        let sticker = value
+            .get("sticker_ids")
+            .and_then(|v| v.as_array())
+            .and_then(|a| a.first())
+            .and_then(|v| v.as_u64());
+        if let Some(id) = sticker {
+            let link = format!("https://media.discordapp.net/stickers/{id}.png?size=160");
+            let content = value["content"].as_str().unwrap_or("").to_string();
+            value["content"] = Value::String(if content.is_empty() {
+                link
+            } else {
+                format!("{content} {link}")
+            });
+            if let Some(map) = value.as_object_mut() {
+                map.remove("sticker_ids");
+            }
+            changed = true;
+        }
+    }
     if opts.silent {
         let flags = value.get("flags").and_then(|f| f.as_u64()).unwrap_or(0);
         if flags & SILENT_FLAG == 0 {
@@ -592,6 +616,22 @@ mod tests {
         assert_eq!(later, days_from_civil(2026, 12, 21) * 86400 + 12 * 3600 + 30 * 60);
         let passed = time_token_local("09:00", today, now).unwrap();
         assert_eq!(passed, days_from_civil(2026, 12, 22) * 86400 + 9 * 3600);
+    }
+
+    #[test]
+    fn stickers_become_links_when_enabled() {
+        let set = EmojiSet::default();
+        let opts = OutgoingOptions { sticker_links: true, ..Default::default() };
+        let out = transform_body(br#"{"content":"","sticker_ids":[123]}"#, &set, &opts).unwrap();
+        let v: Value = serde_json::from_slice(&out).unwrap();
+        assert_eq!(v["content"], "https://media.discordapp.net/stickers/123.png?size=160");
+        assert!(v.get("sticker_ids").is_none());
+        // Existing text is kept before the link.
+        let out = transform_body(br#"{"content":"hi","sticker_ids":[9]}"#, &set, &opts).unwrap();
+        let v: Value = serde_json::from_slice(&out).unwrap();
+        assert_eq!(v["content"], "hi https://media.discordapp.net/stickers/9.png?size=160");
+        // Disabled: untouched.
+        assert!(transform_body(br#"{"sticker_ids":[123]}"#, &set, &OutgoingOptions::default()).is_none());
     }
 
     #[test]

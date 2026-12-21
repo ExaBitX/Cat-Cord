@@ -33,6 +33,7 @@ pub const TRANSFORMS: &[(&str, &str)] = &[
     ("signature", "Append a signature (signature=text)"),
     ("send-timestamps", "Turn backticked times into Discord timestamps"),
     ("deleted-log", "Keep deleted messages with their content in deleted-messages.jsonl"),
+    ("sticker-links", "Send stickers as CDN links instead of sticker_ids"),
 ];
 
 /// Where the proxy keeps its own data (logs, config).
@@ -73,6 +74,7 @@ pub fn transforms_from_conf(text: &str) -> Vec<(&'static str, String)> {
             "send-timestamps" => "CATCORD_PROXY_SEND_TIMESTAMPS",
             "render-fake-emoji" => "CATCORD_PROXY_RENDER_FAKE_EMOJI",
             "deleted-log" => "CATCORD_PROXY_DELETED_LOG",
+            "sticker-links" => "CATCORD_PROXY_STICKER_LINKS",
             _ => continue,
         };
         let value = value.trim();
