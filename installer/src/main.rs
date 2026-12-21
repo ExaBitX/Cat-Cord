@@ -154,6 +154,8 @@ struct InstallInfo {
     pref_plugins: Vec<String>,
     #[serde(default)]
     proxy: bool,
+    #[serde(default)]
+    proxy_transforms: Vec<String>,
     exe: String,
     installed_at: u64,
 }
@@ -167,6 +169,7 @@ enum Msg {
     Plugins(Vec<PluginEntry>),
     PluginError(String),
     UpdateInfo(Option<String>),
+    ProxyTransforms(Vec<(String, String)>),
 }
 
 // One row of `catcord-patch --list-plugins --json`.
@@ -301,7 +304,7 @@ fn find_patcher() -> Option<PathBuf> {
     None
 }
 
-fn build_args(channel: &str, experiments: bool, telemetry_blocked: bool, cef: bool, perf_profile: bool, pref_plugins: &[String], proxy: bool) -> Vec<String> {
+fn build_args(channel: &str, experiments: bool, telemetry_blocked: bool, cef: bool, perf_profile: bool, pref_plugins: &[String], proxy: bool, proxy_transforms: &[String]) -> Vec<String> {
     let mut args = vec!["--channel".to_string(), channel.to_string()];
     if !experiments {
         args.push("--no-experiments".to_string());
@@ -321,6 +324,10 @@ fn build_args(channel: &str, experiments: bool, telemetry_blocked: bool, cef: bo
     }
     if proxy {
         args.push("--proxy".to_string());
+        for id in proxy_transforms {
+            args.push("--proxy-transform".to_string());
+            args.push(id.clone());
+        }
     }
     args
 }
@@ -396,6 +403,47 @@ fn fetch_update(tx: Sender<Msg>) {
             .filter(|v| v["update"].as_bool() == Some(true))
             .and_then(|v| v["latest"].as_str().map(str::to_string));
         let _ = tx.send(Msg::UpdateInfo(latest));
+    });
+}
+
+fn find_proxy() -> Option<PathBuf> {
+    if let Some(home) = home_dir() {
+        let data = std::env::var_os("XDG_DATA_HOME")
+            .map(PathBuf::from)
+            .unwrap_or_else(|| home.join(".local/share"));
+        let p = data.join("catcord/tooling/catcord-proxy");
+        if p.exists() {
+            return Some(p);
+        }
+    }
+    for p in [PathBuf::from("/usr/lib/catcord/catcord-proxy"), PathBuf::from("/usr/bin/catcord-proxy")] {
+        if p.exists() {
+            return Some(p);
+        }
+    }
+    None
+}
+
+// Asks the proxy which transforms it supports.
+fn fetch_proxy_transforms(tx: Sender<Msg>) {
+    std::thread::spawn(move || {
+        let Some(proxy) = find_proxy() else { return };
+        let out = Command::new(&proxy).arg("--list-transforms").output();
+        let Ok(out) = out else { return };
+        if !out.status.success() {
+            return;
+        }
+        let Ok(list) = serde_json::from_slice::<Vec<serde_json::Value>>(&out.stdout) else { return };
+        let list: Vec<(String, String)> = list
+            .iter()
+            .filter_map(|v| {
+                Some((
+                    v["id"].as_str()?.to_string(),
+                    v["description"].as_str()?.to_string(),
+                ))
+            })
+            .collect();
+        let _ = tx.send(Msg::ProxyTransforms(list));
     });
 }
 
@@ -493,6 +541,8 @@ struct InstallerApp {
     plugin_error: Option<String>,
     update_available: Option<String>,
     self_update_running: bool,
+    proxy_transforms: Vec<(String, String)>,
+    selected_transforms: Vec<String>,
     log: Vec<String>,
     last_was_progress: bool,
     running: bool,
@@ -531,6 +581,8 @@ impl InstallerApp {
             plugin_error: None,
             update_available: None,
             self_update_running: false,
+            proxy_transforms: Vec::new(),
+            selected_transforms: installed.as_ref().map(|i| i.proxy_transforms.clone()).unwrap_or_default(),
             log: Vec::new(),
             last_was_progress: false,
             running: false,
@@ -546,6 +598,7 @@ impl InstallerApp {
         std::thread::spawn(move || fetch_versions(tx_versions));
         fetch_plugins(app.tx.clone());
         fetch_update(app.tx.clone());
+        fetch_proxy_transforms(app.tx.clone());
         app
     }
 
@@ -570,7 +623,7 @@ impl InstallerApp {
 
     fn start_install(&mut self) {
         let channel = CHANNELS[self.channel_idx].1.to_string();
-        let args = build_args(&channel, self.experiments, self.telemetry_blocked, self.cef, self.perf_profile, &self.pref_plugins, self.proxy);
+        let args = build_args(&channel, self.experiments, self.telemetry_blocked, self.cef, self.perf_profile, &self.pref_plugins, self.proxy, &self.selected_transforms);
         self.start_patch(args, format!("Installing Phoenix ({channel})"));
     }
 
@@ -578,7 +631,7 @@ impl InstallerApp {
     // the install receipt, so updating never silently changes them.
     fn start_update(&mut self) {
         let Some(info) = self.installed.clone() else { return };
-        let args = build_args(&info.channel, info.experiments, info.telemetry_blocked, !info.cef_removed, info.perf_profile, &info.pref_plugins, info.proxy);
+        let args = build_args(&info.channel, info.experiments, info.telemetry_blocked, !info.cef_removed, info.perf_profile, &info.pref_plugins, info.proxy, &info.proxy_transforms);
         self.start_patch(args, format!("Updating Phoenix ({})", info.channel));
     }
 
@@ -686,6 +739,7 @@ impl InstallerApp {
                 }
                 Msg::PluginError(e) => self.plugin_error = Some(e),
                 Msg::UpdateInfo(v) => self.update_available = v,
+                Msg::ProxyTransforms(list) => self.proxy_transforms = list,
                 Msg::Done(success) => {
                     self.running = false;
                     if self.self_update_running {
@@ -955,6 +1009,25 @@ impl eframe::App for InstallerApp {
                 egui::RichText::new(format!("{I_SHIELD} Route Discord through Cat-Cord proxy (fakeNitro emoji links)")).size(14.0)));
             ui.label(egui::RichText::new("Local MITM proxy on 127.0.0.1: turns un-sendable emoji into links and unlocks client-side Nitro UI. Needs the catcord-proxy binary.")
                 .size(12.0).color(TEXT_DIM));
+            if self.proxy {
+                if self.proxy_transforms.is_empty() {
+                    ui.label(egui::RichText::new("No proxy transforms found (is catcord-proxy installed?).")
+                        .size(12.0).color(TEXT_DIM));
+                } else {
+                    let mut changes: Vec<(String, bool)> = Vec::new();
+                    for (id, description) in &self.proxy_transforms {
+                        let mut on = self.selected_transforms.iter().any(|x| x == id);
+                        let resp = ui.add(egui::Checkbox::new(&mut on, egui::RichText::new(id.as_str()).size(13.0)));
+                        if resp.clone().on_hover_text(description).changed() {
+                            changes.push((id.clone(), on));
+                        }
+                    }
+                    for (id, on) in changes {
+                        self.selected_transforms.retain(|x| x != &id);
+                        if on { self.selected_transforms.push(id); }
+                    }
+                }
+            }
             ui.add_space(12.0);
             section_heading(ui, I_DOWNLOAD, "3 · Install");
             if let Some(v) = self.update_available.clone() {
@@ -1054,11 +1127,12 @@ mod tests {
 
     #[test]
     fn args_reflect_options() {
-        assert_eq!(build_args("canary", true, true, true, false, &[], false),
+        assert_eq!(build_args("canary", true, true, true, false, &[], false, &[]),
             vec!["--channel".to_string(), "canary".to_string()]);
-        assert_eq!(build_args("canary", true, true, true, false, &[], true),
-            vec!["--channel".to_string(), "canary".to_string(), "--proxy".to_string()]);
-        assert_eq!(build_args("stable", false, false, false, true, &["eq-advanced-permissions".to_string()], false),
+        assert_eq!(build_args("canary", true, true, true, false, &[], true, &["silent-typing".to_string()]),
+            vec!["--channel".to_string(), "canary".to_string(), "--proxy".to_string(),
+                 "--proxy-transform".to_string(), "silent-typing".to_string()]);
+        assert_eq!(build_args("stable", false, false, false, true, &["eq-advanced-permissions".to_string()], false, &[]),
             vec!["--channel".to_string(), "stable".to_string(),
                  "--no-experiments".to_string(), "--allow-telemetry".to_string(), "--no-cef".to_string(),
                  "--perf-profile".to_string(),
