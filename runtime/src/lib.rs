@@ -496,6 +496,85 @@ fn filter_init() {
     ));
 }
 
+// --- built-in link cleaner plugin --------------------------------
+// Rewrites incoming MESSAGE_CREATE content, stripping tracking
+// parameters from links (clearURLs concept). Enable with
+// CATCORD_RUNTIME_CLEAN_LINKS=1.
+
+const TRACKING_PARAMS: &[&str] = &[
+    "fbclid", "gclid", "dclid", "yclid", "msclkid", "igshid", "mc_eid", "mc_cid", "twclid",
+];
+static mut CLEAN_BUF: Vec<u8> = Vec::new();
+
+fn is_tracking(key: &str) -> bool {
+    let key = key.to_ascii_lowercase();
+    key.starts_with("utm_") || TRACKING_PARAMS.contains(&key.as_str())
+}
+
+fn clean_url(url: &str) -> String {
+    let Some((base, rest)) = url.split_once('?') else { return url.to_string() };
+    let (query, fragment) = match rest.split_once('#') {
+        Some((q, f)) => (q, Some(f)),
+        None => (rest, None),
+    };
+    let kept: Vec<&str> = query
+        .split('&')
+        .filter(|pair| {
+            let key = pair.split('=').next().unwrap_or("");
+            !key.is_empty() && !is_tracking(key)
+        })
+        .collect();
+    let mut out = String::from(base);
+    if !kept.is_empty() {
+        out.push('?');
+        out.push_str(&kept.join("&"));
+    }
+    if let Some(f) = fragment {
+        out.push('#');
+        out.push_str(f);
+    }
+    out
+}
+
+fn clean_tracking(text: &str) -> String {
+    text.split(' ')
+        .map(|token| {
+            if token.starts_with("https://") || token.starts_with("http://") {
+                clean_url(token)
+            } else {
+                token.to_string()
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+unsafe extern "C" fn clean_rewrite(ptr: *const u8, len: usize) -> Rewritten {
+    let keep = Rewritten { ptr: std::ptr::null(), len: 0 };
+    let data = std::slice::from_raw_parts(ptr, len);
+    let Ok(mut v) = serde_json::from_slice::<serde_json::Value>(data) else { return keep };
+    let Some(content) = v["content"].as_str() else { return keep };
+    let cleaned = clean_tracking(content);
+    if cleaned == content {
+        return keep;
+    }
+    v["content"] = serde_json::Value::String(cleaned);
+    let Ok(encoded) = serde_json::to_vec(&v) else { return keep };
+    let buf = &mut *std::ptr::addr_of_mut!(CLEAN_BUF);
+    *buf = encoded;
+    Rewritten { ptr: buf.as_ptr(), len: buf.len() }
+}
+
+fn clean_links_init() {
+    if std::env::var_os("CATCORD_RUNTIME_CLEAN_LINKS").is_none() {
+        return;
+    }
+    unsafe {
+        REWRITERS.push((b"MESSAGE_CREATE".to_vec(), clean_rewrite));
+    }
+    log("link cleaner enabled (incoming tracking parameters)");
+}
+
 // --- image parsing -------------------------------------------------
 
 #[derive(Default)]
@@ -754,6 +833,7 @@ extern "C" fn init() {
     }
 
     archive_init();
+    clean_links_init();
     observer_init();
     filter_init();
     load_native_plugins();
@@ -939,6 +1019,19 @@ mod tests {
         assert!(should_block("whatever", "42", &words, &ids));
         assert!(!should_block("hello", "7", &words, &ids));
         assert!(!should_block("hello", "7", &[], &[]));
+    }
+
+    #[test]
+    fn tracking_parameters_are_stripped() {
+        assert_eq!(clean_url("https://x.test/a?utm_source=z&id=1"), "https://x.test/a?id=1");
+        assert_eq!(clean_url("https://x.test/a?fbclid=1"), "https://x.test/a");
+        assert_eq!(clean_url("https://x.test/a?utm_medium=1&utm_campaign=2#frag"), "https://x.test/a#frag");
+        assert_eq!(clean_url("https://x.test/a?id=1"), "https://x.test/a?id=1");
+        assert_eq!(clean_url("https://x.test/a"), "https://x.test/a");
+        assert_eq!(
+            clean_tracking("look https://x.test/a?utm_source=z&id=1 ok"),
+            "look https://x.test/a?id=1 ok"
+        );
     }
 
     #[test]

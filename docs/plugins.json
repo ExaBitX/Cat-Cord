@@ -417,6 +417,24 @@
     "mechanism": "prefs"
   },
   {
+    "id": "clean-links",
+    "name": "Clean Links",
+    "description": "Strips tracking parameters (utm_*, fbclid, gclid, ...) from links in incoming messages.",
+    "status": "partial",
+    "type": "plugin",
+    "source": "catcord",
+    "portedFrom": "Vencord/clearURLs (concept)",
+    "mechanism": "runtime",
+    "notes": "Runtime rewriter on MESSAGE_CREATE. Enable with CATCORD_RUNTIME_CLEAN_LINKS=1; no in-app UI.",
+    "category": "privacy",
+    "tags": [
+      "runtime",
+      "privacy",
+      "links"
+    ],
+    "defaultEnabled": false
+  },
+  {
     "id": "relationship-log",
     "name": "Relationship Log",
     "description": "Logs friend/relationship removals and server removals to a JSONL file.",
