@@ -427,6 +427,35 @@ unsafe fn write_pointer(slot: usize, value: u64) {
     log(&format!("probe: wrote {slot:#x}"));
 }
 
+// Diagnostic SIGSEGV handler for the probe: logs the fault address and
+// instruction pointer, then exits.
+static mut CRASH_FD: i32 = -1;
+
+unsafe extern "C" fn segv_handler(_sig: libc::c_int, info: *mut libc::siginfo_t, ctx: *mut libc::c_void) {
+    let addr = if info.is_null() { 0 } else { (*info).si_addr() as usize };
+    let rip = if ctx.is_null() {
+        0
+    } else {
+        let uc = ctx as *mut libc::ucontext_t;
+        (*uc).uc_mcontext.gregs[libc::REG_RIP as usize] as usize
+    };
+    let msg = format!("probe: SIGSEGV addr={addr:#x} rip={rip:#x}\n");
+    if CRASH_FD >= 0 {
+        libc::write(CRASH_FD, msg.as_ptr() as *const libc::c_void, msg.len());
+    }
+    libc::_exit(139);
+}
+
+fn install_crash_handler(fd: i32) {
+    unsafe {
+        CRASH_FD = fd;
+        let mut action: libc::sigaction = std::mem::zeroed();
+        action.sa_sigaction = segv_handler as usize;
+        action.sa_flags = libc::SA_SIGINFO;
+        libc::sigaction(libc::SIGSEGV, &action, std::ptr::null_mut());
+    }
+}
+
 // Every aligned pointer-sized word in readable segments equal to
 // `target` (GOT slots, vtables, function-pointer tables).
 fn pointer_slots(img: &ImageInfo, target: u64) -> Vec<u64> {
@@ -1132,6 +1161,13 @@ extern "C" fn init() {
             }
         }
         if let Some(target) = probe_swap {
+            if let Some(dir) = plugin_dir().and_then(|d| d.parent().map(|p| p.to_path_buf())) {
+                if let Ok(f) = std::fs::OpenOptions::new().create(true).append(true).open(dir.join("runtime.log")) {
+                    use std::os::unix::io::IntoRawFd;
+                    install_crash_handler(f.into_raw_fd());
+                }
+            }
+            log("probe: swap block start");
             let mut swapped = 0;
             for (slot, addend) in &relocs {
                 if *addend != target {
