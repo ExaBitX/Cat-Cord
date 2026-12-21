@@ -278,6 +278,87 @@ fn load_native_plugins() {
     }
 }
 
+// Function bounds from .eh_frame_hdr (same table layout the patcher
+// uses: udata4 count, datarel sdata4 entries).
+struct EhHdr {
+    addr: usize,
+    table: usize,
+    count: usize,
+}
+
+impl EhHdr {
+    fn new(img: &ImageInfo) -> Option<Self> {
+        let (start, len) = img.eh_frame?;
+        if len < 12 {
+            return None;
+        }
+        let bytes = unsafe { std::slice::from_raw_parts(start as *const u8, len) };
+        if bytes[0] != 1 || bytes[2] != 0x03 || bytes[3] != 0x3B {
+            return None;
+        }
+        let count = u32::from_le_bytes(bytes[8..12].try_into().ok()?) as usize;
+        Some(Self { addr: start, table: start + 12, count })
+    }
+
+    fn init_at(&self, idx: usize) -> Option<u64> {
+        if idx >= self.count {
+            return None;
+        }
+        unsafe {
+            let p = (self.table + idx * 8) as *const u8;
+            let raw = i32::from_le_bytes(std::slice::from_raw_parts(p, 4).try_into().ok()?);
+            Some((self.addr as i64 + raw as i64) as u64)
+        }
+    }
+
+    fn find(&self, va: u64) -> Option<(u64, u64)> {
+        let (mut lo, mut hi) = (0usize, self.count);
+        while lo < hi {
+            let mid = (lo + hi) / 2;
+            if self.init_at(mid)? <= va {
+                lo = mid + 1;
+            } else {
+                hi = mid;
+            }
+        }
+        if lo == 0 {
+            return None;
+        }
+        let start = self.init_at(lo - 1)?;
+        let end = self.init_at(lo).unwrap_or(start + 0x100000);
+        Some((start, end))
+    }
+}
+
+// RIP-relative LEA/MOV references in executable segments to any of
+// `targets`, as (pc, target) pairs.
+fn lea_refs(img: &ImageInfo, targets: &std::collections::HashSet<u64>) -> Vec<(u64, u64)> {
+    let mut out = Vec::new();
+    for &(start, len, flags) in &img.segs {
+        if flags & libc::PF_X as i32 == 0 {
+            continue;
+        }
+        let code = unsafe { std::slice::from_raw_parts(start as *const u8, len) };
+        for i in memchr::memchr2_iter(0x48, 0x4C, code) {
+            if i + 7 > code.len() {
+                break;
+            }
+            let opcode = code[i + 1];
+            if (opcode != 0x8D && opcode != 0x8B) || code[i + 2] & 0xC7 != 5 {
+                continue;
+            }
+            let pc = start as u64 + i as u64;
+            let disp = i32::from_le_bytes(code[i + 3..i + 7].try_into().unwrap()) as i64;
+            if let Some(target) = pc.checked_add_signed(7 + disp) {
+                if targets.contains(&target) {
+                    out.push((pc, target));
+                }
+            }
+        }
+    }
+    out
+}
+
 // --- gateway handler ABI (Phoenix's Rust layout, x86-64) -----------
 // The validated registry record is {name_ptr, name_len, handler}.
 // The event is {name, data, rest} and the desktop handler returns a
@@ -602,6 +683,8 @@ struct ImageInfo {
     segs: Vec<(usize, usize, i32)>,
     // PT_DYNAMIC (start, len)
     dynamic: Option<(usize, usize)>,
+    // PT_GNU_EH_FRAME (start, len)
+    eh_frame: Option<(usize, usize)>,
 }
 
 unsafe extern "C" fn collect_segments(
@@ -617,6 +700,7 @@ unsafe extern "C" fn collect_segments(
         match ph.p_type {
             libc::PT_LOAD => out.segs.push((start, ph.p_memsz as usize, ph.p_flags as i32)),
             libc::PT_DYNAMIC => out.dynamic = Some((start, ph.p_memsz as usize)),
+            libc::PT_GNU_EH_FRAME => out.eh_frame = Some((start, ph.p_memsz as usize)),
             _ => {}
         }
     }
@@ -899,12 +983,24 @@ extern "C" fn init() {
             }
             slots.sort();
             slots.dedup();
+            let slot_set: std::collections::HashSet<u64> =
+                slots.iter().filter_map(|s| u64::from_str_radix(s.trim_start_matches("0x"), 16).ok()).collect();
+            let refs = lea_refs(&img, &slot_set);
+            let eh = EhHdr::new(&img);
+            let mut funcs: Vec<u64> = refs
+                .iter()
+                .filter_map(|(pc, _)| eh.as_ref().and_then(|e| e.find(*pc)).map(|(start, _)| start))
+                .collect();
+            funcs.sort_unstable();
+            funcs.dedup();
             log(&format!(
-                "probe: {}: {} string(s), {} Location slot(s){}",
+                "probe: {}: {} string(s), {} Location slot(s), {} code ref(s), {} function(s){}",
                 String::from_utf8_lossy(needle),
                 hits.len(),
                 slots.len(),
-                slots.iter().take(6).map(|s| format!(" {s}")).collect::<String>()
+                refs.len(),
+                funcs.len(),
+                funcs.iter().take(6).map(|f| format!(" {f:#x}")).collect::<String>()
             ));
         }
     }
