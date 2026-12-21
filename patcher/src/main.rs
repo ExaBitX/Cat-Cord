@@ -523,6 +523,7 @@ USAGE:
                   [--prefetch]           download and verify the latest build into the cache only
     catcord-patch --version
     catcord-patch --check-update [--json]
+    catcord-patch --locate STRING --binary PATH
     catcord-patch --self-update
     catcord-patch --list-plugins [--json]
     catcord-patch --install-plugin DIR
@@ -691,6 +692,28 @@ fn main() {
     }
     if args.iter().any(|a| a == "--version" || a == "-V") {
         println!("catcord-patch {}", env!("CARGO_PKG_VERSION"));
+        return;
+    }
+    if let Some(i) = args.iter().position(|a| a == "--locate") {
+        let Some(needle) = args.get(i + 1) else {
+            eprintln!("catcord-patch: --locate needs a string");
+            std::process::exit(1);
+        };
+        let Some(j) = args.iter().position(|a| a == "--binary") else {
+            eprintln!("catcord-patch: --locate needs --binary PATH");
+            std::process::exit(1);
+        };
+        let Some(path) = args.get(j + 1) else {
+            eprintln!("catcord-patch: --binary needs a path");
+            std::process::exit(1);
+        };
+        match locate(Path::new(path), needle) {
+            Ok(()) => {}
+            Err(e) => {
+                eprintln!("catcord-patch: {e}");
+                std::process::exit(1);
+            }
+        }
         return;
     }
     if args.iter().any(|a| a == "--check-update") {
@@ -947,6 +970,97 @@ fn prefetch_distro(channel: &str) -> Result<()> {
     fs::create_dir_all(&cache_dir)?;
     let (version, path) = ensure_distro(channel, &cache_dir)?;
     println!("prefetched Phoenix {version} to {} (nothing installed)", path.display());
+    Ok(())
+}
+
+// --locate: finds a string in .rodata and the functions whose code
+// references it. Rust panic Location records keep source paths, so a
+// path like "ops/messages.rs" anchors the functions of that module.
+fn locate(binary: &Path, needle: &str) -> Result<()> {
+    let file = fs::File::open(binary)?;
+    let bin = Bin::open(file).ok_or("not a parseable ELF binary")?;
+    let rodata = section_by_name(&bin.secs, ".rodata").ok_or("binary has no .rodata")?;
+    let hits = bin.find_all_in_range(rodata.off, rodata.size, needle.as_bytes());
+    if hits.is_empty() {
+        println!("'{needle}' not found in .rodata");
+        return Ok(());
+    }
+    let targets: HashSet<u64> = hits.iter().map(|h| rodata.addr + *h as u64).collect();
+    println!("'{needle}': {} occurrence(s) in .rodata", hits.len());
+    for t in &targets {
+        println!("  string at {t:#x}");
+    }
+    // Rust stores panic Locations in data as {file_ptr, line, col}, so the
+    // string is referenced from data tables, not directly from code. In a
+    // PIE those pointers are RELATIVE relocations: the slot is zero in the
+    // file and the address lives in the relocation addend.
+    let mut targets = targets;
+    if let Some(rela) = section_by_name(&bin.secs, ".rela.dyn") {
+        // Every RELATIVE relocation: slot VA -> addend (the address it
+        // will point at once the loader applies it).
+        let mut relocs: Vec<(u64, u64)> = Vec::new();
+        let mut off = rela.off;
+        let end = rela.off + rela.size;
+        while off + 24 <= end {
+            let mut e = [0u8; 24];
+            if bin.read_at(off, &mut e).is_none() {
+                break;
+            }
+            let r_offset = u64::from_le_bytes(e[0..8].try_into().unwrap());
+            let r_info = u64::from_le_bytes(e[8..16].try_into().unwrap());
+            let r_addend = i64::from_le_bytes(e[16..24].try_into().unwrap());
+            if r_info & 0xffff_ffff == 8 {
+                relocs.push((r_offset, r_addend as u64));
+            }
+            off += 24;
+        }
+        // The stored pointer is to the start of the whole path literal,
+        // and the needle may be a suffix of it, so accept any relocation
+        // addend within the preceding few hundred bytes. Both the addend
+        // (the string) and the slot address (what code references) are
+        // interesting.
+        let hits: Vec<u64> = targets.iter().copied().collect();
+        let mut found = 0usize;
+        for (slot, addend) in &relocs {
+            if hits.iter().any(|h| *h >= *addend && *h - *addend < 400) {
+                targets.insert(*slot);
+                targets.insert(*addend);
+                found += 1;
+            }
+        }
+        println!("  {found} pointer relocation(s) in .rela.dyn (of {} RELATIVE)", relocs.len());
+    }
+    for sec in &bin.secs {
+        if sec.name != ".data.rel.ro" && sec.name != ".data" {
+            continue;
+        }
+        let slots = bin.pointers_to_in_range(sec.addr, sec.off, sec.size, &targets);
+        for slot in &slots {
+            targets.insert(*slot);
+        }
+        println!("  {} pointer slot(s) in {}", slots.len(), sec.name);
+    }
+    let text = section_by_name(&bin.secs, ".text").ok_or("binary has no .text")?;
+    let refs = bin.lea_refs(text, &targets);
+    if refs.is_empty() {
+        println!("no direct code references (it may only be used through data tables)");
+        return Ok(());
+    }
+    let eh = EhHdr::new(&bin);
+    let mut funcs: BTreeMap<u64, Vec<u64>> = BTreeMap::new();
+    for (pc, _target) in refs {
+        let func = eh.as_ref().and_then(|e| e.find(&bin, pc)).map(|(start, _)| start).unwrap_or(0);
+        funcs.entry(func).or_default().push(pc);
+    }
+    println!("{} referencing function(s):", funcs.len());
+    for (func, pcs) in funcs {
+        let label = if func == 0 { "unknown (no .eh_frame_hdr)".to_string() } else { format!("{func:#x}") };
+        println!(
+            "  function {label}: {} ref(s) at {}",
+            pcs.len(),
+            pcs.iter().map(|p| format!("{p:#x}")).collect::<Vec<_>>().join(", ")
+        );
+    }
     Ok(())
 }
 
@@ -1835,6 +1949,29 @@ impl Bin {
                 if targets.contains(&target) {
                     out.push((pc, target));
                 }
+            }
+            base += want as u64;
+        }
+        out
+    }
+
+    // Aligned pointer-sized words in [off, off+size) whose value is in
+    // `targets`, returned as the virtual addresses of those slots.
+    fn pointers_to_in_range(&self, addr: u64, off: u64, size: u64, targets: &HashSet<u64>) -> Vec<u64> {
+        let mut out = Vec::new();
+        let mut base = off;
+        let end = off + size;
+        let w = std::mem::size_of::<u64>() as u64;
+        while base < end {
+            let want = std::cmp::min(self.chunk as u64, end - base) as usize;
+            let Some(buf) = self.read_range(base, want) else { break };
+            let mut i = ((w - (base - off) % w) % w) as usize;
+            while i + 8 <= buf.len() {
+                let v = u64::from_le_bytes(buf[i..i + 8].try_into().unwrap());
+                if targets.contains(&v) {
+                    out.push(addr + (base - off) + i as u64);
+                }
+                i += 8;
             }
             base += want as u64;
         }
