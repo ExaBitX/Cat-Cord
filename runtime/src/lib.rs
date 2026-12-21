@@ -208,6 +208,60 @@ unsafe fn install_detour(slot: usize) -> bool {
     true
 }
 
+// --- native plugin ABI ---------------------------------------------
+// A plugin is a cdylib at <plugin dir>/<id>/plugin.so exporting
+// `catcord_plugin_init(*const CatcordApi) -> i32`. The API struct is
+// append-only: new capabilities bump `version` and add fields at the
+// end, so old plugins keep working.
+#[repr(C)]
+pub struct CatcordApi {
+    pub version: u32,
+    pub log: unsafe extern "C" fn(*const u8, usize),
+}
+
+type PluginInit = unsafe extern "C" fn(*const CatcordApi) -> i32;
+
+unsafe extern "C" fn api_log(ptr: *const u8, len: usize) {
+    if ptr.is_null() {
+        return;
+    }
+    let bytes = std::slice::from_raw_parts(ptr, len);
+    if let Ok(text) = std::str::from_utf8(bytes) {
+        log(&format!("plugin: {text}"));
+    }
+}
+
+fn load_native_plugins() {
+    let Some(dir) = plugin_dir() else { return };
+    let Ok(entries) = std::fs::read_dir(&dir) else { return };
+    for entry in entries.flatten() {
+        let so = entry.path().join("plugin.so");
+        if !so.is_file() {
+            continue;
+        }
+        let id = entry.file_name().to_string_lossy().into_owned();
+        let Ok(cpath) = std::ffi::CString::new(so.to_string_lossy().as_bytes()) else { continue };
+        unsafe {
+            let handle = libc::dlopen(cpath.as_ptr(), libc::RTLD_NOW | libc::RTLD_LOCAL);
+            if handle.is_null() {
+                log(&format!("native plugin {id}: dlopen failed"));
+                continue;
+            }
+            let sym = libc::dlsym(handle, c"catcord_plugin_init".as_ptr());
+            if sym.is_null() {
+                log(&format!("native plugin {id}: no catcord_plugin_init export"));
+                continue;
+            }
+            let init: PluginInit = std::mem::transmute(sym);
+            let api = CatcordApi { version: 1, log: api_log };
+            let rc = init(&api);
+            log(&format!("native plugin {id}: loaded (init -> {rc})"));
+            // The handle stays open on purpose: the plugin lives for
+            // the rest of the process.
+        }
+    }
+}
+
 extern "C" fn init() {
     let pid = std::process::id();
     let plugins = plugin_dir()
@@ -216,7 +270,7 @@ extern "C" fn init() {
         .map(|entries| {
             entries
                 .filter_map(|e| e.ok())
-                .filter(|e| e.path().join("hook.sh").is_file())
+                .filter(|e| e.path().join("hook.sh").is_file() || e.path().join("plugin.so").is_file())
                 .count()
         })
         .unwrap_or(0);
@@ -249,6 +303,7 @@ extern "C" fn init() {
     // Installing the detour is opt-in until it has been verified against a
     // real gateway session: CATCORD_RUNTIME_HOOK_MESSAGE_CREATE=1.
     if std::env::var_os("CATCORD_RUNTIME_HOOK_MESSAGE_CREATE").is_none() {
+        load_native_plugins();
         return;
     }
     if validated.is_empty() {
@@ -265,6 +320,7 @@ extern "C" fn init() {
         let installed = unsafe { install_detour(slot) };
         log(&format!("hook: MESSAGE_CREATE detour at {slot:#x}: {}", if installed { "installed" } else { "failed" }));
     }
+    load_native_plugins();
 }
 
 // Runs the constructor when the library is preloaded.
