@@ -156,6 +156,8 @@ struct InstallInfo {
     proxy: bool,
     #[serde(default)]
     proxy_transforms: Vec<String>,
+    #[serde(default)]
+    runtime_plugins: std::collections::BTreeMap<String, String>,
     exe: String,
     installed_at: u64,
 }
@@ -170,6 +172,19 @@ enum Msg {
     PluginError(String),
     UpdateInfo(Option<String>),
     ProxyTransforms(Vec<(String, String)>),
+    RuntimePlugins(Vec<RuntimePluginEntry>),
+}
+
+// One row of `catcord-patch --list-runtime-plugins --json`.
+#[derive(Debug, Clone, Deserialize)]
+struct RuntimePluginEntry {
+    id: String,
+    #[serde(default)]
+    label: String,
+    #[serde(default)]
+    description: String,
+    #[serde(default, rename = "takesValue")]
+    takes_value: bool,
 }
 
 // One row of `catcord-patch --list-plugins --json`.
@@ -304,7 +319,7 @@ fn find_patcher() -> Option<PathBuf> {
     None
 }
 
-fn build_args(channel: &str, experiments: bool, telemetry_blocked: bool, cef: bool, perf_profile: bool, pref_plugins: &[String], proxy: bool, proxy_transforms: &[String]) -> Vec<String> {
+fn build_args(channel: &str, experiments: bool, telemetry_blocked: bool, cef: bool, perf_profile: bool, pref_plugins: &[String], proxy: bool, proxy_transforms: &[String], runtime_plugins: &std::collections::BTreeMap<String, String>) -> Vec<String> {
     let mut args = vec!["--channel".to_string(), channel.to_string()];
     if !experiments {
         args.push("--no-experiments".to_string());
@@ -328,6 +343,10 @@ fn build_args(channel: &str, experiments: bool, telemetry_blocked: bool, cef: bo
             args.push("--proxy-transform".to_string());
             args.push(id.clone());
         }
+    }
+    for (id, value) in runtime_plugins {
+        args.push("--runtime-plugin".to_string());
+        args.push(format!("{id}={value}"));
     }
     args
 }
@@ -447,6 +466,22 @@ fn fetch_proxy_transforms(tx: Sender<Msg>) {
     });
 }
 
+// Asks the patcher for the runtime plugin list.
+fn fetch_runtime_plugins(tx: Sender<Msg>) {
+    std::thread::spawn(move || {
+        let Some(patcher) = find_patcher() else { return };
+        let out = Command::new(&patcher)
+            .args(["--list-runtime-plugins", "--json"])
+            .output();
+        let Ok(out) = out else { return };
+        if !out.status.success() {
+            return;
+        }
+        let Ok(list) = serde_json::from_slice::<Vec<RuntimePluginEntry>>(&out.stdout) else { return };
+        let _ = tx.send(Msg::RuntimePlugins(list));
+    });
+}
+
 // Asks the patcher for the plugin list (built-in + installed hook
 // plugins) so the installer can show a checkbox for each one.
 fn fetch_plugins(tx: Sender<Msg>) {
@@ -543,6 +578,8 @@ struct InstallerApp {
     self_update_running: bool,
     proxy_transforms: Vec<(String, String)>,
     selected_transforms: Vec<String>,
+    runtime_plugins_available: Vec<RuntimePluginEntry>,
+    runtime_selected: std::collections::BTreeMap<String, String>,
     log: Vec<String>,
     last_was_progress: bool,
     running: bool,
@@ -583,6 +620,8 @@ impl InstallerApp {
             self_update_running: false,
             proxy_transforms: Vec::new(),
             selected_transforms: installed.as_ref().map(|i| i.proxy_transforms.clone()).unwrap_or_default(),
+            runtime_plugins_available: Vec::new(),
+            runtime_selected: installed.as_ref().map(|i| i.runtime_plugins.clone()).unwrap_or_default(),
             log: Vec::new(),
             last_was_progress: false,
             running: false,
@@ -599,6 +638,7 @@ impl InstallerApp {
         fetch_plugins(app.tx.clone());
         fetch_update(app.tx.clone());
         fetch_proxy_transforms(app.tx.clone());
+        fetch_runtime_plugins(app.tx.clone());
         app
     }
 
@@ -623,7 +663,7 @@ impl InstallerApp {
 
     fn start_install(&mut self) {
         let channel = CHANNELS[self.channel_idx].1.to_string();
-        let args = build_args(&channel, self.experiments, self.telemetry_blocked, self.cef, self.perf_profile, &self.pref_plugins, self.proxy, &self.selected_transforms);
+        let args = build_args(&channel, self.experiments, self.telemetry_blocked, self.cef, self.perf_profile, &self.pref_plugins, self.proxy, &self.selected_transforms, &self.runtime_selected);
         self.start_patch(args, format!("Installing Phoenix ({channel})"));
     }
 
@@ -631,7 +671,7 @@ impl InstallerApp {
     // the install receipt, so updating never silently changes them.
     fn start_update(&mut self) {
         let Some(info) = self.installed.clone() else { return };
-        let args = build_args(&info.channel, info.experiments, info.telemetry_blocked, !info.cef_removed, info.perf_profile, &info.pref_plugins, info.proxy, &info.proxy_transforms);
+        let args = build_args(&info.channel, info.experiments, info.telemetry_blocked, !info.cef_removed, info.perf_profile, &info.pref_plugins, info.proxy, &info.proxy_transforms, &info.runtime_plugins);
         self.start_patch(args, format!("Updating Phoenix ({})", info.channel));
     }
 
@@ -740,6 +780,7 @@ impl InstallerApp {
                 Msg::PluginError(e) => self.plugin_error = Some(e),
                 Msg::UpdateInfo(v) => self.update_available = v,
                 Msg::ProxyTransforms(list) => self.proxy_transforms = list,
+                Msg::RuntimePlugins(list) => self.runtime_plugins_available = list,
                 Msg::Done(success) => {
                     self.running = false;
                     if self.self_update_running {
@@ -1028,6 +1069,32 @@ impl eframe::App for InstallerApp {
                     }
                 }
             }
+            ui.add_space(8.0);
+            ui.label(egui::RichText::new(format!("{I_SLIDERS} Runtime plugins")).size(14.0).strong());
+            if self.runtime_plugins_available.is_empty() {
+                ui.label(egui::RichText::new("No runtime plugins found (is catcord-patch up to date?).").size(12.0).color(TEXT_DIM));
+            } else {
+                for plugin in &self.runtime_plugins_available {
+                    let mut on = self.runtime_selected.contains_key(&plugin.id);
+                    let resp = ui.add(egui::Checkbox::new(&mut on, egui::RichText::new(plugin.label.as_str()).size(13.0)));
+                    resp.clone().on_hover_text(&plugin.description);
+                    if resp.changed() {
+                        if on {
+                            let value = if plugin.takes_value { String::new() } else { "1".to_string() };
+                            self.runtime_selected.insert(plugin.id.clone(), value);
+                        } else {
+                            self.runtime_selected.remove(&plugin.id);
+                        }
+                    }
+                    if on && plugin.takes_value {
+                        if let Some(value) = self.runtime_selected.get_mut(&plugin.id) {
+                            ui.add(egui::TextEdit::singleline(value).hint_text("value").desired_width(320.0));
+                        }
+                    }
+                }
+                ui.label(egui::RichText::new("Runtime plugins run inside Discord through the Cat-Cord runtime; values are written to runtime.env and read on launch.")
+                    .size(12.0).color(TEXT_DIM));
+            }
             ui.add_space(12.0);
             section_heading(ui, I_DOWNLOAD, "3 · Install");
             if let Some(v) = self.update_available.clone() {
@@ -1127,12 +1194,16 @@ mod tests {
 
     #[test]
     fn args_reflect_options() {
-        assert_eq!(build_args("canary", true, true, true, false, &[], false, &[]),
+        let mut runtime = std::collections::BTreeMap::new();
+        runtime.insert("voice-log".to_string(), "1".to_string());
+        assert_eq!(build_args("canary", true, true, true, false, &[], false, &[], &runtime),
+            vec!["--channel".to_string(), "canary".to_string(), "--runtime-plugin".to_string(), "voice-log=1".to_string()]);
+        assert_eq!(build_args("canary", true, true, true, false, &[], false, &[], &Default::default()),
             vec!["--channel".to_string(), "canary".to_string()]);
-        assert_eq!(build_args("canary", true, true, true, false, &[], true, &["silent-typing".to_string()]),
+        assert_eq!(build_args("canary", true, true, true, false, &[], true, &["silent-typing".to_string()], &Default::default()),
             vec!["--channel".to_string(), "canary".to_string(), "--proxy".to_string(),
                  "--proxy-transform".to_string(), "silent-typing".to_string()]);
-        assert_eq!(build_args("stable", false, false, false, true, &["eq-advanced-permissions".to_string()], false, &[]),
+        assert_eq!(build_args("stable", false, false, false, true, &["eq-advanced-permissions".to_string()], false, &[], &Default::default()),
             vec!["--channel".to_string(), "stable".to_string(),
                  "--no-experiments".to_string(), "--allow-telemetry".to_string(), "--no-cef".to_string(),
                  "--perf-profile".to_string(),
