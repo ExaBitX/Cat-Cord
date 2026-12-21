@@ -319,6 +319,38 @@ fn find_patcher() -> Option<PathBuf> {
     None
 }
 
+// fakeNitro is a preset over existing switches: the proxy (emoji and
+// sticker links, embed stripping), native-tag rendering and the
+// client-side premium unlock.
+pub fn fake_nitro_enabled(
+    proxy: bool,
+    transforms: &[String],
+    prefs: &[String],
+) -> bool {
+    proxy
+        && transforms.iter().any(|t| t == "render-fake-emoji")
+        && prefs.iter().any(|p| p == "eq-no-nitro-upsell")
+}
+
+pub fn apply_fake_nitro(
+    on: bool,
+    proxy: &mut bool,
+    transforms: &mut Vec<String>,
+    prefs: &mut Vec<String>,
+) {
+    let set = |list: &mut Vec<String>, id: &str, on: bool| {
+        list.retain(|x| x != id);
+        if on {
+            list.push(id.to_string());
+        }
+    };
+    if on {
+        *proxy = true;
+    }
+    set(transforms, "render-fake-emoji", on);
+    set(prefs, "eq-no-nitro-upsell", on);
+}
+
 fn build_args(channel: &str, experiments: bool, telemetry_blocked: bool, cef: bool, perf_profile: bool, pref_plugins: &[String], proxy: bool, proxy_transforms: &[String], runtime_plugins: &std::collections::BTreeMap<String, String>) -> Vec<String> {
     let mut args = vec!["--channel".to_string(), channel.to_string()];
     if !experiments {
@@ -579,6 +611,7 @@ struct InstallerApp {
     proxy_transforms: Vec<(String, String)>,
     selected_transforms: Vec<String>,
     runtime_plugins_available: Vec<RuntimePluginEntry>,
+    fake_nitro: bool,
     runtime_selected: std::collections::BTreeMap<String, String>,
     log: Vec<String>,
     last_was_progress: bool,
@@ -621,6 +654,7 @@ impl InstallerApp {
             proxy_transforms: Vec::new(),
             selected_transforms: installed.as_ref().map(|i| i.proxy_transforms.clone()).unwrap_or_default(),
             runtime_plugins_available: Vec::new(),
+            fake_nitro: false,
             runtime_selected: installed.as_ref().map(|i| i.runtime_plugins.clone()).unwrap_or_default(),
             log: Vec::new(),
             last_was_progress: false,
@@ -632,6 +666,11 @@ impl InstallerApp {
             icon_tex,
             rx,
             tx,
+        };
+        let app = {
+            let mut app = app;
+            app.fake_nitro = fake_nitro_enabled(app.proxy, &app.selected_transforms, &app.pref_plugins);
+            app
         };
         let tx_versions = app.tx.clone();
         std::thread::spawn(move || fetch_versions(tx_versions));
@@ -1046,6 +1085,14 @@ impl eframe::App for InstallerApp {
             }
             ui.label(egui::RichText::new("Pref plugins seed Discord's own settings, so they are reversible there. Hook plugins are listed under --list-plugins.")
                 .size(12.0).color(TEXT_DIM));
+            let mut fake = self.fake_nitro || fake_nitro_enabled(self.proxy, &self.selected_transforms, &self.pref_plugins);
+            if ui.add(egui::Checkbox::new(&mut fake,
+                egui::RichText::new(format!("{I_ZAP} fakeNitro (emoji/sticker links, fake rendering, premium unlock)")).size(14.0).strong())).changed() {
+                apply_fake_nitro(fake, &mut self.proxy, &mut self.selected_transforms, &mut self.pref_plugins);
+                self.fake_nitro = fake;
+            }
+            ui.label(egui::RichText::new("Preset: turns on the proxy, native-tag rendering and the client premium override.")
+                .size(12.0).color(TEXT_DIM));
             ui.add(egui::Checkbox::new(&mut self.proxy,
                 egui::RichText::new(format!("{I_SHIELD} Route Discord through Cat-Cord proxy (fakeNitro emoji links)")).size(14.0)));
             ui.label(egui::RichText::new("Local MITM proxy on 127.0.0.1: turns un-sendable emoji into links and unlocks client-side Nitro UI. Needs the catcord-proxy binary.")
@@ -1208,6 +1255,20 @@ mod tests {
                  "--no-experiments".to_string(), "--allow-telemetry".to_string(), "--no-cef".to_string(),
                  "--perf-profile".to_string(),
                  "--enable-plugin".to_string(), "eq-advanced-permissions".to_string()]);
+    }
+
+    #[test]
+    fn fake_nitro_preset_sets_and_clears_switches() {
+        let (mut proxy, mut transforms, mut prefs): (bool, Vec<String>, Vec<String>) =
+            (false, vec![], vec![]);
+        apply_fake_nitro(true, &mut proxy, &mut transforms, &mut prefs);
+        assert!(proxy);
+        assert!(fake_nitro_enabled(proxy, &transforms, &prefs));
+        assert_eq!(transforms, vec!["render-fake-emoji".to_string()]);
+        assert_eq!(prefs, vec!["eq-no-nitro-upsell".to_string()]);
+        apply_fake_nitro(false, &mut proxy, &mut transforms, &mut prefs);
+        assert!(!fake_nitro_enabled(proxy, &transforms, &prefs));
+        assert!(transforms.is_empty() && prefs.is_empty());
     }
 
     #[test]
