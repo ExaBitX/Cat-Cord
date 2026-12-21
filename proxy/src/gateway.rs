@@ -106,6 +106,42 @@ impl Deflater {
     }
 }
 
+/// Turns a fake emoji CDN link back into a native emoji tag so
+/// Phoenix's own renderer draws it: `<:name:id>` / `<a:name:id>`.
+fn link_to_emoji_tag(url: &str) -> Option<String> {
+    let rest = url.strip_prefix("https://cdn.discordapp.com/emojis/")?;
+    let (id, tail) = rest.split_once('.')?;
+    if !id.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    let animated = tail.starts_with("gif");
+    let name = url
+        .split_once("name=")
+        .map(|(_, n)| n.split('&').next().unwrap_or("emoji"))
+        .filter(|n| !n.is_empty())
+        .unwrap_or("emoji");
+    Some(if animated {
+        format!("<a:{name}:{id}>")
+    } else {
+        format!("<:{name}:{id}>")
+    })
+}
+
+/// Replaces fake emoji links in `content` with native tags.
+fn render_fake_emojis(content: &str) -> String {
+    content
+        .split(' ')
+        .map(|token| {
+            let trimmed = token.trim_matches(|c| c == '(' || c == ')' || c == '<' || c == '>');
+            match link_to_emoji_tag(trimmed) {
+                Some(tag) => token.replace(trimmed, &tag),
+                None => token.to_string(),
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
 /// Recognized fake emoji/sticker link URLs in a message's content.
 fn fake_link_urls(content: &str) -> Vec<String> {
     let mut urls = Vec::new();
@@ -212,6 +248,18 @@ pub fn transform_incoming_with(
     no_profile_themes: bool,
     upscale_media: bool,
 ) -> Option<Vec<u8>> {
+    transform_incoming_full(json, spoilers, no_profile_themes, upscale_media, false)
+}
+
+/// Full incoming transform including turning fake emoji links back into
+/// native emoji tags so Phoenix renders them.
+pub fn transform_incoming_full(
+    json: &[u8],
+    spoilers: bool,
+    no_profile_themes: bool,
+    upscale_media: bool,
+    render_emojis: bool,
+) -> Option<Vec<u8>> {
     let mut v: serde_json::Value = serde_json::from_slice(json).ok()?;
     let event = v["t"].as_str().unwrap_or("");
     let is_message = event == "MESSAGE_CREATE" || event == "MESSAGE_UPDATE";
@@ -235,6 +283,15 @@ pub fn transform_incoming_with(
         }
         // Embeds/attachments Discord generated for fake emoji/sticker links.
         let urls = v["d"]["content"].as_str().map(fake_link_urls).unwrap_or_default();
+        if render_emojis {
+            if let Some(content) = v["d"]["content"].as_str() {
+                let rendered = render_fake_emojis(content);
+                if rendered != content {
+                    v["d"]["content"] = serde_json::Value::String(rendered);
+                    changed = true;
+                }
+            }
+        }
         if !urls.is_empty() {
             if let Some(embeds) = v["d"]["embeds"].as_array_mut() {
                 let before = embeds.len();
@@ -306,6 +363,7 @@ where
     let reveal = std::env::var_os("CATCORD_PROXY_REVEAL_SPOILERS").is_some();
     let no_themes = std::env::var_os("CATCORD_PROXY_NO_PROFILE_THEMES").is_some();
     let upscale = std::env::var_os("CATCORD_PROXY_FIX_IMAGE_QUALITY").is_some();
+    let render_emojis = std::env::var_os("CATCORD_PROXY_RENDER_FAKE_EMOJI").is_some();
     let client_to_up = async {
         // Outgoing frames are compressed with the client's own context;
         // we only ever *drop* whole frames, never modify them, so the
@@ -334,7 +392,7 @@ where
                 Some(Message::Binary(data)) => {
                     if let Some(json) = inflater.push(data) {
                         observe(&json, &set2);
-                        let transformed = transform_incoming_with(&json, reveal, no_themes, upscale);
+                        let transformed = transform_incoming_full(&json, reveal, no_themes, upscale, render_emojis);
                         if transformed.is_some() || reencoding {
                             reencoding = true;
                             let payload = transformed.unwrap_or(json);
@@ -400,6 +458,17 @@ mod tests {
         assert_eq!(v["d"]["content"], "a secret b");
         assert_eq!(reveal_spoilers("||x|| ||y||"), "x y");
         assert_eq!(reveal_spoilers("unclosed ||x"), "unclosed ||x");
+    }
+
+    #[test]
+    fn fake_emoji_links_become_native_tags() {
+        assert_eq!(link_to_emoji_tag("https://cdn.discordapp.com/emojis/123.png").unwrap(), "<:emoji:123>");
+        assert_eq!(
+            link_to_emoji_tag("https://cdn.discordapp.com/emojis/123.gif?size=48&name=party").unwrap(),
+            "<a:party:123>"
+        );
+        assert!(link_to_emoji_tag("https://example.com/emojis/123.png").is_none());
+        assert_eq!(render_fake_emojis("hi <:x:1> https://cdn.discordapp.com/emojis/9.png"), "hi <:x:1> <:emoji:9>");
     }
 
     #[test]
