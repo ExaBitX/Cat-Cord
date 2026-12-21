@@ -2,12 +2,12 @@
   "id": "vc-text-replace",
   "name": "textReplace",
   "description": "Rules for replacing text using string matching.",
-  "status": "not-applicable",
+  "status": "partial",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
   "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/textReplace",
-  "notes": "Web-client UI code in source (jsx=33 react=8 dom=0 css=11 webpack=1 vencord-api=1 lines=513); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
+  "notes": "Proxy transform: literal find/replace rules on outgoing content (CATCORD_PROXY_TEXT_REPLACE=\"foo=bar;baz=qux\"). No in-app UI yet.",
   "category": "other",
   "tags": [
     "equicord-port"
@@ -21,5 +21,6 @@
     "css": 11,
     "webpack": 1,
     "vencord_api": 1
-  }
+  },
+  "mechanism": "proxy"
 }

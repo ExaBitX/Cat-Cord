@@ -14,7 +14,7 @@ use crate::gateway::EmojiSet;
 const SILENT_FLAG: u64 = 4096;
 
 /// Outgoing-message transforms configured from the environment.
-#[derive(Clone, Copy, Default)]
+#[derive(Clone, Default)]
 pub struct OutgoingOptions {
     /// Do not ping the user you reply to (Vencord noReplyMention).
     pub no_reply_mention: bool,
@@ -24,6 +24,10 @@ pub struct OutgoingOptions {
     pub clear_urls: bool,
     /// Rewrite canary/ptb message links to discord.com (normalizeMessageLinks).
     pub normalize_links: bool,
+    /// Literal find/replace pairs applied to outgoing content (textReplace).
+    pub text_replace: Vec<(String, String)>,
+    /// Uppercase outgoing content (writeUpperCase).
+    pub uppercase: bool,
 }
 
 impl OutgoingOptions {
@@ -33,11 +37,22 @@ impl OutgoingOptions {
             silent: std::env::var_os("CATCORD_PROXY_SILENT_SEND").is_some(),
             clear_urls: std::env::var_os("CATCORD_PROXY_CLEAR_URLS").is_some(),
             normalize_links: std::env::var_os("CATCORD_PROXY_NORMALIZE_LINKS").is_some(),
+            // "foo=bar;baz=qux" (semicolon-separated so values may contain '=').
+            text_replace: std::env::var("CATCORD_PROXY_TEXT_REPLACE")
+                .unwrap_or_default()
+                .split(';')
+                .filter_map(|rule| {
+                    let (from, to) = rule.split_once('=')?;
+                    (!from.is_empty()).then(|| (from.to_string(), to.to_string()))
+                })
+                .collect(),
+            uppercase: std::env::var_os("CATCORD_PROXY_UPPERCASE").is_some(),
         }
     }
 
     pub fn is_default(&self) -> bool {
         !self.no_reply_mention && !self.silent && !self.clear_urls && !self.normalize_links
+            && self.text_replace.is_empty() && !self.uppercase
     }
 }
 
@@ -237,7 +252,9 @@ pub fn transform_body(body: &[u8], allowed: &EmojiSet, opts: &OutgoingOptions) -
             }
         }
     }
-    if (opts.clear_urls || opts.normalize_links) && value.get("content").and_then(|c| c.as_str()).is_some() {
+    if value.get("content").and_then(|c| c.as_str()).is_some()
+        && (opts.clear_urls || opts.normalize_links || opts.uppercase || !opts.text_replace.is_empty())
+    {
         let content = value["content"].as_str().unwrap_or("").to_string();
         let mut next = content.clone();
         if opts.clear_urls {
@@ -245,6 +262,12 @@ pub fn transform_body(body: &[u8], allowed: &EmojiSet, opts: &OutgoingOptions) -
         }
         if opts.normalize_links {
             next = normalize_links(&next);
+        }
+        for (from, to) in &opts.text_replace {
+            next = next.replace(from.as_str(), to.as_str());
+        }
+        if opts.uppercase {
+            next = next.to_uppercase();
         }
         if next != content {
             value["content"] = Value::String(next);
@@ -355,6 +378,11 @@ mod tests {
         // Already clean -> no change.
         let opts = OutgoingOptions { clear_urls: true, ..Default::default() };
         assert!(transform_body(br#"{"content":"https://x.test/a?id=1"}"#, &set, &opts).is_none());
+
+        let opts = OutgoingOptions { text_replace: vec![("cat".into(), "dog".into())], uppercase: true, ..Default::default() };
+        let out = transform_body(br#"{"content":"my cat"}"#, &set, &opts).unwrap();
+        let v: Value = serde_json::from_slice(&out).unwrap();
+        assert_eq!(v["content"], "MY DOG");
     }
 
     #[test]

@@ -452,6 +452,32 @@
     "mechanism": "proxy"
   },
   {
+    "id": "vc-reveal-all-spoilers",
+    "name": "revealAllSpoilers",
+    "description": "Reveal all spoilers in a message by Ctrl-clicking a spoiler, or in the chat with Ctrl+Shift-click",
+    "status": "partial",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/revealAllSpoilers",
+    "notes": "Proxy transform: reveals ||spoilers|| in incoming message content (CATCORD_PROXY_REVEAL_SPOILERS=1). No in-app toggle yet.",
+    "category": "other",
+    "tags": [
+      "equicord-port"
+    ],
+    "defaultEnabled": false,
+    "sourceStats": {
+      "lines": 58,
+      "jsx": 0,
+      "react": 0,
+      "dom": 3,
+      "css": 0,
+      "webpack": 1,
+      "vencord_api": 0
+    },
+    "mechanism": "proxy"
+  },
+  {
     "id": "vc-silent-message-toggle",
     "name": "silentMessageToggle",
     "description": "How to persist the silent message toggle state",
@@ -521,6 +547,32 @@
     "defaultEnabled": false
   },
   {
+    "id": "vc-text-replace",
+    "name": "textReplace",
+    "description": "Rules for replacing text using string matching.",
+    "status": "partial",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/textReplace",
+    "notes": "Proxy transform: literal find/replace rules on outgoing content (CATCORD_PROXY_TEXT_REPLACE=\"foo=bar;baz=qux\"). No in-app UI yet.",
+    "category": "other",
+    "tags": [
+      "equicord-port"
+    ],
+    "defaultEnabled": false,
+    "sourceStats": {
+      "lines": 513,
+      "jsx": 33,
+      "react": 8,
+      "dom": 0,
+      "css": 11,
+      "webpack": 1,
+      "vencord_api": 1
+    },
+    "mechanism": "proxy"
+  },
+  {
     "id": "vc-volume-booster",
     "name": "volumeBooster",
     "description": "Volume Multiplier",
@@ -545,6 +597,32 @@
       "vencord_api": 1
     },
     "mechanism": "prefs"
+  },
+  {
+    "id": "eq-write-upper-case",
+    "name": "writeUpperCase",
+    "description": "Strings not to capitilise (seperate with a comma)",
+    "status": "partial",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Proxy transform: uppercases outgoing content (CATCORD_PROXY_UPPERCASE=1). No in-app toggle yet.",
+    "tags": [
+      "equicord-port"
+    ],
+    "defaultEnabled": false,
+    "category": "other",
+    "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/writeUpperCase",
+    "sourceStats": {
+      "lines": 50,
+      "jsx": 0,
+      "react": 0,
+      "dom": 0,
+      "css": 0,
+      "webpack": 0,
+      "vencord_api": 2
+    },
+    "mechanism": "proxy"
   },
   {
     "id": "clean-links",
@@ -2824,31 +2902,6 @@
       "css": 0,
       "webpack": 0,
       "vencord_api": 1
-    }
-  },
-  {
-    "id": "eq-write-upper-case",
-    "name": "writeUpperCase",
-    "description": "Strings not to capitilise (seperate with a comma)",
-    "status": "planned",
-    "type": "port",
-    "source": "equicord",
-    "portedFrom": "Equicord",
-    "notes": "No UI code in source (jsx=0 react=0 dom=0 css=0 webpack=0 vencord-api=2 lines=50); logic-level plugin, so the concept can be reimplemented natively in Cat-Cord.",
-    "tags": [
-      "equicord-port"
-    ],
-    "defaultEnabled": false,
-    "category": "other",
-    "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/writeUpperCase",
-    "sourceStats": {
-      "lines": 50,
-      "jsx": 0,
-      "react": 0,
-      "dom": 0,
-      "css": 0,
-      "webpack": 0,
-      "vencord_api": 2
     }
   },
   {
@@ -7627,31 +7680,6 @@
     }
   },
   {
-    "id": "vc-reveal-all-spoilers",
-    "name": "revealAllSpoilers",
-    "description": "Reveal all spoilers in a message by Ctrl-clicking a spoiler, or in the chat with Ctrl+Shift-click",
-    "status": "not-applicable",
-    "type": "port",
-    "source": "equicord",
-    "portedFrom": "Equicord",
-    "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/revealAllSpoilers",
-    "notes": "Web-client UI code in source (jsx=0 react=0 dom=3 css=0 webpack=1 vencord-api=0 lines=58); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
-    "category": "other",
-    "tags": [
-      "equicord-port"
-    ],
-    "defaultEnabled": false,
-    "sourceStats": {
-      "lines": 58,
-      "jsx": 0,
-      "react": 0,
-      "dom": 3,
-      "css": 0,
-      "webpack": 1,
-      "vencord_api": 0
-    }
-  },
-  {
     "id": "vc-reverse-image-search",
     "name": "reverseImageSearch",
     "description": "Adds ImageSearch to image context menus",
@@ -8249,31 +8277,6 @@
       "css": 0,
       "webpack": 1,
       "vencord_api": 2
-    }
-  },
-  {
-    "id": "vc-text-replace",
-    "name": "textReplace",
-    "description": "Rules for replacing text using string matching.",
-    "status": "not-applicable",
-    "type": "port",
-    "source": "equicord",
-    "portedFrom": "Equicord",
-    "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/textReplace",
-    "notes": "Web-client UI code in source (jsx=33 react=8 dom=0 css=11 webpack=1 vencord-api=1 lines=513); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
-    "category": "other",
-    "tags": [
-      "equicord-port"
-    ],
-    "defaultEnabled": false,
-    "sourceStats": {
-      "lines": 513,
-      "jsx": 33,
-      "react": 8,
-      "dom": 0,
-      "css": 11,
-      "webpack": 1,
-      "vencord_api": 1
     }
   },
   {

@@ -2,12 +2,12 @@
   "id": "vc-reveal-all-spoilers",
   "name": "revealAllSpoilers",
   "description": "Reveal all spoilers in a message by Ctrl-clicking a spoiler, or in the chat with Ctrl+Shift-click",
-  "status": "not-applicable",
+  "status": "partial",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
   "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/revealAllSpoilers",
-  "notes": "Web-client UI code in source (jsx=0 react=0 dom=3 css=0 webpack=1 vencord-api=0 lines=58); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
+  "notes": "Proxy transform: reveals ||spoilers|| in incoming message content (CATCORD_PROXY_REVEAL_SPOILERS=1). No in-app toggle yet.",
   "category": "other",
   "tags": [
     "equicord-port"
@@ -21,5 +21,6 @@
     "css": 0,
     "webpack": 1,
     "vencord_api": 0
-  }
+  },
+  "mechanism": "proxy"
 }

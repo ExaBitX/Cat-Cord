@@ -121,20 +121,55 @@ fn fake_link_urls(content: &str) -> Vec<String> {
     urls
 }
 
+/// Reveals spoilers in a message's content: `||text||` -> `text`.
+fn reveal_spoilers(content: &str) -> String {
+    let mut out = String::with_capacity(content.len());
+    let mut rest = content;
+    while let Some(start) = rest.find("||") {
+        out.push_str(&rest[..start]);
+        let after = &rest[start + 2..];
+        match after.find("||") {
+            Some(end) => {
+                out.push_str(&after[..end]);
+                rest = &after[end + 2..];
+            }
+            None => {
+                out.push_str(&rest[start..]);
+                rest = "";
+            }
+        }
+    }
+    out.push_str(rest);
+    out
+}
+
 /// Removes embeds and attachments that Discord generated for fake
-/// emoji/sticker links. Returns the re-encoded JSON when changed.
+/// emoji/sticker links, and optionally reveals spoilers. Returns the
+/// re-encoded JSON when changed.
 pub fn strip_fake_embeds(json: &[u8]) -> Option<Vec<u8>> {
+    transform_incoming(json, false)
+}
+
+/// [`strip_fake_embeds`] with spoiler revealing toggled.
+pub fn transform_incoming(json: &[u8], spoilers: bool) -> Option<Vec<u8>> {
     let mut v: serde_json::Value = serde_json::from_slice(json).ok()?;
     let event = v["t"].as_str().unwrap_or("");
     if event != "MESSAGE_CREATE" && event != "MESSAGE_UPDATE" {
         return None;
     }
     let content = v["d"]["content"].as_str()?.to_string();
+    let mut changed = false;
+    if spoilers {
+        let revealed = reveal_spoilers(&content);
+        if revealed != content {
+            v["d"]["content"] = serde_json::Value::String(revealed);
+            changed = true;
+        }
+    }
     let urls = fake_link_urls(&content);
     if urls.is_empty() {
-        return None;
+        return if changed { serde_json::to_vec(&v).ok() } else { None };
     }
-    let mut changed = false;
     if let Some(embeds) = v["d"]["embeds"].as_array_mut() {
         let before = embeds.len();
         embeds.retain(|e| {
@@ -205,6 +240,7 @@ where
     let set2 = set.clone();
 
     let silent_typing = std::env::var_os("CATCORD_PROXY_SILENT_TYPING").is_some();
+    let reveal = std::env::var_os("CATCORD_PROXY_REVEAL_SPOILERS").is_some();
     let client_to_up = async {
         // Outgoing frames are compressed with the client's own context;
         // we only ever *drop* whole frames, never modify them, so the
@@ -233,7 +269,7 @@ where
                 Some(Message::Binary(data)) => {
                     if let Some(json) = inflater.push(data) {
                         observe(&json, &set2);
-                        let transformed = strip_fake_embeds(&json);
+                        let transformed = transform_incoming(&json, reveal);
                         if transformed.is_some() || reencoding {
                             reencoding = true;
                             let payload = transformed.unwrap_or(json);
@@ -288,6 +324,17 @@ mod tests {
         assert!(strip_fake_embeds(br#"{"op":0,"t":"MESSAGE_CREATE","d":{"content":"plain","embeds":[{"url":"https://cdn.discordapp.com/emojis/1.png"}]}}"#).is_none());
         // Other events are untouched.
         assert!(strip_fake_embeds(br#"{"op":0,"t":"PRESENCE_UPDATE","d":{"content":"https://cdn.discordapp.com/emojis/1.png"}}"#).is_none());
+    }
+
+    #[test]
+    fn spoilers_are_revealed_on_request() {
+        let msg = br#"{"op":0,"t":"MESSAGE_CREATE","d":{"content":"a ||secret|| b"}}"#;
+        assert!(strip_fake_embeds(msg).is_none());
+        let out = transform_incoming(msg, true).expect("changed");
+        let v: serde_json::Value = serde_json::from_slice(&out).unwrap();
+        assert_eq!(v["d"]["content"], "a secret b");
+        assert_eq!(reveal_spoilers("||x|| ||y||"), "x y");
+        assert_eq!(reveal_spoilers("unclosed ||x"), "unclosed ||x");
     }
 
     #[test]

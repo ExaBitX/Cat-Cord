@@ -2,11 +2,11 @@
   "id": "eq-write-upper-case",
   "name": "writeUpperCase",
   "description": "Strings not to capitilise (seperate with a comma)",
-  "status": "planned",
+  "status": "partial",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "No UI code in source (jsx=0 react=0 dom=0 css=0 webpack=0 vencord-api=2 lines=50); logic-level plugin, so the concept can be reimplemented natively in Cat-Cord.",
+  "notes": "Proxy transform: uppercases outgoing content (CATCORD_PROXY_UPPERCASE=1). No in-app toggle yet.",
   "tags": [
     "equicord-port"
   ],
@@ -21,5 +21,6 @@
     "css": 0,
     "webpack": 0,
     "vencord_api": 2
-  }
+  },
+  "mechanism": "proxy"
 }
