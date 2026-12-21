@@ -382,6 +382,27 @@ fn call_sites(img: &ImageInfo, target: u64) -> Vec<u64> {
     out
 }
 
+// Every aligned pointer-sized word in readable segments equal to
+// `target` (GOT slots, vtables, function-pointer tables).
+fn pointer_slots(img: &ImageInfo, target: u64) -> Vec<u64> {
+    let mut out = Vec::new();
+    for &(start, len, flags) in &img.segs {
+        if flags & libc::PF_R as i32 == 0 {
+            continue;
+        }
+        let mut addr = start;
+        let end = start + len;
+        while addr + 8 <= end {
+            let v = unsafe { std::ptr::read_unaligned(addr as *const u64) };
+            if v == target {
+                out.push(addr as u64);
+            }
+            addr += 8;
+        }
+    }
+    out
+}
+
 // --- gateway handler ABI (Phoenix's Rust layout, x86-64) -----------
 // The validated registry record is {name_ptr, name_len, handler}.
 // The event is {name, data, rest} and the desktop handler returns a
@@ -1014,6 +1035,26 @@ extern "C" fn init() {
         let img = main_image();
         let relocs = relative_relocations(&img);
         log(&format!("probe: base {:#x}, {} RELATIVE relocation(s)", img.base, relocs.len()));
+        if let Ok(v) = std::env::var("CATCORD_RUNTIME_PROBE_POINTERS") {
+            if let Ok(target) = u64::from_str_radix(v.trim().trim_start_matches("0x"), 16) {
+                let slots = pointer_slots(&img, target);
+                log(&format!(
+                    "probe: {target:#x}: {} pointer slot(s){}",
+                    slots.len(),
+                    slots.iter().take(8).map(|s| format!(" {s:#x}")).collect::<String>()
+                ));
+            }
+        }
+        if let Ok(v) = std::env::var("CATCORD_RUNTIME_PROBE_SWAP_SLOT") {
+            if let Ok(slot) = u64::from_str_radix(v.trim().trim_start_matches("0x"), 16) {
+                unsafe {
+                    let original = std::ptr::read_volatile(slot as *const ProbeFn);
+                    std::ptr::write_volatile(slot as *mut ProbeFn, probe_detour as ProbeFn);
+                    PROBE_ORIGINAL = Some(original);
+                }
+                log(&format!("probe: swapped slot {slot:#x} directly"));
+            }
+        }
         if let Ok(v) = std::env::var("CATCORD_RUNTIME_PROBE_CALLS") {
             if let Ok(target) = u64::from_str_radix(v.trim().trim_start_matches("0x"), 16) {
                 let sites = call_sites(&img, target);
