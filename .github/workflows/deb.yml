@@ -42,6 +42,11 @@ jobs:
         with:
           toolchain: 1.100.1
 
+      - name: Test runtime and proxy
+        run: |
+          cargo test --manifest-path runtime/Cargo.toml
+          cargo test --manifest-path proxy/Cargo.toml
+
       - name: Build patcher and installer
         shell: bash
         run: |

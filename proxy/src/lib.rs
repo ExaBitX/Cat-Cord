@@ -32,7 +32,17 @@ pub const TRANSFORMS: &[(&str, &str)] = &[
     ("text-replace", "Literal replacements (text-replace=a=b;c=d)"),
     ("signature", "Append a signature (signature=text)"),
     ("send-timestamps", "Turn backticked times into Discord timestamps"),
+    ("deleted-log", "Keep deleted messages with their content in deleted-messages.jsonl"),
 ];
+
+/// Where the proxy keeps its own data (logs, config).
+pub fn plugin_data_dir() -> Option<std::path::PathBuf> {
+    let data = match std::env::var_os("XDG_DATA_HOME") {
+        Some(x) if !x.is_empty() => std::path::PathBuf::from(x),
+        _ => std::path::PathBuf::from(std::env::var_os("HOME")?).join(".local/share"),
+    };
+    Some(data.join("catcord/proxy"))
+}
 
 /// Maps `transforms.conf` lines (one transform per line, `id` or
 /// `id=value`, `#` comments) to the env vars the proxy reads.
@@ -60,6 +70,9 @@ pub fn transforms_from_conf(text: &str) -> Vec<(&'static str, String)> {
             "reverse" => "CATCORD_PROXY_REVERSE",
             "text-replace" => "CATCORD_PROXY_TEXT_REPLACE",
             "signature" => "CATCORD_PROXY_SIGNATURE",
+            "send-timestamps" => "CATCORD_PROXY_SEND_TIMESTAMPS",
+            "render-fake-emoji" => "CATCORD_PROXY_RENDER_FAKE_EMOJI",
+            "deleted-log" => "CATCORD_PROXY_DELETED_LOG",
             _ => continue,
         };
         let value = value.trim();

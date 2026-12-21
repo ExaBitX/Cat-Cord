@@ -319,6 +319,46 @@ pub fn is_typing_payload(json: &[u8]) -> bool {
         .unwrap_or(false)
 }
 
+/// Keeps the last messages by id so a later MESSAGE_DELETE can be paired
+/// with the content that is gone from Discord. Bounded on purpose.
+pub const DELETED_CACHE_MAX: usize = 5000;
+
+/// Updates the cache with a gateway payload. Returns a JSON line to
+/// append when a cached message is deleted.
+pub fn track_deleted(
+    cache: &mut std::collections::VecDeque<(u64, Vec<u8>)>,
+    json: &[u8],
+) -> Option<Vec<u8>> {
+    let v: serde_json::Value = serde_json::from_slice(json).ok()?;
+    if v["op"].as_i64() != Some(0) {
+        return None;
+    }
+    match v["t"].as_str()? {
+        "MESSAGE_CREATE" => {
+            let id = v["d"]["id"].as_str()?.parse::<u64>().ok()?;
+            if cache.len() >= DELETED_CACHE_MAX {
+                cache.pop_front();
+            }
+            cache.push_back((id, json.to_vec()));
+            None
+        }
+        "MESSAGE_DELETE" => {
+            let id = v["d"]["id"].as_str()?.parse::<u64>().ok()?;
+            let index = cache.iter().position(|(cached, _)| *cached == id)?;
+            let (_, message) = cache.remove(index)?;
+            let now = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .ok()?
+                .as_secs();
+            let mut record = format!("{{\"deleted_at\":{now},\"message\":").into_bytes();
+            record.extend_from_slice(&message);
+            record.extend_from_slice(b"}\n");
+            Some(record)
+        }
+        _ => None,
+    }
+}
+
 /// Records emoji ids from a dispatch payload (READY or GUILD_CREATE).
 pub fn observe(json: &[u8], set: &EmojiSet) {
     let Ok(v) = serde_json::from_slice::<Value>(json) else { return };
@@ -364,6 +404,22 @@ where
     let no_themes = std::env::var_os("CATCORD_PROXY_NO_PROFILE_THEMES").is_some();
     let upscale = std::env::var_os("CATCORD_PROXY_FIX_IMAGE_QUALITY").is_some();
     let render_emojis = std::env::var_os("CATCORD_PROXY_RENDER_FAKE_EMOJI").is_some();
+    let deleted_log = std::env::var_os("CATCORD_PROXY_DELETED_LOG").is_some();
+    let mut deleted_fd = -1;
+    if deleted_log {
+        if let Some(dir) = crate::plugin_data_dir() {
+            let _ = std::fs::create_dir_all(&dir);
+            if let Ok(f) = std::fs::OpenOptions::new()
+                .create(true)
+                .append(true)
+                .open(dir.join("deleted-messages.jsonl"))
+            {
+                use std::os::unix::io::IntoRawFd;
+                deleted_fd = f.into_raw_fd();
+            }
+        }
+    }
+    let mut deleted_cache: std::collections::VecDeque<(u64, Vec<u8>)> = std::collections::VecDeque::new();
     let client_to_up = async {
         // Outgoing frames are compressed with the client's own context;
         // we only ever *drop* whole frames, never modify them, so the
@@ -392,6 +448,13 @@ where
                 Some(Message::Binary(data)) => {
                     if let Some(json) = inflater.push(data) {
                         observe(&json, &set2);
+                        if deleted_fd >= 0 {
+                            if let Some(record) = track_deleted(&mut deleted_cache, &json) {
+                                unsafe {
+                                    libc::write(deleted_fd, record.as_ptr() as *const libc::c_void, record.len());
+                                }
+                            }
+                        }
                         let transformed = transform_incoming_full(&json, reveal, no_themes, upscale, render_emojis);
                         if transformed.is_some() || reencoding {
                             reencoding = true;
@@ -458,6 +521,22 @@ mod tests {
         assert_eq!(v["d"]["content"], "a secret b");
         assert_eq!(reveal_spoilers("||x|| ||y||"), "x y");
         assert_eq!(reveal_spoilers("unclosed ||x"), "unclosed ||x");
+    }
+
+    #[test]
+    fn deleted_messages_keep_their_content() {
+        let mut cache = std::collections::VecDeque::new();
+        let create = br#"{"op":0,"t":"MESSAGE_CREATE","d":{"id":"123","content":"secret"}}"#;
+        assert!(track_deleted(&mut cache, create).is_none());
+        assert_eq!(cache.len(), 1);
+        let delete = br#"{"op":0,"t":"MESSAGE_DELETE","d":{"id":"123","channel_id":"9"}}"#;
+        let record = track_deleted(&mut cache, delete).expect("record");
+        let text = String::from_utf8(record).unwrap();
+        assert!(text.contains("\"deleted_at\":"));
+        assert!(text.contains("secret"));
+        assert!(cache.is_empty());
+        // Deleting something unknown yields nothing.
+        assert!(track_deleted(&mut cache, delete).is_none());
     }
 
     #[test]

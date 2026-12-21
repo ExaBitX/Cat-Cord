@@ -313,6 +313,24 @@
     "defaultEnabled": false
   },
   {
+    "id": "deleted-message-log",
+    "name": "Deleted Message Log",
+    "description": "Keeps deleted messages (with their content) in a JSONL file.",
+    "status": "partial",
+    "type": "plugin",
+    "source": "catcord",
+    "portedFrom": "Equicord/messageLogger (concept)",
+    "mechanism": "proxy",
+    "notes": "Proxy plugin: caches MESSAGE_CREATE and writes the cached message on MESSAGE_DELETE to deleted-messages.jsonl (CATCORD_PROXY_DELETED_LOG=1). No in-app viewer.",
+    "category": "chat",
+    "tags": [
+      "proxy",
+      "messages",
+      "logging"
+    ],
+    "defaultEnabled": false
+  },
+  {
     "id": "message-archive",
     "name": "Message Archive",
     "description": "Saves gateway message create/update/delete events to a JSONL file (messageLogger-style history).",
