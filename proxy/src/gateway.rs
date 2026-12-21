@@ -150,46 +150,71 @@ pub fn strip_fake_embeds(json: &[u8]) -> Option<Vec<u8>> {
     transform_incoming(json, false)
 }
 
+/// Removes profile-theme fields from every user object (Vencord
+/// noProfileThemes) - the client then has nothing to render.
+fn strip_profile_themes(v: &mut serde_json::Value) -> bool {
+    match v {
+        serde_json::Value::Object(map) => {
+            let mut changed = false;
+            for key in ["theme_colors", "display_name_styles"] {
+                changed |= map.remove(key).is_some();
+            }
+            for child in map.values_mut() {
+                changed |= strip_profile_themes(child);
+            }
+            changed
+        }
+        serde_json::Value::Array(items) => items.iter_mut().fold(false, |acc, x| strip_profile_themes(x) | acc),
+        _ => false,
+    }
+}
+
 /// [`strip_fake_embeds`] with spoiler revealing toggled.
 pub fn transform_incoming(json: &[u8], spoilers: bool) -> Option<Vec<u8>> {
+    transform_incoming_with(json, spoilers, false)
+}
+
+/// Full incoming transform: spoilers and profile-theme stripping.
+pub fn transform_incoming_with(json: &[u8], spoilers: bool, no_profile_themes: bool) -> Option<Vec<u8>>
+{
     let mut v: serde_json::Value = serde_json::from_slice(json).ok()?;
     let event = v["t"].as_str().unwrap_or("");
-    if event != "MESSAGE_CREATE" && event != "MESSAGE_UPDATE" {
-        return None;
-    }
-    let content = v["d"]["content"].as_str()?.to_string();
+    let is_message = event == "MESSAGE_CREATE" || event == "MESSAGE_UPDATE";
     let mut changed = false;
-    if spoilers {
-        let revealed = reveal_spoilers(&content);
-        if revealed != content {
-            v["d"]["content"] = serde_json::Value::String(revealed);
-            changed = true;
+
+    if no_profile_themes {
+        changed |= strip_profile_themes(&mut v);
+    }
+    if is_message {
+        if spoilers {
+            if let Some(content) = v["d"]["content"].as_str() {
+                let revealed = reveal_spoilers(content);
+                if revealed != content {
+                    v["d"]["content"] = serde_json::Value::String(revealed);
+                    changed = true;
+                }
+            }
+        }
+        // Embeds/attachments Discord generated for fake emoji/sticker links.
+        let urls = v["d"]["content"].as_str().map(fake_link_urls).unwrap_or_default();
+        if !urls.is_empty() {
+            if let Some(embeds) = v["d"]["embeds"].as_array_mut() {
+                let before = embeds.len();
+                embeds.retain(|e| !urls.iter().any(|u| e["url"].as_str() == Some(u.as_str())));
+                changed |= embeds.len() != before;
+            }
+            if let Some(attachments) = v["d"]["attachments"].as_array_mut() {
+                let before = attachments.len();
+                attachments.retain(|a| !urls.iter().any(|u| a["url"].as_str() == Some(u.as_str())));
+                changed |= attachments.len() != before;
+            }
         }
     }
-    let urls = fake_link_urls(&content);
-    if urls.is_empty() {
-        return if changed { serde_json::to_vec(&v).ok() } else { None };
+    if changed {
+        serde_json::to_vec(&v).ok()
+    } else {
+        None
     }
-    if let Some(embeds) = v["d"]["embeds"].as_array_mut() {
-        let before = embeds.len();
-        embeds.retain(|e| {
-            let url = e["url"].as_str().unwrap_or("");
-            !urls.iter().any(|u| u == url)
-        });
-        changed |= embeds.len() != before;
-    }
-    if let Some(attachments) = v["d"]["attachments"].as_array_mut() {
-        let before = attachments.len();
-        attachments.retain(|a| {
-            let url = a["url"].as_str().unwrap_or("");
-            !urls.iter().any(|u| u == url)
-        });
-        changed |= attachments.len() != before;
-    }
-    if !changed {
-        return None;
-    }
-    serde_json::to_vec(&v).ok()
 }
 
 /// Whether an outgoing gateway payload is a typing indicator (op 3).
@@ -241,6 +266,7 @@ where
 
     let silent_typing = std::env::var_os("CATCORD_PROXY_SILENT_TYPING").is_some();
     let reveal = std::env::var_os("CATCORD_PROXY_REVEAL_SPOILERS").is_some();
+    let no_themes = std::env::var_os("CATCORD_PROXY_NO_PROFILE_THEMES").is_some();
     let client_to_up = async {
         // Outgoing frames are compressed with the client's own context;
         // we only ever *drop* whole frames, never modify them, so the
@@ -269,7 +295,7 @@ where
                 Some(Message::Binary(data)) => {
                     if let Some(json) = inflater.push(data) {
                         observe(&json, &set2);
-                        let transformed = transform_incoming(&json, reveal);
+                        let transformed = transform_incoming_with(&json, reveal, no_themes);
                         if transformed.is_some() || reencoding {
                             reencoding = true;
                             let payload = transformed.unwrap_or(json);
@@ -335,6 +361,17 @@ mod tests {
         assert_eq!(v["d"]["content"], "a secret b");
         assert_eq!(reveal_spoilers("||x|| ||y||"), "x y");
         assert_eq!(reveal_spoilers("unclosed ||x"), "unclosed ||x");
+    }
+
+    #[test]
+    fn profile_themes_are_stripped_on_request() {
+        let msg = br#"{"op":0,"t":"USER_UPDATE","d":{"theme_colors":[1,2],"display_name_styles":{"a":1},"username":"x"}}"#;
+        let out = transform_incoming_with(msg, false, true).expect("changed");
+        let v: serde_json::Value = serde_json::from_slice(&out).unwrap();
+        assert!(v["d"].get("theme_colors").is_none());
+        assert!(v["d"].get("display_name_styles").is_none());
+        assert_eq!(v["d"]["username"], "x");
+        assert!(transform_incoming_with(msg, false, false).is_none());
     }
 
     #[test]

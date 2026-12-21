@@ -28,6 +28,8 @@ pub struct OutgoingOptions {
     pub text_replace: Vec<(String, String)>,
     /// Uppercase outgoing content (writeUpperCase).
     pub uppercase: bool,
+    /// Trim common indentation inside code blocks (unindent).
+    pub unindent: bool,
 }
 
 impl OutgoingOptions {
@@ -47,12 +49,13 @@ impl OutgoingOptions {
                 })
                 .collect(),
             uppercase: std::env::var_os("CATCORD_PROXY_UPPERCASE").is_some(),
+            unindent: std::env::var_os("CATCORD_PROXY_UNINDENT").is_some(),
         }
     }
 
     pub fn is_default(&self) -> bool {
         !self.no_reply_mention && !self.silent && !self.clear_urls && !self.normalize_links
-            && self.text_replace.is_empty() && !self.uppercase
+            && self.text_replace.is_empty() && !self.uppercase && !self.unindent
     }
 }
 
@@ -222,6 +225,42 @@ fn clear_tracking(text: &str) -> String {
         .join(" ")
 }
 
+/// Removes the common leading indentation of each fenced code block.
+fn unindent_code_blocks(text: &str) -> String {
+    let mut out = Vec::new();
+    let mut block: Option<Vec<&str>> = None;
+    for line in text.split('\n') {
+        if line.trim_start().starts_with("```") {
+            match block.take() {
+                None => {
+                    out.push(line);
+                    block = Some(Vec::new());
+                }
+                Some(lines) => {
+                    let indent = lines
+                        .iter()
+                        .filter(|l| !l.trim().is_empty())
+                        .map(|l| l.len() - l.trim_start().len())
+                        .min()
+                        .unwrap_or(0);
+                    for l in lines {
+                        out.push(&l[indent.min(l.len())..]);
+                    }
+                    out.push(line);
+                }
+            }
+        } else if let Some(lines) = block.as_mut() {
+            lines.push(line);
+        } else {
+            out.push(line);
+        }
+    }
+    if let Some(lines) = block {
+        out.extend(lines);
+    }
+    out.join("\n")
+}
+
 fn normalize_links(text: &str) -> String {
     text.replace("canary.discord.com/channels", "discord.com/channels")
         .replace("ptb.discord.com/channels", "discord.com/channels")
@@ -265,6 +304,9 @@ pub fn transform_body(body: &[u8], allowed: &EmojiSet, opts: &OutgoingOptions) -
         }
         for (from, to) in &opts.text_replace {
             next = next.replace(from.as_str(), to.as_str());
+        }
+        if opts.unindent {
+            next = unindent_code_blocks(&next);
         }
         if opts.uppercase {
             next = next.to_uppercase();
@@ -383,6 +425,9 @@ mod tests {
         let out = transform_body(br#"{"content":"my cat"}"#, &set, &opts).unwrap();
         let v: Value = serde_json::from_slice(&out).unwrap();
         assert_eq!(v["content"], "MY DOG");
+
+        assert_eq!(unindent_code_blocks("```rs\n    fn a() {}\n      let x = 1;\n```"), "```rs\nfn a() {}\n  let x = 1;\n```");
+        assert_eq!(unindent_code_blocks("no block\n    indented"), "no block\n    indented");
     }
 
     #[test]
