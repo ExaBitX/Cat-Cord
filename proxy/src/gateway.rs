@@ -328,12 +328,17 @@ pub const DELETED_CACHE_MAX: usize = 5000;
 pub fn track_deleted(
     cache: &mut std::collections::VecDeque<(u64, Vec<u8>)>,
     json: &[u8],
+    own_id: &mut Option<u64>,
 ) -> Option<Vec<u8>> {
     let v: serde_json::Value = serde_json::from_slice(json).ok()?;
     if v["op"].as_i64() != Some(0) {
         return None;
     }
     match v["t"].as_str()? {
+        "READY" => {
+            *own_id = v["d"]["user"]["id"].as_str().and_then(|x| x.parse().ok());
+            None
+        }
         "MESSAGE_CREATE" => {
             let id = v["d"]["id"].as_str()?.parse::<u64>().ok()?;
             if cache.len() >= DELETED_CACHE_MAX {
@@ -357,11 +362,17 @@ pub fn track_deleted(
                 .duration_since(std::time::UNIX_EPOCH)
                 .ok()?
                 .as_secs();
+            // A mention of us that an edit removes is a ghost ping.
+            let ghost = own_id.is_some_and(|me| {
+                let mentioned = |text: &str| text.contains(&format!("<@{me}>")) || text.contains(&format!("<@!{me}>"));
+                mentioned(&old_content) && !mentioned(new_content)
+            });
             let record = serde_json::json!({
                 "edited_at": now,
                 "message_id": id,
                 "before": old_content,
                 "after": new_content,
+                "ghost_ping": ghost,
             });
             Some(format!("{record}\n").into_bytes())
         }
@@ -464,6 +475,7 @@ where
         }
     }
     let mut deleted_cache: std::collections::VecDeque<(u64, Vec<u8>)> = std::collections::VecDeque::new();
+    let mut own_id: Option<u64> = None;
     let client_to_up = async {
         // Outgoing frames are compressed with the client's own context;
         // we only ever *drop* whole frames, never modify them, so the
@@ -493,7 +505,7 @@ where
                     if let Some(json) = inflater.push(data) {
                         observe(&json, &set2);
                         if deleted_fd >= 0 {
-                            if let Some(record) = track_deleted(&mut deleted_cache, &json) {
+                            if let Some(record) = track_deleted(&mut deleted_cache, &json, &mut own_id) {
                                 unsafe {
                                     libc::write(deleted_fd, record.as_ptr() as *const libc::c_void, record.len());
                                 }
@@ -571,16 +583,16 @@ mod tests {
     fn deleted_messages_keep_their_content() {
         let mut cache = std::collections::VecDeque::new();
         let create = br#"{"op":0,"t":"MESSAGE_CREATE","d":{"id":"123","content":"secret"}}"#;
-        assert!(track_deleted(&mut cache, create).is_none());
+        assert!(track_deleted(&mut cache, create, &mut None).is_none());
         assert_eq!(cache.len(), 1);
         let delete = br#"{"op":0,"t":"MESSAGE_DELETE","d":{"id":"123","channel_id":"9"}}"#;
-        let record = track_deleted(&mut cache, delete).expect("record");
+        let record = track_deleted(&mut cache, delete, &mut None).expect("record");
         let text = String::from_utf8(record).unwrap();
         assert!(text.contains("\"deleted_at\":"));
         assert!(text.contains("secret"));
         assert!(cache.is_empty());
         // Deleting something unknown yields nothing.
-        assert!(track_deleted(&mut cache, delete).is_none());
+        assert!(track_deleted(&mut cache, delete, &mut None).is_none());
     }
 
     #[test]
@@ -588,9 +600,9 @@ mod tests {
         let mut cache = std::collections::VecDeque::new();
         for (id, text) in [("1", "one"), ("2", "two"), ("3", "three")] {
             let create = format!("{{\"op\":0,\"t\":\"MESSAGE_CREATE\",\"d\":{{\"id\":\"{id}\",\"content\":\"{text}\"}}}}");
-            track_deleted(&mut cache, create.as_bytes());
+            track_deleted(&mut cache, create.as_bytes(), &mut None);
         }
-        let record = track_deleted(&mut cache, br#"{"op":0,"t":"MESSAGE_DELETE_BULK","d":{"ids":["1","3","99"]}}"#)
+        let record = track_deleted(&mut cache, br#"{"op":0,"t":"MESSAGE_DELETE_BULK","d":{"ids":["1","3","99"]}}"#, &mut None)
             .expect("records");
         let text = String::from_utf8(record).unwrap();
         assert_eq!(text.matches("deleted_at").count(), 2);
@@ -599,20 +611,37 @@ mod tests {
     }
 
     #[test]
+    fn ghost_pings_are_flagged() {
+        let mut cache = std::collections::VecDeque::new();
+        let mut own = None;
+        track_deleted(&mut cache, br#"{"op":0,"t":"READY","d":{"user":{"id":"555"}}}"#, &mut own);
+        assert_eq!(own, Some(555));
+        track_deleted(&mut cache, br#"{"op":0,"t":"MESSAGE_CREATE","d":{"id":"1","content":"hey <@555> look"}}"#, &mut own);
+        let record = track_deleted(&mut cache, br#"{"op":0,"t":"MESSAGE_UPDATE","d":{"id":"1","content":"hey look"}}"#, &mut own).unwrap();
+        let v: serde_json::Value = serde_json::from_slice(&record[..record.len()-1]).unwrap();
+        assert_eq!(v["ghost_ping"], true);
+        // Keeping the mention is not a ghost ping.
+        track_deleted(&mut cache, br#"{"op":0,"t":"MESSAGE_CREATE","d":{"id":"2","content":"<@555> hi"}}"#, &mut own);
+        let record = track_deleted(&mut cache, br#"{"op":0,"t":"MESSAGE_UPDATE","d":{"id":"2","content":"<@555> hi there"}}"#, &mut own).unwrap();
+        let v: serde_json::Value = serde_json::from_slice(&record[..record.len()-1]).unwrap();
+        assert_eq!(v["ghost_ping"], false);
+    }
+
+    #[test]
     fn edits_are_logged_and_update_the_cache() {
         let mut cache = std::collections::VecDeque::new();
-        track_deleted(&mut cache, br#"{"op":0,"t":"MESSAGE_CREATE","d":{"id":"7","content":"first"}}"#);
-        let edit = track_deleted(&mut cache, br#"{"op":0,"t":"MESSAGE_UPDATE","d":{"id":"7","content":"second"}}"#)
+        track_deleted(&mut cache, br#"{"op":0,"t":"MESSAGE_CREATE","d":{"id":"7","content":"first"}}"#, &mut None);
+        let edit = track_deleted(&mut cache, br#"{"op":0,"t":"MESSAGE_UPDATE","d":{"id":"7","content":"second"}}"#, &mut None)
             .expect("edit record");
         let text = String::from_utf8(edit).unwrap();
         assert!(text.contains("\"before\":\"first\""));
         assert!(text.contains("\"after\":\"second\""));
         // The delete record now carries the edited content.
-        let record = track_deleted(&mut cache, br#"{"op":0,"t":"MESSAGE_DELETE","d":{"id":"7"}}"#).unwrap();
+        let record = track_deleted(&mut cache, br#"{"op":0,"t":"MESSAGE_DELETE","d":{"id":"7"}}"#, &mut None).unwrap();
         assert!(String::from_utf8(record).unwrap().contains("second"));
         // An update without a content change is not logged.
-        track_deleted(&mut cache, br#"{"op":0,"t":"MESSAGE_CREATE","d":{"id":"8","content":"same"}}"#);
-        assert!(track_deleted(&mut cache, br#"{"op":0,"t":"MESSAGE_UPDATE","d":{"id":"8","content":"same"}}"#).is_none());
+        track_deleted(&mut cache, br#"{"op":0,"t":"MESSAGE_CREATE","d":{"id":"8","content":"same"}}"#, &mut None);
+        assert!(track_deleted(&mut cache, br#"{"op":0,"t":"MESSAGE_UPDATE","d":{"id":"8","content":"same"}}"#, &mut None).is_none());
     }
 
     #[test]
