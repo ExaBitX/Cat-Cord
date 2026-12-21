@@ -34,6 +34,8 @@ pub struct OutgoingOptions {
     pub signature: Option<String>,
     /// Reverse outgoing content (talkInReverse).
     pub reverse: bool,
+    /// Turn backticked times into Discord timestamps (sendTimestamps).
+    pub send_timestamps: bool,
 }
 
 impl OutgoingOptions {
@@ -56,13 +58,14 @@ impl OutgoingOptions {
             unindent: std::env::var_os("CATCORD_PROXY_UNINDENT").is_some(),
             signature: std::env::var("CATCORD_PROXY_SIGNATURE").ok().filter(|s| !s.is_empty()),
             reverse: std::env::var_os("CATCORD_PROXY_REVERSE").is_some(),
+            send_timestamps: std::env::var_os("CATCORD_PROXY_SEND_TIMESTAMPS").is_some(),
         }
     }
 
     pub fn is_default(&self) -> bool {
         !self.no_reply_mention && !self.silent && !self.clear_urls && !self.normalize_links
             && self.text_replace.is_empty() && !self.uppercase && !self.unindent
-            && self.signature.is_none() && !self.reverse
+            && self.signature.is_none() && !self.reverse && !self.send_timestamps
     }
 }
 
@@ -268,6 +271,107 @@ fn unindent_code_blocks(text: &str) -> String {
     out.join("\n")
 }
 
+// Days since 1970-01-01 for a proleptic Gregorian date.
+fn days_from_civil(y: i64, m: i64, d: i64) -> i64 {
+    let y = if m <= 2 { y - 1 } else { y };
+    let era = if y >= 0 { y } else { y - 399 } / 400;
+    let yoe = y - era * 400;
+    let mp = (m + 9) % 12;
+    let doy = (153 * mp + 2) / 5 + d - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    era * 146097 + doe - 719468
+}
+
+// "12:30", "3:51", "12:00 AM", "0:13PM", "24:00" -> (hour, minute).
+fn parse_time_inner(inner: &str) -> Option<(i64, i64)> {
+    let text = inner.trim();
+    let lower = text.to_ascii_lowercase();
+    let (clock, meridiem) = if lower.ends_with("am") {
+        (&text[..text.len() - 2], Some("AM"))
+    } else if lower.ends_with("pm") {
+        (&text[..text.len() - 2], Some("PM"))
+    } else {
+        (text, None)
+    };
+    let clock = clock.trim();
+    let (h, m) = clock.split_once(':')?;
+    if h.is_empty() || h.len() > 2 || m.len() != 2 || m.parse::<i64>().is_err() {
+        return None;
+    }
+    let mut hour: i64 = h.parse().ok()?;
+    let minute: i64 = m.parse().ok()?;
+    if minute > 59 {
+        return None;
+    }
+    if let Some(mer) = meridiem {
+        if hour > 12 {
+            return None;
+        }
+        hour = (hour % 12) + if mer == "PM" { 12 } else { 0 };
+    } else if hour > 24 || (hour == 24 && minute != 0) {
+        return None;
+    }
+    Some((hour, minute))
+}
+
+// Local seconds since the epoch for the next occurrence of `inner`
+// at or after `now_local`, on `today` = (year, month, day).
+fn time_token_local(inner: &str, today: (i64, i64, i64), now_local: i64) -> Option<i64> {
+    let (hour, minute) = parse_time_inner(inner)?;
+    let (y, m, d) = today;
+    let mut secs = days_from_civil(y, m, d) * 86400 + hour * 3600 + minute * 60;
+    if secs < now_local {
+        secs += 86400;
+    }
+    Some(secs)
+}
+
+fn local_now() -> Option<((i64, i64, i64), i64, i64)> {
+    unsafe {
+        let now = libc::time(std::ptr::null_mut()) as i64;
+        let mut tm: libc::tm = std::mem::zeroed();
+        if libc::localtime_r(&(now as libc::time_t), &mut tm).is_null() {
+            return None;
+        }
+        let today = ((tm.tm_year as i64) + 1900, (tm.tm_mon as i64) + 1, tm.tm_mday as i64);
+        let offset = tm.tm_gmtoff as i64;
+        Some((today, offset, now))
+    }
+}
+
+// Replaces `HH:MM` (optionally AM/PM) in backticks with `<t:unix:t>`.
+fn replace_time_tokens(text: &str) -> String {
+    let Some((today, offset, now)) = local_now() else {
+        return text.to_string();
+    };
+    let now_local = now + offset;
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(start) = rest.find('`') {
+        out.push_str(&rest[..start]);
+        let after = &rest[start + 1..];
+        let Some(end) = after.find('`') else {
+            out.push_str(&rest[start..]);
+            return out;
+        };
+        let inner = &after[..end];
+        match time_token_local(inner, today, now_local) {
+            Some(local_secs) => {
+                let unix = local_secs - offset;
+                out.push_str(&format!("<t:{unix}:t>"));
+            }
+            None => {
+                out.push('`');
+                out.push_str(inner);
+                out.push('`');
+            }
+        }
+        rest = &after[end + 1..];
+    }
+    out.push_str(rest);
+    out
+}
+
 fn normalize_links(text: &str) -> String {
     text.replace("canary.discord.com/channels", "discord.com/channels")
         .replace("ptb.discord.com/channels", "discord.com/channels")
@@ -304,6 +408,7 @@ pub fn transform_body(body: &[u8], allowed: &EmojiSet, opts: &OutgoingOptions) -
             || opts.uppercase
             || opts.unindent
             || opts.reverse
+            || opts.send_timestamps
             || opts.signature.is_some()
             || !opts.text_replace.is_empty())
     {
@@ -326,6 +431,9 @@ pub fn transform_body(body: &[u8], allowed: &EmojiSet, opts: &OutgoingOptions) -
         }
         if opts.reverse {
             next = next.chars().rev().collect();
+        }
+        if opts.send_timestamps {
+            next = replace_time_tokens(&next);
         }
         if let Some(sig) = &opts.signature {
             if !next.ends_with(sig.as_str()) {
@@ -464,6 +572,26 @@ mod tests {
         let v: Value = serde_json::from_slice(&out).unwrap();
         assert_eq!(v["content"], "cba");
         assert_eq!(unindent_code_blocks("no block\n    indented"), "no block\n    indented");
+    }
+
+    #[test]
+    fn time_tokens_become_timestamps() {
+        assert_eq!(parse_time_inner("12:30"), Some((12, 30)));
+        assert_eq!(parse_time_inner("12:00 AM"), Some((0, 0)));
+        assert_eq!(parse_time_inner("12:00 PM"), Some((12, 0)));
+        assert_eq!(parse_time_inner("0:13PM"), Some((12, 13)));
+        assert_eq!(parse_time_inner("24:00"), Some((24, 0)));
+        assert_eq!(parse_time_inner("24:01"), None);
+        assert_eq!(parse_time_inner("12:75"), None);
+        assert_eq!(parse_time_inner("hello"), None);
+
+        // 2026-12-21, now at 10:00 local.
+        let today = (2026, 12, 21);
+        let now = days_from_civil(2026, 12, 21) * 86400 + 10 * 3600;
+        let later = time_token_local("12:30", today, now).unwrap();
+        assert_eq!(later, days_from_civil(2026, 12, 21) * 86400 + 12 * 3600 + 30 * 60);
+        let passed = time_token_local("09:00", today, now).unwrap();
+        assert_eq!(passed, days_from_civil(2026, 12, 22) * 86400 + 9 * 3600);
     }
 
     #[test]

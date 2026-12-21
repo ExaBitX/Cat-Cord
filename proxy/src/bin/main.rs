@@ -12,6 +12,7 @@ OPTIONS:
     -p, --port <PORT>        Loopback port to listen on (default: 8080)
         --data-dir <DIR>     Where ca.pem/ca.key live (default: ./catcord-proxy-data)
         --intercept <HOST>   Intercept CONNECTs to HOST (repeatable; default: none)
+        --list-transforms     Print the available transforms as JSON
     -h, --help               Show this help
 ";
 
@@ -35,6 +36,14 @@ async fn main() -> Result<(), BoxError> {
                 data_dir = PathBuf::from(args.next().ok_or("--data-dir needs a value")?)
             }
             "--intercept" => intercept.push(args.next().ok_or("--intercept needs a host")?),
+            "--list-transforms" => {
+                let list: Vec<serde_json::Value> = catcord_proxy::TRANSFORMS
+                    .iter()
+                    .map(|(id, description)| serde_json::json!({ "id": id, "description": description }))
+                    .collect();
+                println!("{}", serde_json::to_string_pretty(&list)?);
+                return Ok(());
+            }
             "-h" | "--help" => {
                 print!("{USAGE}");
                 return Ok(());

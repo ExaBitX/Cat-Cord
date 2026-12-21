@@ -15,6 +15,25 @@ pub use rewrite::{is_message_path, replace_emoji_tags, rewrite_message_body};
 /// Error type used across the library.
 pub type BoxError = Box<dyn std::error::Error + Send + Sync>;
 
+/// Every proxy transform: (id, description).
+pub const TRANSFORMS: &[(&str, &str)] = &[
+    ("silent-typing", "Drop outgoing typing indicators"),
+    ("no-reply-mention", "Replies don't ping the replied user"),
+    ("silent-send", "Send messages with notifications suppressed"),
+    ("clear-urls", "Strip tracking parameters from sent links"),
+    ("normalize-links", "Rewrite canary/ptb message links to discord.com"),
+    ("reveal-spoilers", "Reveal spoilers in incoming messages"),
+    ("no-profile-themes", "Strip profile theme fields from incoming users"),
+    ("fix-image-quality", "Use original CDN media instead of resized"),
+    ("render-fake-emoji", "Render fake emoji links as native emoji"),
+    ("uppercase", "Uppercase outgoing content"),
+    ("unindent", "Trim code block indentation"),
+    ("reverse", "Reverse outgoing content"),
+    ("text-replace", "Literal replacements (text-replace=a=b;c=d)"),
+    ("signature", "Append a signature (signature=text)"),
+    ("send-timestamps", "Turn backticked times into Discord timestamps"),
+];
+
 /// Maps `transforms.conf` lines (one transform per line, `id` or
 /// `id=value`, `#` comments) to the env vars the proxy reads.
 pub fn transforms_from_conf(text: &str) -> Vec<(&'static str, String)> {

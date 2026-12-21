@@ -2,12 +2,12 @@
   "id": "vc-send-timestamps",
   "name": "sendTimestamps",
   "description": "Replace timestamps in message contents",
-  "status": "not-applicable",
+  "status": "partial",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
   "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/sendTimestamps",
-  "notes": "Web-client UI code in source (jsx=15 react=3 dom=0 css=12 webpack=1 vencord-api=2 lines=206); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
+  "notes": "Proxy transform: backticked times (HH:MM, optional AM/PM) become Discord timestamps for today or tomorrow (CATCORD_PROXY_SEND_TIMESTAMPS=1). The chat-bar date picker is UI-only and not ported.",
   "category": "other",
   "tags": [
     "equicord-port"
@@ -21,5 +21,6 @@
     "css": 12,
     "webpack": 1,
     "vencord_api": 2
-  }
+  },
+  "mechanism": "proxy"
 }
