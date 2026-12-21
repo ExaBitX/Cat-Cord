@@ -596,9 +596,12 @@ fn clean_links_init() {
 // --- image parsing -------------------------------------------------
 
 #[derive(Default)]
-struct Segments {
+struct ImageInfo {
+    base: usize,
     // (start, len, flags)
     segs: Vec<(usize, usize, i32)>,
+    // PT_DYNAMIC (start, len)
+    dynamic: Option<(usize, usize)>,
 }
 
 unsafe extern "C" fn collect_segments(
@@ -606,24 +609,78 @@ unsafe extern "C" fn collect_segments(
     _size: libc::size_t,
     data: *mut libc::c_void,
 ) -> libc::c_int {
-    let out = &mut *(data as *mut Segments);
+    let out = &mut *(data as *mut ImageInfo);
+    out.base = (*info).dlpi_addr as usize;
     let phdrs = std::slice::from_raw_parts((*info).dlpi_phdr, (*info).dlpi_phnum as usize);
     for ph in phdrs {
-        if ph.p_type == libc::PT_LOAD {
-            let start = (*info).dlpi_addr as usize + ph.p_vaddr as usize;
-            out.segs.push((start, ph.p_memsz as usize, ph.p_flags as i32));
+        let start = out.base + ph.p_vaddr as usize;
+        match ph.p_type {
+            libc::PT_LOAD => out.segs.push((start, ph.p_memsz as usize, ph.p_flags as i32)),
+            libc::PT_DYNAMIC => out.dynamic = Some((start, ph.p_memsz as usize)),
+            _ => {}
         }
     }
     1 // only the main executable
 }
 
-fn main_segments() -> Segments {
-    let mut out = Segments::default();
+fn main_image() -> ImageInfo {
+    let mut out = ImageInfo::default();
     unsafe {
         libc::dl_iterate_phdr(
             Some(collect_segments),
-            &mut out as *mut Segments as *mut libc::c_void,
+            &mut out as *mut ImageInfo as *mut libc::c_void,
         );
+    }
+    out
+}
+
+fn main_segments() -> ImageInfo {
+    main_image()
+}
+
+// Applies the loader's RELATIVE relocations: returns (slot, target)
+// pairs as final in-memory addresses.
+fn relative_relocations(img: &ImageInfo) -> Vec<(u64, u64)> {
+    const DT_NULL: i64 = 0;
+    const DT_RELA: i64 = 7;
+    const DT_RELASZ: i64 = 8;
+    const DT_RELAENT: i64 = 9;
+    let Some((start, len)) = img.dynamic else { return Vec::new() };
+    let words = unsafe { std::slice::from_raw_parts(start as *const u64, len / 8) };
+    let (mut rela, mut relasz, mut relaent) = (0u64, 0u64, 24u64);
+    let mut i = 0;
+    while i + 1 < words.len() {
+        let tag = words[i] as i64;
+        let val = words[i + 1];
+        match tag {
+            DT_NULL => break,
+            DT_RELA => rela = val,
+            DT_RELASZ => relasz = val,
+            DT_RELAENT => relaent = val,
+            _ => {}
+        }
+        i += 2;
+    }
+    if rela == 0 || relasz == 0 || relaent < 24 {
+        return Vec::new();
+    }
+    // d_ptr values are relocated by the loader for PIE, but tolerate
+    // images where they are still base-relative.
+    let addr = if rela < img.base as u64 { img.base as u64 + rela } else { rela };
+    let mut out = Vec::with_capacity((relasz / relaent) as usize);
+    let mut off = 0u64;
+    while off + 24 <= relasz {
+        let mut e = [0u8; 24];
+        unsafe {
+            std::ptr::copy_nonoverlapping((addr + off) as *const u8, e.as_mut_ptr(), 24);
+        }
+        let r_offset = u64::from_le_bytes(e[0..8].try_into().unwrap());
+        let r_info = u64::from_le_bytes(e[8..16].try_into().unwrap());
+        let r_addend = i64::from_le_bytes(e[16..24].try_into().unwrap()) as u64;
+        if r_info & 0xffff_ffff == 8 {
+            out.push((img.base as u64 + r_offset, img.base as u64 + r_addend));
+        }
+        off += relaent;
     }
     out
 }
@@ -681,7 +738,7 @@ fn gateway_records(segs: &[(usize, usize, i32)], target: usize, name_len: usize)
 
 // Finds and hooks every record for one event name. Returns the
 // number of installed detours.
-unsafe fn install_event(segs: &Segments, name: &[u8]) -> usize {
+unsafe fn install_event(segs: &ImageInfo, name: &[u8]) -> usize {
     let mut slots = Vec::new();
     for hit in find_bytes(&segs.segs, name) {
         for slot in gateway_records(&segs.segs, hit, name.len()) {
@@ -823,6 +880,34 @@ extern "C" fn init() {
         })
         .unwrap_or(0);
     log(&format!("runtime loaded into pid {pid} ({plugins} plugins found)"));
+
+    // UI probe (opt-in): parse the loader relocations and report the
+    // Location slots of the message-row / send / picker anchors.
+    if std::env::var_os("CATCORD_RUNTIME_PROBE").is_some() {
+        let img = main_image();
+        let relocs = relative_relocations(&img);
+        log(&format!("probe: base {:#x}, {} RELATIVE relocation(s)", img.base, relocs.len()));
+        for needle in [b"row_body.rs".as_slice(), b"ops/messages.rs", b"ops/emoji_picker.rs"] {
+            let hits = find_bytes(&img.segs, needle);
+            let mut slots = Vec::new();
+            for hit in &hits {
+                for (slot, target) in &relocs {
+                    if *target <= *hit as u64 && *hit as u64 - *target < 400 {
+                        slots.push(format!("{slot:#x}"));
+                    }
+                }
+            }
+            slots.sort();
+            slots.dedup();
+            log(&format!(
+                "probe: {}: {} string(s), {} Location slot(s){}",
+                String::from_utf8_lossy(needle),
+                hits.len(),
+                slots.len(),
+                slots.iter().take(6).map(|s| format!(" {s}")).collect::<String>()
+            ));
+        }
+    }
 
     // Gateway hooks are opt-in until verified against a real session.
     if std::env::var_os("CATCORD_RUNTIME_HOOK_GATEWAY").is_some() {
