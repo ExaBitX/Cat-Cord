@@ -7,7 +7,7 @@
   "source": "equicord",
   "portedFrom": "Equicord",
   "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/fakeNitro",
-  "notes": "Client-side premium half implemented via eq-no-nitro-upsell (premium_type_override = tier_2). Emoji/sticker send, picker rewrite and fake rendering need runtime hooks.",
+  "notes": "Client-side premium half implemented via eq-no-nitro-upsell (premium_type_override = tier_2). Proxy send path: un-sendable emoji become CDN links, sticker sends can be converted to links (sticker-links), fake link messages get their embeds stripped and can render as native emoji tags. Picker rewrite and full fake rendering need runtime UI hooks.",
   "category": "other",
   "tags": [
     "equicord-port"
