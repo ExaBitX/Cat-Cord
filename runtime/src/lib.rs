@@ -125,6 +125,7 @@ static VOICE_FD: AtomicI32 = AtomicI32::new(-1);
 static REACTION_FD: AtomicI32 = AtomicI32::new(-1);
 static SESSION_FD: AtomicI32 = AtomicI32::new(-1);
 static MEMBER_FD: AtomicI32 = AtomicI32::new(-1);
+static CHANNEL_FD: AtomicI32 = AtomicI32::new(-1);
 static RELATION_FD: AtomicI32 = AtomicI32::new(-1);
 
 fn open_record_log(name: &str) -> i32 {
@@ -147,6 +148,12 @@ unsafe fn write_record(fd: i32, tag: &str, data: &[u8]) {
 
 unsafe extern "C" fn voice_log_cb(p: *const u8, l: usize) {
     write_record(VOICE_FD.load(Ordering::Relaxed), "VOICE_STATE_UPDATE", std::slice::from_raw_parts(p, l));
+}
+unsafe extern "C" fn channel_create_cb(p: *const u8, l: usize) {
+    write_record(CHANNEL_FD.load(Ordering::Relaxed), "CHANNEL_CREATE", std::slice::from_raw_parts(p, l));
+}
+unsafe extern "C" fn channel_delete_cb(p: *const u8, l: usize) {
+    write_record(CHANNEL_FD.load(Ordering::Relaxed), "CHANNEL_DELETE", std::slice::from_raw_parts(p, l));
 }
 unsafe extern "C" fn member_add_cb(p: *const u8, l: usize) {
     write_record(MEMBER_FD.load(Ordering::Relaxed), "GUILD_MEMBER_ADD", std::slice::from_raw_parts(p, l));
@@ -181,6 +188,17 @@ fn observer_init() {
             VOICE_FD.store(fd, Ordering::Relaxed);
             unsafe { CALLBACKS.push((b"VOICE_STATE_UPDATE".to_vec(), voice_log_cb)); }
             log("voice log enabled -> voice-log.jsonl");
+        }
+    }
+    if std::env::var_os("CATCORD_RUNTIME_CHANNEL_LOG").is_some() {
+        let fd = open_record_log("channel-log.jsonl");
+        if fd >= 0 {
+            CHANNEL_FD.store(fd, Ordering::Relaxed);
+            unsafe {
+                CALLBACKS.push((b"CHANNEL_CREATE".to_vec(), channel_create_cb));
+                CALLBACKS.push((b"CHANNEL_DELETE".to_vec(), channel_delete_cb));
+            }
+            log("channel log enabled -> channel-log.jsonl");
         }
     }
     if std::env::var_os("CATCORD_RUNTIME_MEMBER_LOG").is_some() {

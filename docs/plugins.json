@@ -905,6 +905,24 @@
     "defaultEnabled": false
   },
   {
+    "id": "channel-log",
+    "name": "Channel Log",
+    "description": "Logs channel create/delete gateway events to a JSONL file.",
+    "status": "partial",
+    "type": "plugin",
+    "source": "catcord",
+    "portedFrom": null,
+    "mechanism": "runtime",
+    "notes": "Runtime observer plugin on CHANNEL_CREATE/DELETE. Enable with CATCORD_RUNTIME_CHANNEL_LOG=1; no in-app UI.",
+    "category": "tools",
+    "tags": [
+      "runtime",
+      "channels",
+      "logging"
+    ],
+    "defaultEnabled": false
+  },
+  {
     "id": "member-log",
     "name": "Member Log",
     "description": "Logs guild member joins and leaves to a JSONL file.",
