@@ -1021,6 +1021,24 @@
     "mechanism": "prefs"
   },
   {
+    "id": "call-log",
+    "name": "Call Log",
+    "description": "Logs call create/update/delete gateway events to a JSONL file.",
+    "status": "partial",
+    "type": "plugin",
+    "source": "catcord",
+    "portedFrom": null,
+    "mechanism": "runtime",
+    "notes": "Runtime observer plugin on CALL_CREATE/UPDATE/DELETE. Enable with CATCORD_RUNTIME_CALL_LOG=1; no in-app UI.",
+    "category": "voice-media",
+    "tags": [
+      "runtime",
+      "calls",
+      "logging"
+    ],
+    "defaultEnabled": false
+  },
+  {
     "id": "voice-log",
     "name": "Voice Log",
     "description": "Logs voice state changes (joins, leaves, mute, deafen, stream) to a JSONL file.",
