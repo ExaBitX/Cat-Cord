@@ -1048,8 +1048,13 @@ fn locate(binary: &Path, needle: &str) -> Result<()> {
     }
     let eh = EhHdr::new(&bin);
     let mut funcs: BTreeMap<u64, Vec<u64>> = BTreeMap::new();
+    let mut sizes: BTreeMap<u64, u64> = BTreeMap::new();
     for (pc, _target) in refs {
-        let func = eh.as_ref().and_then(|e| e.find(&bin, pc)).map(|(start, _)| start).unwrap_or(0);
+        let found = eh.as_ref().and_then(|e| e.find(&bin, pc));
+        let func = found.map(|(start, _)| start).unwrap_or(0);
+        if let Some((start, end)) = found {
+            sizes.insert(start, end.saturating_sub(start));
+        }
         funcs.entry(func).or_default().push(pc);
     }
     println!("{} referencing function(s):", funcs.len());
@@ -1061,7 +1066,11 @@ fn locate(binary: &Path, needle: &str) -> Result<()> {
         callers.entry(target).or_default().insert(caller);
     }
     for (func, pcs) in funcs {
-        let label = if func == 0 { "unknown (no .eh_frame_hdr)".to_string() } else { format!("{func:#x}") };
+        let label = if func == 0 {
+            "unknown (no .eh_frame_hdr)".to_string()
+        } else {
+            format!("{func:#x} ({} bytes)", sizes.get(&func).copied().unwrap_or(0))
+        };
         let called_by = callers.get(&func).map(|c| {
             c.iter().map(|f| format!("{f:#x}")).collect::<Vec<_>>().join(", ")
         });
