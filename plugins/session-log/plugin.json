@@ -1,0 +1,18 @@
+{
+  "id": "session-log",
+  "name": "Session Log",
+  "description": "Logs READY and USER_UPDATE gateway payloads (account/session info) to a JSONL file.",
+  "status": "partial",
+  "type": "plugin",
+  "source": "catcord",
+  "portedFrom": null,
+  "mechanism": "runtime",
+  "notes": "Runtime observer plugin on READY/USER_UPDATE. Enable with CATCORD_RUNTIME_SESSION_LOG=1; no in-app UI.",
+  "category": "tools",
+  "tags": [
+    "runtime",
+    "session",
+    "logging"
+  ],
+  "defaultEnabled": false
+}

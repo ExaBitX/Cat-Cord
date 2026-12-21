@@ -123,6 +123,7 @@ unsafe extern "C" fn api_log(ptr: *const u8, len: usize) {
 static ARCHIVE_FD: AtomicI32 = AtomicI32::new(-1);
 static VOICE_FD: AtomicI32 = AtomicI32::new(-1);
 static REACTION_FD: AtomicI32 = AtomicI32::new(-1);
+static SESSION_FD: AtomicI32 = AtomicI32::new(-1);
 static RELATION_FD: AtomicI32 = AtomicI32::new(-1);
 
 fn open_record_log(name: &str) -> i32 {
@@ -146,6 +147,12 @@ unsafe fn write_record(fd: i32, tag: &str, data: &[u8]) {
 unsafe extern "C" fn voice_log_cb(p: *const u8, l: usize) {
     write_record(VOICE_FD.load(Ordering::Relaxed), "VOICE_STATE_UPDATE", std::slice::from_raw_parts(p, l));
 }
+unsafe extern "C" fn session_ready_cb(p: *const u8, l: usize) {
+    write_record(SESSION_FD.load(Ordering::Relaxed), "READY", std::slice::from_raw_parts(p, l));
+}
+unsafe extern "C" fn session_user_cb(p: *const u8, l: usize) {
+    write_record(SESSION_FD.load(Ordering::Relaxed), "USER_UPDATE", std::slice::from_raw_parts(p, l));
+}
 unsafe extern "C" fn reaction_add_cb(p: *const u8, l: usize) {
     write_record(REACTION_FD.load(Ordering::Relaxed), "MESSAGE_REACTION_ADD", std::slice::from_raw_parts(p, l));
 }
@@ -167,6 +174,17 @@ fn observer_init() {
             VOICE_FD.store(fd, Ordering::Relaxed);
             unsafe { CALLBACKS.push((b"VOICE_STATE_UPDATE".to_vec(), voice_log_cb)); }
             log("voice log enabled -> voice-log.jsonl");
+        }
+    }
+    if std::env::var_os("CATCORD_RUNTIME_SESSION_LOG").is_some() {
+        let fd = open_record_log("session-log.jsonl");
+        if fd >= 0 {
+            SESSION_FD.store(fd, Ordering::Relaxed);
+            unsafe {
+                CALLBACKS.push((b"READY".to_vec(), session_ready_cb));
+                CALLBACKS.push((b"USER_UPDATE".to_vec(), session_user_cb));
+            }
+            log("session log enabled -> session-log.jsonl");
         }
     }
     if std::env::var_os("CATCORD_RUNTIME_REACTION_LOG").is_some() {
@@ -1268,6 +1286,8 @@ extern "C" fn init() {
             b"RELATIONSHIP_ADD",
             b"RELATIONSHIP_REMOVE",
             b"GUILD_DELETE",
+            b"READY",
+            b"USER_UPDATE",
         ] {
             let n = unsafe { install_event(&segs, name) };
             log(&format!(
