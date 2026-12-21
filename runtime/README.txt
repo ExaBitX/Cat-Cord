@@ -97,6 +97,11 @@ CATCORD_RUNTIME_VOICE_LOG=1           log voice state changes
 CATCORD_RUNTIME_RELATIONSHIP_LOG=1    log relationship removals
 CATCORD_RUNTIME_REACTION_LOG=1        log reaction events
 CATCORD_RUNTIME_SESSION_LOG=1         log READY / USER_UPDATE
+CATCORD_RUNTIME_REACTION_LOG=1        log reaction events
+CATCORD_RUNTIME_MEMBER_LOG=1          log guild member joins/leaves
+CATCORD_RUNTIME_CHANNEL_LOG=1         log channel create/delete
+CATCORD_RUNTIME_PRESENCE_LOG=1        log presence updates (can be large)
+CATCORD_RUNTIME_CALL_LOG=1            log call create/update/delete
 CATCORD_RUNTIME_CLEAN_LINKS=1         strip tracking params from links
 CATCORD_RUNTIME_SILENT_TYPING=1       reserved (typing is dropped by the proxy)
 
