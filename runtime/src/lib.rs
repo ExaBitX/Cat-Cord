@@ -126,6 +126,7 @@ static REACTION_FD: AtomicI32 = AtomicI32::new(-1);
 static SESSION_FD: AtomicI32 = AtomicI32::new(-1);
 static MEMBER_FD: AtomicI32 = AtomicI32::new(-1);
 static CHANNEL_FD: AtomicI32 = AtomicI32::new(-1);
+static PRESENCE_FD: AtomicI32 = AtomicI32::new(-1);
 static RELATION_FD: AtomicI32 = AtomicI32::new(-1);
 
 fn open_record_log(name: &str) -> i32 {
@@ -148,6 +149,9 @@ unsafe fn write_record(fd: i32, tag: &str, data: &[u8]) {
 
 unsafe extern "C" fn voice_log_cb(p: *const u8, l: usize) {
     write_record(VOICE_FD.load(Ordering::Relaxed), "VOICE_STATE_UPDATE", std::slice::from_raw_parts(p, l));
+}
+unsafe extern "C" fn presence_cb(p: *const u8, l: usize) {
+    write_record(PRESENCE_FD.load(Ordering::Relaxed), "PRESENCE_UPDATE", std::slice::from_raw_parts(p, l));
 }
 unsafe extern "C" fn channel_create_cb(p: *const u8, l: usize) {
     write_record(CHANNEL_FD.load(Ordering::Relaxed), "CHANNEL_CREATE", std::slice::from_raw_parts(p, l));
@@ -188,6 +192,14 @@ fn observer_init() {
             VOICE_FD.store(fd, Ordering::Relaxed);
             unsafe { CALLBACKS.push((b"VOICE_STATE_UPDATE".to_vec(), voice_log_cb)); }
             log("voice log enabled -> voice-log.jsonl");
+        }
+    }
+    if std::env::var_os("CATCORD_RUNTIME_PRESENCE_LOG").is_some() {
+        let fd = open_record_log("presence-log.jsonl");
+        if fd >= 0 {
+            PRESENCE_FD.store(fd, Ordering::Relaxed);
+            unsafe { CALLBACKS.push((b"PRESENCE_UPDATE".to_vec(), presence_cb)); }
+            log("presence log enabled -> presence-log.jsonl");
         }
     }
     if std::env::var_os("CATCORD_RUNTIME_CHANNEL_LOG").is_some() {

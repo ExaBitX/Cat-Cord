@@ -941,6 +941,24 @@
     "defaultEnabled": false
   },
   {
+    "id": "presence-log",
+    "name": "Presence Log",
+    "description": "Logs presence updates (status, activities) to a JSONL file.",
+    "status": "partial",
+    "type": "plugin",
+    "source": "catcord",
+    "portedFrom": null,
+    "mechanism": "runtime",
+    "notes": "Runtime observer plugin on PRESENCE_UPDATE. Enable with CATCORD_RUNTIME_PRESENCE_LOG=1; no in-app UI. Can be large - use briefly.",
+    "category": "tools",
+    "tags": [
+      "runtime",
+      "presence",
+      "logging"
+    ],
+    "defaultEnabled": false
+  },
+  {
     "id": "relationship-log",
     "name": "Relationship Log",
     "description": "Logs friend/relationship removals and server removals to a JSONL file.",
