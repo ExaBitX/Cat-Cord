@@ -1,16 +1,17 @@
 {
   "id": "vc-show-me-your-name",
   "name": "showMeYourName",
-  "description": "Display custom name format in messages.",
-  "status": "not-applicable",
+  "description": "Custom display-name format in messages.",
+  "status": "partial",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
   "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/showMeYourName",
-  "notes": "Web-client UI code in source (jsx=15 react=12 dom=4 css=16 webpack=9 vencord-api=4 lines=1731); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
-  "category": "other",
+  "notes": "Proxy transform: rewrites author display names with a template (CATCORD_PROXY_NAME_FORMAT=\"{display} (@{username})\"). No in-app settings UI; only the message author name is affected.",
+  "category": "appearance",
   "tags": [
-    "equicord-port"
+    "equicord-port",
+    "proxy"
   ],
   "defaultEnabled": false,
   "sourceStats": {
@@ -21,5 +22,6 @@
     "css": 16,
     "webpack": 9,
     "vencord_api": 4
-  }
+  },
+  "mechanism": "proxy"
 }

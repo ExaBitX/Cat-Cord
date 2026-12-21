@@ -205,6 +205,31 @@ fn strip_profile_themes(v: &mut serde_json::Value) -> bool {
     }
 }
 
+/// Applies a name format template to every message author:
+/// "{display}" is the display name (or username) and "{username}" the
+/// handle (Vencord showMeYourName).
+fn format_author_names(v: &mut serde_json::Value, template: &str) -> bool {
+    let Some(author) = v["d"]["author"].as_object_mut() else {
+        return false;
+    };
+    let username = author.get("username").and_then(|u| u.as_str()).unwrap_or("").to_string();
+    if username.is_empty() {
+        return false;
+    }
+    let display = author
+        .get("global_name")
+        .and_then(|n| n.as_str())
+        .filter(|n| !n.is_empty())
+        .unwrap_or(&username)
+        .to_string();
+    let formatted = template.replace("{display}", &display).replace("{username}", &username);
+    if formatted == display {
+        return false;
+    }
+    author.insert("global_name".into(), serde_json::Value::String(formatted));
+    true
+}
+
 /// Rewrites Discord's media proxy URLs to the original CDN ones
 /// (Vencord fixImagesQuality): drops the width/height resize params.
 fn upscale_media_urls(v: &mut serde_json::Value) -> bool {
@@ -260,6 +285,19 @@ pub fn transform_incoming_full(
     upscale_media: bool,
     render_emojis: bool,
 ) -> Option<Vec<u8>> {
+    transform_incoming_names(json, spoilers, no_profile_themes, upscale_media, render_emojis, None)
+}
+
+/// Full incoming transform plus an optional author name template.
+#[allow(clippy::too_many_arguments)]
+pub fn transform_incoming_names(
+    json: &[u8],
+    spoilers: bool,
+    no_profile_themes: bool,
+    upscale_media: bool,
+    render_emojis: bool,
+    name_format: Option<&str>,
+) -> Option<Vec<u8>> {
     let mut v: serde_json::Value = serde_json::from_slice(json).ok()?;
     let event = v["t"].as_str().unwrap_or("");
     let is_message = event == "MESSAGE_CREATE" || event == "MESSAGE_UPDATE";
@@ -272,6 +310,9 @@ pub fn transform_incoming_full(
         changed |= upscale_media_urls(&mut v);
     }
     if is_message {
+        if let Some(template) = name_format {
+            changed |= format_author_names(&mut v, template);
+        }
         if spoilers {
             if let Some(content) = v["d"]["content"].as_str() {
                 let revealed = reveal_spoilers(content);
@@ -459,6 +500,7 @@ where
     let no_themes = std::env::var_os("CATCORD_PROXY_NO_PROFILE_THEMES").is_some();
     let upscale = std::env::var_os("CATCORD_PROXY_FIX_IMAGE_QUALITY").is_some();
     let render_emojis = std::env::var_os("CATCORD_PROXY_RENDER_FAKE_EMOJI").is_some();
+    let name_format = std::env::var("CATCORD_PROXY_NAME_FORMAT").ok().filter(|s| !s.is_empty());
     let deleted_log = std::env::var_os("CATCORD_PROXY_DELETED_LOG").is_some();
     let mut deleted_fd = -1;
     if deleted_log {
@@ -511,7 +553,7 @@ where
                                 }
                             }
                         }
-                        let transformed = transform_incoming_full(&json, reveal, no_themes, upscale, render_emojis);
+                        let transformed = transform_incoming_names(&json, reveal, no_themes, upscale, render_emojis, name_format.as_deref());
                         if transformed.is_some() || reencoding {
                             reencoding = true;
                             let payload = transformed.unwrap_or(json);
@@ -642,6 +684,21 @@ mod tests {
         // An update without a content change is not logged.
         track_deleted(&mut cache, br#"{"op":0,"t":"MESSAGE_CREATE","d":{"id":"8","content":"same"}}"#, &mut None);
         assert!(track_deleted(&mut cache, br#"{"op":0,"t":"MESSAGE_UPDATE","d":{"id":"8","content":"same"}}"#, &mut None).is_none());
+    }
+
+    #[test]
+    fn author_names_follow_the_template() {
+        let msg = br#"{"op":0,"t":"MESSAGE_CREATE","d":{"author":{"username":"cat","global_name":"Kitty"},"content":"hi"}}"#;
+        let out = transform_incoming_names(msg, false, false, false, false, Some("{display} (@{username})")).expect("changed");
+        let v: serde_json::Value = serde_json::from_slice(&out).unwrap();
+        assert_eq!(v["d"]["author"]["global_name"], "Kitty (@cat)");
+        // Falls back to the username when there is no display name.
+        let msg2 = br#"{"op":0,"t":"MESSAGE_CREATE","d":{"author":{"username":"cat"},"content":"hi"}}"#;
+        let out = transform_incoming_names(msg2, false, false, false, false, Some("{display} (@{username})")).unwrap();
+        let v: serde_json::Value = serde_json::from_slice(&out).unwrap();
+        assert_eq!(v["d"]["author"]["global_name"], "cat (@cat)");
+        // Without a template nothing changes.
+        assert!(transform_incoming_names(msg, false, false, false, false, None).is_none());
     }
 
     #[test]
