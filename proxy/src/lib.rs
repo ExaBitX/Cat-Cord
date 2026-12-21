@@ -35,6 +35,7 @@ pub const TRANSFORMS: &[(&str, &str)] = &[
     ("deleted-log", "Keep deleted messages with their content in deleted-messages.jsonl"),
     ("sticker-links", "Send stickers as CDN links instead of sticker_ids"),
     ("name-format", "Rewrite author display names (name-format={display} (@{username}))"),
+    ("no-avatar-decorations", "Strip avatar decorations from incoming users"),
 ];
 
 /// Where the proxy keeps its own data (logs, config).
@@ -77,6 +78,7 @@ pub fn transforms_from_conf(text: &str) -> Vec<(&'static str, String)> {
             "deleted-log" => "CATCORD_PROXY_DELETED_LOG",
             "sticker-links" => "CATCORD_PROXY_STICKER_LINKS",
             "name-format" => "CATCORD_PROXY_NAME_FORMAT",
+            "no-avatar-decorations" => "CATCORD_PROXY_NO_AVATAR_DECORATIONS",
             _ => continue,
         };
         let value = value.trim();

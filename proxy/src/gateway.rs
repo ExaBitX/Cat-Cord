@@ -186,22 +186,40 @@ pub fn strip_fake_embeds(json: &[u8]) -> Option<Vec<u8>> {
     transform_incoming(json, false)
 }
 
-/// Removes profile-theme fields from every user object (Vencord
-/// noProfileThemes) - the client then has nothing to render.
-fn strip_profile_themes(v: &mut serde_json::Value) -> bool {
+/// Removes `keys` from every object in the tree, returning whether
+/// anything was removed.
+fn strip_fields(v: &mut serde_json::Value, keys: &[&str]) -> bool {
     match v {
         serde_json::Value::Object(map) => {
             let mut changed = false;
-            for key in ["theme_colors", "display_name_styles"] {
-                changed |= map.remove(key).is_some();
+            for key in keys {
+                changed |= map.remove(*key).is_some();
             }
             for child in map.values_mut() {
-                changed |= strip_profile_themes(child);
+                changed |= strip_fields(child, keys);
             }
             changed
         }
-        serde_json::Value::Array(items) => items.iter_mut().fold(false, |acc, x| strip_profile_themes(x) | acc),
+        serde_json::Value::Array(items) => {
+            items.iter_mut().fold(false, |acc, x| strip_fields(x, keys) | acc)
+        }
         _ => false,
+    }
+}
+
+/// Removes profile-theme fields from every user object (Vencord
+/// noProfileThemes) - the client then has nothing to render.
+fn strip_profile_themes(v: &mut serde_json::Value) -> bool {
+    strip_fields(v, &["theme_colors", "display_name_styles"])
+}
+
+/// Removes avatar decorations from every user object (Vencord declutter).
+pub fn strip_avatar_decorations(json: &[u8]) -> Option<Vec<u8>> {
+    let mut v: serde_json::Value = serde_json::from_slice(json).ok()?;
+    if strip_fields(&mut v, &["avatar_decoration_data"]) {
+        serde_json::to_vec(&v).ok()
+    } else {
+        None
     }
 }
 
@@ -500,6 +518,7 @@ where
     let no_themes = std::env::var_os("CATCORD_PROXY_NO_PROFILE_THEMES").is_some();
     let upscale = std::env::var_os("CATCORD_PROXY_FIX_IMAGE_QUALITY").is_some();
     let render_emojis = std::env::var_os("CATCORD_PROXY_RENDER_FAKE_EMOJI").is_some();
+    let no_decorations = std::env::var_os("CATCORD_PROXY_NO_AVATAR_DECORATIONS").is_some();
     let name_format = std::env::var("CATCORD_PROXY_NAME_FORMAT").ok().filter(|s| !s.is_empty());
     let deleted_log = std::env::var_os("CATCORD_PROXY_DELETED_LOG").is_some();
     let mut deleted_fd = -1;
@@ -553,7 +572,13 @@ where
                                 }
                             }
                         }
-                        let transformed = transform_incoming_names(&json, reveal, no_themes, upscale, render_emojis, name_format.as_deref());
+                        let mut transformed = transform_incoming_names(&json, reveal, no_themes, upscale, render_emojis, name_format.as_deref());
+                        if no_decorations {
+                            transformed = match transformed {
+                                Some(modified) => strip_avatar_decorations(&modified).or(Some(modified)),
+                                None => strip_avatar_decorations(&json),
+                            };
+                        }
                         if transformed.is_some() || reencoding {
                             reencoding = true;
                             let payload = transformed.unwrap_or(json);
@@ -724,6 +749,16 @@ mod tests {
         // Other hosts are untouched.
         let msg2 = br#"{"op":0,"t":"MESSAGE_CREATE","d":{"content":"https://example.com/a.png?width=1"}}"#;
         assert!(transform_incoming_with(msg2, false, false, true).is_none());
+    }
+
+    #[test]
+    fn avatar_decorations_are_stripped_on_request() {
+        let msg = br#"{"op":0,"t":"MESSAGE_CREATE","d":{"author":{"avatar_decoration_data":{"asset":"a"},"username":"x"}}}"#;
+        let out = strip_avatar_decorations(msg).expect("changed");
+        let v: serde_json::Value = serde_json::from_slice(&out).unwrap();
+        assert!(v["d"]["author"].get("avatar_decoration_data").is_none());
+        assert_eq!(v["d"]["author"]["username"], "x");
+        assert!(strip_avatar_decorations(br#"{"op":0,"d":{"author":{"username":"x"}}}"#).is_none());
     }
 
     #[test]

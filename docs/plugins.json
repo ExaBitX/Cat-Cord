@@ -463,6 +463,32 @@
     "mechanism": "proxy"
   },
   {
+    "id": "eq-declutter",
+    "name": "declutter",
+    "description": "Remove avatar decorations. This is/will be disabled if Decor is enabled.",
+    "status": "partial",
+    "type": "port",
+    "source": "equicord",
+    "portedFrom": "Equicord",
+    "notes": "Proxy transform: removes avatar_decoration_data from incoming user objects (CATCORD_PROXY_NO_AVATAR_DECORATIONS=1). No in-app toggle yet.",
+    "tags": [
+      "equicord-port"
+    ],
+    "defaultEnabled": false,
+    "category": "other",
+    "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/declutter",
+    "sourceStats": {
+      "lines": 475,
+      "jsx": 3,
+      "react": 0,
+      "dom": 0,
+      "css": 8,
+      "webpack": 0,
+      "vencord_api": 2
+    },
+    "mechanism": "proxy"
+  },
+  {
     "id": "vc-fake-nitro",
     "name": "fakeNitro",
     "description": "Allows sending fake emojis (also bypasses missing permission to use custom emojis)",
@@ -5781,31 +5807,6 @@
       "css": 2,
       "webpack": 1,
       "vencord_api": 1
-    }
-  },
-  {
-    "id": "eq-declutter",
-    "name": "declutter",
-    "description": "Remove avatar decorations. This is/will be disabled if Decor is enabled.",
-    "status": "not-applicable",
-    "type": "port",
-    "source": "equicord",
-    "portedFrom": "Equicord",
-    "notes": "Web-client UI code in source (jsx=3 react=0 dom=0 css=8 webpack=0 vencord-api=2 lines=475); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
-    "tags": [
-      "equicord-port"
-    ],
-    "defaultEnabled": false,
-    "category": "other",
-    "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/declutter",
-    "sourceStats": {
-      "lines": 475,
-      "jsx": 3,
-      "react": 0,
-      "dom": 0,
-      "css": 8,
-      "webpack": 0,
-      "vencord_api": 2
     }
   },
   {
