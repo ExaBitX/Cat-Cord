@@ -114,6 +114,7 @@ impl Proxy {
         let local_addr = listener.local_addr()?;
 
         let state = Arc::new(State {
+            emojis: crate::gateway::EmojiSet::default(),
             intercept_hosts: config
                 .intercept_hosts
                 .iter()
@@ -148,6 +149,7 @@ impl Proxy {
 }
 
 struct State {
+    emojis: crate::gateway::EmojiSet,
     intercept_hosts: Vec<String>,
     ca: Arc<CertificateAuthority>,
     upstream_tls: Arc<ClientConfig>,
@@ -155,6 +157,9 @@ struct State {
 
 impl State {
     fn intercepts(&self, host: &str) -> bool {
+        if self.intercept_hosts.iter().any(|h| h.starts_with('.') && host.ends_with(h.as_str())) {
+            return true;
+        }
         self.intercept_hosts
             .iter()
             .any(|candidate| candidate.eq_ignore_ascii_case(host))
@@ -299,13 +304,17 @@ async fn handle_intercepted(
     target: Target,
     state: Arc<State>,
 ) -> Result<Response<ProxyBody>, BoxError> {
+    if req.headers().get(UPGRADE).and_then(|v| v.to_str().ok()).map(|v| v.eq_ignore_ascii_case("websocket")).unwrap_or(false) {
+        return handle_gateway(req, target, state).await;
+    }
+
     let rewrite =
         matches!(req.method(), &Method::POST | &Method::PATCH) && is_message_path(req.uri().path());
 
     let upstream_req = if rewrite {
         let (mut parts, body) = req.into_parts();
         let raw = body.collect().await?.to_bytes();
-        let rewritten = rewrite_message_body(&raw).map(Bytes::from).unwrap_or(raw);
+        let rewritten = crate::rewrite::rewrite_message_body_with(&raw, &state.emojis).map(Bytes::from).unwrap_or(raw);
         prepare_upstream_request(&mut parts, &target, Some(rewritten.len()))?;
         Request::from_parts(parts, boxed(Full::new(rewritten)))
     } else {
@@ -327,6 +336,74 @@ async fn handle_intercepted(
     let upstream_response = sender.send_request(upstream_req).await?;
     let mut response = upstream_response.map(boxed);
     strip_hop_by_hop(response.headers_mut());
+    Ok(response)
+}
+
+/// Bridges a gateway websocket: the upstream handshake is done here,
+/// the client gets a 101 with the accept for its own key, and frames
+/// are relayed untouched while the emoji set is observed.
+async fn handle_gateway(
+    mut req: Request<Incoming>,
+    target: Target,
+    state: Arc<State>,
+) -> Result<Response<ProxyBody>, BoxError> {
+    let on_upgrade = hyper::upgrade::on(&mut req);
+    let client_key = req
+        .headers()
+        .get("sec-websocket-key")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or_default()
+        .to_string();
+    let path = req
+        .uri()
+        .path_and_query()
+        .map(|pq| pq.as_str().to_string())
+        .unwrap_or_else(|| "/".to_string());
+    let tls = connect_upstream(&target, &state.upstream_tls).await?;
+    let mut up_req = http::Request::builder()
+        .uri(format!("wss://{}{}", target.authority(), path))
+        .header(HOST, target.authority())
+        .header(UPGRADE, "websocket")
+        .header(CONNECTION, "Upgrade")
+        .header("Sec-WebSocket-Version", "13")
+        .header("Sec-WebSocket-Key", client_key.as_str());
+    if let Some(proto) = req.headers().get("sec-websocket-protocol") {
+        up_req = up_req.header("Sec-WebSocket-Protocol", proto);
+    }
+    if let Some(ua) = req.headers().get(hyper::header::USER_AGENT) {
+        up_req = up_req.header(hyper::header::USER_AGENT, ua);
+    }
+    let (upstream_ws, upstream_resp) = tokio_tungstenite::client_async(up_req.body(())?, tls)
+        .await
+        .map_err(|e| {
+            eprintln!("catcord-proxy: gateway handshake failed: {e}");
+            e
+        })?;
+    let _ = upstream_resp;
+
+    let accept = tungstenite::handshake::derive_accept_key(client_key.as_bytes());
+    let response = Response::builder()
+        .status(StatusCode::SWITCHING_PROTOCOLS)
+        .header(UPGRADE, "websocket")
+        .header(CONNECTION, "Upgrade")
+        .header("Sec-WebSocket-Accept", accept)
+        .body(empty_body())?;
+
+    let emojis = state.emojis.clone();
+    tokio::spawn(async move {
+        match on_upgrade.await {
+            Ok(upgraded) => {
+                let client_ws = tokio_tungstenite::WebSocketStream::from_raw_socket(
+                    TokioIo::new(upgraded),
+                    tungstenite::protocol::Role::Server,
+                    None,
+                )
+                .await;
+                crate::gateway::bridge(client_ws, upstream_ws, emojis).await;
+            }
+            Err(err) => eprintln!("catcord-proxy: client upgrade error: {err}"),
+        }
+    });
     Ok(response)
 }
 

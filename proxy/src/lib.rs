@@ -4,6 +4,7 @@
 //! is tunnelled untouched.
 
 pub mod ca;
+pub mod gateway;
 pub mod proxy;
 pub mod rewrite;
 

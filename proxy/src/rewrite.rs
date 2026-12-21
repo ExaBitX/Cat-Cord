@@ -8,6 +8,8 @@
 
 use serde_json::Value;
 
+use crate::gateway::EmojiSet;
+
 /// Returns true for `/channels/<id>/messages` and
 /// `/channels/<id>/messages/<mid>`, optionally with a query string.
 ///
@@ -54,6 +56,11 @@ pub fn replace_emoji_tags(input: &str) -> String {
 /// Parses a tag at the start of `s` (which must start with `<`).
 /// Returns `(bytes_consumed, cdn_url)`.
 fn parse_emoji_tag(s: &str) -> Option<(usize, String)> {
+    parse_emoji_tag_parts(s).map(|(n, _, _, url)| (n, url))
+}
+
+/// Like [`parse_emoji_tag`] but also returns whether it is animated and the id.
+fn parse_emoji_tag_parts(s: &str) -> Option<(usize, bool, u64, String)> {
     let (prefix_len, animated) = if s.starts_with("<a:") {
         (3, true)
     } else if s.starts_with("<:") {
@@ -79,8 +86,39 @@ fn parse_emoji_tag(s: &str) -> Option<(usize, String)> {
     let ext = if animated { "gif" } else { "png" };
     Some((
         prefix_len + end + 1,
+        animated,
+        id.parse().ok()?,
         format!("https://cdn.discordapp.com/emojis/{id}.{ext}"),
     ))
+}
+
+/// Replaces only emoji the account cannot send: animated ones, or ids
+/// not in the guild emoji set observed from the gateway. With an empty
+/// set (gateway not seen yet) every custom emoji is converted, which is
+/// the old behavior.
+pub fn replace_unusable_emoji(input: &str, allowed: &EmojiSet) -> String {
+    let mut output = String::with_capacity(input.len());
+    let mut rest = input;
+    while let Some(start) = rest.find('<') {
+        output.push_str(&rest[..start]);
+        let candidate = &rest[start..];
+        match parse_emoji_tag_parts(candidate) {
+            Some((consumed, animated, id, url)) => {
+                if animated || !allowed.contains(id) {
+                    output.push_str(&url);
+                } else {
+                    output.push_str(&candidate[..consumed]);
+                }
+                rest = &candidate[consumed..];
+            }
+            None => {
+                output.push('<');
+                rest = &candidate[1..];
+            }
+        }
+    }
+    output.push_str(rest);
+    output
 }
 
 /// Rewrites a message JSON body.
@@ -88,11 +126,27 @@ fn parse_emoji_tag(s: &str) -> Option<(usize, String)> {
 /// Returns `None` when the body is not a JSON object with a string `content`
 /// field, in which case the caller forwards the original bytes untouched.
 pub fn rewrite_message_body(body: &[u8]) -> Option<Vec<u8>> {
+    rewrite_message_body_with(body, &EmojiSet::default())
+}
+
+/// [`rewrite_message_body`] with the set of emoji ids the account can send.
+pub fn rewrite_message_body_with(body: &[u8], allowed: &EmojiSet) -> Option<Vec<u8>> {
     let mut value: Value = serde_json::from_slice(body).ok()?;
     let content = value.get("content")?.as_str()?;
-    let rewritten = replace_emoji_tags(content);
+    let rewritten = replace_unusable_emoji(content, allowed);
+    if rewritten == content {
+        return None;
+    }
     value["content"] = Value::String(rewritten);
     serde_json::to_vec(&value).ok()
+}
+
+#[cfg(test)]
+fn set_for_test(set: &EmojiSet, id: u64) {
+    // The set is only writable through the gateway observer in production;
+    // tests go through the public observe() with a synthetic payload.
+    let payload = format!("{{\"op\":0,\"t\":\"GUILD_CREATE\",\"d\":{{\"emojis\":[{{\"id\":\"{id}\"}}]}}}}");
+    crate::gateway::observe(payload.as_bytes(), set);
 }
 
 #[cfg(test)]
@@ -138,6 +192,22 @@ mod tests {
             "hi https://cdn.discordapp.com/emojis/12345.png"
         );
         assert_eq!(value["nonce"], "1");
+
+        // With an emoji set, sendable emoji are kept and others converted.
+        let set = EmojiSet::default();
+        set_for_test(&set, 12345);
+        let out = rewrite_message_body_with(
+            br#"{"content":"ok <:cat:12345> bad <:dog:999> anim <a:x:12345>"}"#,
+            &set,
+        )
+        .unwrap();
+        let value: Value = serde_json::from_slice(&out).unwrap();
+        assert_eq!(
+            value["content"],
+            "ok <:cat:12345> bad https://cdn.discordapp.com/emojis/999.png anim https://cdn.discordapp.com/emojis/12345.gif"
+        );
+        // Nothing to change -> None (original bytes are forwarded).
+        assert!(rewrite_message_body_with(br#"{"content":"ok <:cat:12345>"}"#, &set).is_none());
 
         assert!(rewrite_message_body(b"not json").is_none());
         assert!(rewrite_message_body(br#"{"content":42}"#).is_none());
