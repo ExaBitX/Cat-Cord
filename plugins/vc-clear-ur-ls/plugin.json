@@ -2,12 +2,12 @@
   "id": "vc-clear-ur-ls",
   "name": "clearURLs",
   "description": "Automatically removes tracking elements from URLs you send",
-  "status": "planned",
+  "status": "partial",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
   "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/clearURLs",
-  "notes": "No UI code in source (jsx=0 react=0 dom=0 css=0 webpack=0 vencord-api=1 lines=148); logic-level plugin, so the concept can be reimplemented natively in Cat-Cord.",
+  "notes": "Proxy transform: strips tracking parameters from links you send (CATCORD_PROXY_CLEAR_URLS=1). No in-app toggle yet.",
   "category": "other",
   "tags": [
     "equicord-port"
@@ -21,5 +21,6 @@
     "css": 0,
     "webpack": 0,
     "vencord_api": 1
-  }
+  },
+  "mechanism": "proxy"
 }

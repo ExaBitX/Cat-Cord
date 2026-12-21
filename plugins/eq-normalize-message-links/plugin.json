@@ -2,11 +2,11 @@
   "id": "eq-normalize-message-links",
   "name": "normalizeMessageLinks",
   "description": "Strip canary/ptb from message links",
-  "status": "planned",
+  "status": "partial",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
-  "notes": "No UI code in source (jsx=0 react=0 dom=0 css=0 webpack=0 vencord-api=0 lines=27); logic-level plugin, so the concept can be reimplemented natively in Cat-Cord.",
+  "notes": "Proxy transform: rewrites canary/ptb message links to discord.com (CATCORD_PROXY_NORMALIZE_LINKS=1). No in-app toggle yet.",
   "tags": [
     "equicord-port"
   ],
@@ -21,5 +21,6 @@
     "css": 0,
     "webpack": 0,
     "vencord_api": 0
-  }
+  },
+  "mechanism": "proxy"
 }
