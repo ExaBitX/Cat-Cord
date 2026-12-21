@@ -169,14 +169,49 @@ fn strip_profile_themes(v: &mut serde_json::Value) -> bool {
     }
 }
 
+/// Rewrites Discord's media proxy URLs to the original CDN ones
+/// (Vencord fixImagesQuality): drops the width/height resize params.
+fn upscale_media_urls(v: &mut serde_json::Value) -> bool {
+    match v {
+        serde_json::Value::String(s) => {
+            let Some(rest) = s.strip_prefix("https://media.discordapp.net/") else {
+                return false;
+            };
+            let (path, query) = rest.split_once('?').unwrap_or((rest, ""));
+            let kept: Vec<&str> = query
+                .split('&')
+                .filter(|p| !p.starts_with("width=") && !p.starts_with("height="))
+                .collect();
+            let mut out = format!("https://cdn.discordapp.com/{path}");
+            if !kept.is_empty() {
+                out.push('?');
+                out.push_str(&kept.join("&"));
+            }
+            *s = out;
+            true
+        }
+        serde_json::Value::Array(items) => {
+            items.iter_mut().fold(false, |acc, x| upscale_media_urls(x) | acc)
+        }
+        serde_json::Value::Object(map) => {
+            map.values_mut().fold(false, |acc, x| upscale_media_urls(x) | acc)
+        }
+        _ => false,
+    }
+}
+
 /// [`strip_fake_embeds`] with spoiler revealing toggled.
 pub fn transform_incoming(json: &[u8], spoilers: bool) -> Option<Vec<u8>> {
-    transform_incoming_with(json, spoilers, false)
+    transform_incoming_with(json, spoilers, false, false)
 }
 
 /// Full incoming transform: spoilers and profile-theme stripping.
-pub fn transform_incoming_with(json: &[u8], spoilers: bool, no_profile_themes: bool) -> Option<Vec<u8>>
-{
+pub fn transform_incoming_with(
+    json: &[u8],
+    spoilers: bool,
+    no_profile_themes: bool,
+    upscale_media: bool,
+) -> Option<Vec<u8>> {
     let mut v: serde_json::Value = serde_json::from_slice(json).ok()?;
     let event = v["t"].as_str().unwrap_or("");
     let is_message = event == "MESSAGE_CREATE" || event == "MESSAGE_UPDATE";
@@ -184,6 +219,9 @@ pub fn transform_incoming_with(json: &[u8], spoilers: bool, no_profile_themes: b
 
     if no_profile_themes {
         changed |= strip_profile_themes(&mut v);
+    }
+    if upscale_media {
+        changed |= upscale_media_urls(&mut v);
     }
     if is_message {
         if spoilers {
@@ -267,6 +305,7 @@ where
     let silent_typing = std::env::var_os("CATCORD_PROXY_SILENT_TYPING").is_some();
     let reveal = std::env::var_os("CATCORD_PROXY_REVEAL_SPOILERS").is_some();
     let no_themes = std::env::var_os("CATCORD_PROXY_NO_PROFILE_THEMES").is_some();
+    let upscale = std::env::var_os("CATCORD_PROXY_FIX_IMAGE_QUALITY").is_some();
     let client_to_up = async {
         // Outgoing frames are compressed with the client's own context;
         // we only ever *drop* whole frames, never modify them, so the
@@ -295,7 +334,7 @@ where
                 Some(Message::Binary(data)) => {
                     if let Some(json) = inflater.push(data) {
                         observe(&json, &set2);
-                        let transformed = transform_incoming_with(&json, reveal, no_themes);
+                        let transformed = transform_incoming_with(&json, reveal, no_themes, upscale);
                         if transformed.is_some() || reencoding {
                             reencoding = true;
                             let payload = transformed.unwrap_or(json);
@@ -364,14 +403,28 @@ mod tests {
     }
 
     #[test]
+    fn media_urls_are_upscaled_on_request() {
+        let msg = br#"{"op":0,"t":"MESSAGE_CREATE","d":{"attachments":[{"url":"https://media.discordapp.net/attachments/1/2/a.png?width=100&height=50&format=webp"}],"content":"x"}}"#;
+        let out = transform_incoming_with(msg, false, false, true).expect("changed");
+        let v: serde_json::Value = serde_json::from_slice(&out).unwrap();
+        assert_eq!(
+            v["d"]["attachments"][0]["url"],
+            "https://cdn.discordapp.com/attachments/1/2/a.png?format=webp"
+        );
+        // Other hosts are untouched.
+        let msg2 = br#"{"op":0,"t":"MESSAGE_CREATE","d":{"content":"https://example.com/a.png?width=1"}}"#;
+        assert!(transform_incoming_with(msg2, false, false, true).is_none());
+    }
+
+    #[test]
     fn profile_themes_are_stripped_on_request() {
         let msg = br#"{"op":0,"t":"USER_UPDATE","d":{"theme_colors":[1,2],"display_name_styles":{"a":1},"username":"x"}}"#;
-        let out = transform_incoming_with(msg, false, true).expect("changed");
+        let out = transform_incoming_with(msg, false, true, false).expect("changed");
         let v: serde_json::Value = serde_json::from_slice(&out).unwrap();
         assert!(v["d"].get("theme_colors").is_none());
         assert!(v["d"].get("display_name_styles").is_none());
         assert_eq!(v["d"]["username"], "x");
-        assert!(transform_incoming_with(msg, false, false).is_none());
+        assert!(transform_incoming_with(msg, false, false, false).is_none());
     }
 
     #[test]

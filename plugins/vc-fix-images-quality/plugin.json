@@ -2,12 +2,12 @@
   "id": "vc-fix-images-quality",
   "name": "fixImagesQuality",
   "description": "Also load the original image in Chat. WARNING: Read the caveats above",
-  "status": "not-applicable",
+  "status": "partial",
   "type": "port",
   "source": "equicord",
   "portedFrom": "Equicord",
   "sourceUrl": "https://github.com/Equicord/Equicord/tree/main/src/plugins/fixImagesQuality",
-  "notes": "Web-client UI code in source (jsx=6 react=0 dom=0 css=1 webpack=0 vencord-api=1 lines=107); tied to Discord's web/Electron renderer (React/DOM/webpack), no native Phoenix equivalent as-is.",
+  "notes": "Proxy transform: rewrites media.discordapp.net URLs to the original cdn.discordapp.com files (CATCORD_PROXY_FIX_IMAGE_QUALITY=1). No in-app toggle yet.",
   "category": "other",
   "tags": [
     "equicord-port"
@@ -21,5 +21,6 @@
     "css": 1,
     "webpack": 0,
     "vencord_api": 1
-  }
+  },
+  "mechanism": "proxy"
 }
