@@ -320,6 +320,8 @@ catcord_self_update() {
       done
       _rt=$exdir/usr/lib/catcord/libcatcord_runtime.so
       [ -f "$_rt" ] && cp -f "$_rt" "$TOOLING/libcatcord_runtime.so" 2>/dev/null
+      _px=$exdir/usr/lib/catcord/catcord-proxy
+      [ -f "$_px" ] && { cp -f "$_px" "$TOOLING/catcord-proxy" 2>/dev/null && chmod 755 "$TOOLING/catcord-proxy" 2>/dev/null; }
       rm -rf "$exdir" "$tmpdeb"
     else
       for name in catcord-patch catcord-installer; do

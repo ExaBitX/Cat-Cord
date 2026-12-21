@@ -7,6 +7,7 @@ on:
       - "installer/**"
       - "patcher/**"
       - "runtime/**"
+      - "proxy/**"
       - "assets/**"
       - ".github/workflows/deb.yml"
 
@@ -47,6 +48,7 @@ jobs:
           cargo build --release --manifest-path patcher/Cargo.toml
           cargo build --release --manifest-path installer/Cargo.toml
           cargo build --release --manifest-path runtime/Cargo.toml
+          cargo build --release --manifest-path proxy/Cargo.toml
 
       - name: Stage and build .deb
         shell: bash
@@ -60,6 +62,8 @@ jobs:
           cp patcher/target/release/catcord-patch "$ROOT/usr/bin/"
           cp installer/target/release/catcord-installer "$ROOT/usr/bin/"
           cp runtime/target/release/libcatcord_runtime.so "$ROOT/usr/lib/catcord/"
+          cp proxy/target/release/catcord-proxy "$ROOT/usr/lib/catcord/"
+          cp proxy/target/release/catcord-proxy "$ROOT/usr/lib/catcord/"
           cp assets/brand/catcord-halo-256.png "$ROOT/usr/share/icons/hicolor/256x256/apps/catcord.png"
           cat > "$ROOT/usr/share/applications/catcord.desktop" <<'EOF'
           [Desktop Entry]
@@ -126,6 +130,7 @@ jobs:
           cp %{srcdir}/patcher/target/release/catcord-patch %{buildroot}/usr/bin/
           cp %{srcdir}/installer/target/release/catcord-installer %{buildroot}/usr/bin/
           cp %{srcdir}/runtime/target/release/libcatcord_runtime.so %{buildroot}/usr/lib/catcord/
+          cp %{srcdir}/proxy/target/release/catcord-proxy %{buildroot}/usr/lib/catcord/
           cp %{srcdir}/assets/brand/catcord-halo-256.png %{buildroot}/usr/share/icons/hicolor/256x256/apps/catcord.png
           cat > %{buildroot}/usr/share/applications/catcord.desktop <<DESK
           [Desktop Entry]
@@ -143,6 +148,7 @@ jobs:
           /usr/bin/catcord-patch
           /usr/bin/catcord-installer
           /usr/lib/catcord/libcatcord_runtime.so
+          /usr/lib/catcord/catcord-proxy
           /usr/share/applications/catcord.desktop
           /usr/share/icons/hicolor/256x256/apps/catcord.png
           EOF
