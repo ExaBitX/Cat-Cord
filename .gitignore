@@ -12,3 +12,4 @@ __pycache__/
 /installer/target/
 /installer/Cargo.lock
 /runtime/target/
+/proxy/target/

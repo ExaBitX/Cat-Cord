@@ -1,0 +1,26 @@
+[package]
+name = "catcord-proxy"
+version = "0.1.0"
+edition = "2021"
+description = "Minimal local HTTPS MITM proxy that can rewrite Discord message bodies (proof of concept)"
+license = "MIT"
+
+[lib]
+name = "catcord_proxy"
+path = "src/lib.rs"
+
+[[bin]]
+name = "catcord-proxy"
+path = "src/bin/main.rs"
+
+[dependencies]
+tokio = { version = "1", features = ["full"] }
+hyper = { version = "1", features = ["http1", "server", "client"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "logging", "tls12"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "logging", "tls12"] }
+rcgen = { version = "0.13", features = ["x509-parser"] }
+webpki-roots = "0.26"
+http-body-util = "0.1"
+serde_json = "1"
+bytes = "1"
